@@ -9,6 +9,17 @@ export default defineConfig(({ mode }) => {
 		plugins: [react(), tailwindcss()],
 		server: {
 			proxy: {
+				"/misapi/api/security-deposit-interest": {
+					target: env.VITE_LOCAL_API || "http://localhost:44381",
+					changeOrigin: true,
+					secure: false,
+					rewrite: (path) => path.replace(/^\/misapi/, ""),
+				},
+				"/api/security-deposit-interest": {
+					target: env.VITE_LOCAL_API || "http://localhost:44381",
+					changeOrigin: true,
+					secure: false,
+				},
 				// This report is available in the local API before remote deployment.
 				"/misapi/api/general/total-customer-base": {
 					target: env.VITE_LOCAL_API || env.VITE_SERVER_API,
@@ -26,6 +37,16 @@ export default defineConfig(({ mode }) => {
 					rewrite: env.VITE_LOCAL_API
 						? (path) => path.replace(/^\/misapi/, "")
 						: undefined,
+					configure: (proxy) => {
+						proxy.on("error", (_error, _request, response) => {
+							if (!("writeHead" in response) || response.headersSent) return;
+							response.writeHead(503, { "Content-Type": "application/json" });
+							response.end(JSON.stringify({
+								data: null,
+								errorMessage: "The report service is unavailable. Please try again later or contact support.",
+							}));
+						});
+					},
 				},
 				"/api/debtors": {
 					target: env.VITE_LOCAL_API || `${env.VITE_SERVER_API}/misapi`,
