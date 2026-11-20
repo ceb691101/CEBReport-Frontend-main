@@ -256,33 +256,84 @@ const PUCSLSolarConnection: React.FC = () => {
                 "x > 500 (Capacity x in kW)",
                 "Aggregator Scheme",
             ];
+
+            const totalCust0To20 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomers0To20 || 0), 0);
+            const totalKwh0To20 = variableReportData.reduce((sum, item) => sum + (item.KwhUnits0To20 || 0), 0);
+            const totalPaid0To20 = variableReportData.reduce((sum, item) => sum + (item.PaidAmount0To20 || 0), 0);
+
+            const totalCust20To100 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomers20To100 || 0), 0);
+            const totalKwh20To100 = variableReportData.reduce((sum, item) => sum + (item.KwhUnits20To100 || 0), 0);
+            const totalPaid20To100 = variableReportData.reduce((sum, item) => sum + (item.PaidAmount20To100 || 0), 0);
+
+            const totalCust100To500 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomers100To500 || 0), 0);
+            const totalKwh100To500 = variableReportData.reduce((sum, item) => sum + (item.KwhUnits100To500 || 0), 0);
+            const totalPaid100To500 = variableReportData.reduce((sum, item) => sum + (item.PaidAmount100To500 || 0), 0);
+
+            const totalCustAbove500 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomersAbove500 || 0), 0);
+            const totalKwhAbove500 = variableReportData.reduce((sum, item) => sum + (item.KwhUnitsAbove500 || 0), 0);
+            const totalPaidAbove500 = variableReportData.reduce((sum, item) => sum + (item.PaidAmountAbove500 || 0), 0);
+
+            const totalCustAggregator = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomersAggregator || 0), 0);
+            const totalKwhAggregator = variableReportData.reduce((sum, item) => sum + (item.KwhUnitsAggregator || 0), 0);
+            const totalPaidAggregator = variableReportData.reduce((sum, item) => sum + (item.PaidAmountAggregator || 0), 0);
+
+            const dataRows = variableReportData.map((item) => [
+                item.Category, item.Year, item.Month,
+                item.NoOfCustomers0To20, item.KwhUnits0To20, item.PaidAmount0To20,
+                item.NoOfCustomers20To100, item.KwhUnits20To100, item.PaidAmount20To100,
+                item.NoOfCustomers100To500, item.KwhUnits100To500, item.PaidAmount100To500,
+                item.NoOfCustomersAbove500, item.KwhUnitsAbove500, item.PaidAmountAbove500,
+                item.NoOfCustomersAggregator, item.KwhUnitsAggregator, item.PaidAmountAggregator,
+            ]);
+
+            const totalRow = [
+                "Total", "", "",
+                totalCust0To20, totalKwh0To20, totalPaid0To20,
+                totalCust20To100, totalKwh20To100, totalPaid20To100,
+                totalCust100To500, totalKwh100To500, totalPaid100To500,
+                totalCustAbove500, totalKwhAbove500, totalPaidAbove500,
+                totalCustAggregator, totalKwhAggregator, totalPaidAggregator,
+            ];
+
             buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
                 [
                     ["", "", "", ...groupLabels.flatMap((l) => [l, "", ""])],
                     ["Tariff Category", "Year", "Month", ...groupLabels.flatMap(() => ["No of Consumers", "kWh Units Purchased", "Paid Amount LKR"])],
                 ],
-                variableReportData.map((item) => [
-                    item.Category, item.Year, item.Month,
-                    item.NoOfCustomers0To20, item.KwhUnits0To20, item.PaidAmount0To20,
-                    item.NoOfCustomers20To100, item.KwhUnits20To100, item.PaidAmount20To100,
-                    item.NoOfCustomers100To500, item.KwhUnits100To500, item.PaidAmount100To500,
-                    item.NoOfCustomersAbove500, item.KwhUnitsAbove500, item.PaidAmountAbove500,
-                    item.NoOfCustomersAggregator, item.KwhUnitsAggregator, item.PaidAmountAggregator,
-                ]),
+                [...dataRows, totalRow],
                 "VariableSolar"
             );
         } else {
+            const totalNoOfCustomers = reportData.reduce((sum, item) => sum + (item.NoOfCustomers || 0), 0);
+            const totalKwhAt1550 = reportData.reduce((sum, item) => sum + (item.KwhAt1550 || 0), 0);
+            const totalKwhAt22 = reportData.reduce((sum, item) => sum + (item.KwhAt22 || 0), 0);
+            const totalKwhAt3450 = reportData.reduce((sum, item) => sum + (item.KwhAt3450 || 0), 0);
+            const totalKwhAt37 = reportData.reduce((sum, item) => sum + (item.KwhAt37 || 0), 0);
+            const totalKwhAt2318 = reportData.reduce((sum, item) => sum + (item.KwhAt2318 || 0), 0);
+            const totalKwhAt2706 = reportData.reduce((sum, item) => sum + (item.KwhAt2706 || 0), 0);
+            const totalKwhOthers = reportData.reduce((sum, item) => sum + (item.KwhOthers || 0), 0);
+            const totalPaidAmount = reportData.reduce((sum, item) => sum + (item.PaidAmount || 0), 0);
+
+            const dataRows = reportData.map((item) => [
+                item.Category, item.Year, item.Month, item.NoOfCustomers,
+                item.KwhAt1550, item.KwhAt22, item.KwhAt3450, item.KwhAt37,
+                item.KwhAt2318, item.KwhAt2706,
+                item.KwhOthers, item.PaidAmount,
+            ]);
+
+            const totalRow = [
+                "Total", "", "", totalNoOfCustomers,
+                totalKwhAt1550, totalKwhAt22, totalKwhAt3450, totalKwhAt37,
+                totalKwhAt2318, totalKwhAt2706,
+                totalKwhOthers, totalPaidAmount,
+            ];
+
             buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
                 [["Tariff Category", "Year", "Month", "No of Customers",
                     "kWh Purchased at 15.50", "kWh Purchased at 22.00", "kWh Purchased at 34.50",
                     "kWh Purchased at 37.00", "kWh Purchased at 23.18", "kWh Purchased at 27.06",
                     "kWh Others", "Paid Amount (Rs.)"]],
-                reportData.map((item) => [
-                    item.Category, item.Year, item.Month, item.NoOfCustomers,
-                    item.KwhAt1550, item.KwhAt22, item.KwhAt3450, item.KwhAt37,
-                    item.KwhAt2318, item.KwhAt2706,
-                    item.KwhOthers, item.PaidAmount,
-                ]),
+                [...dataRows, totalRow],
                 "FixedSolar"
             );
         }
