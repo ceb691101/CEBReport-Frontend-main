@@ -14,6 +14,16 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
     const th = "border border-gray-300 px-2 py-1 text-center";
     const td = "border border-gray-300 px-2 py-1";
 
+    const totalNoOfCustomers = data.reduce((sum, item) => sum + (item.NoOfCustomers || 0), 0);
+    const totalKwhAt1550 = data.reduce((sum, item) => sum + (item.KwhAt1550 || 0), 0);
+    const totalKwhAt22 = data.reduce((sum, item) => sum + (item.KwhAt22 || 0), 0);
+    const totalKwhAt3450 = data.reduce((sum, item) => sum + (item.KwhAt3450 || 0), 0);
+    const totalKwhAt37 = data.reduce((sum, item) => sum + (item.KwhAt37 || 0), 0);
+    const totalKwhAt2318 = data.reduce((sum, item) => sum + (item.KwhAt2318 || 0), 0);
+    const totalKwhAt2706 = data.reduce((sum, item) => sum + (item.KwhAt2706 || 0), 0);
+    const totalKwhOthers = data.reduce((sum, item) => sum + (item.KwhOthers || 0), 0);
+    const totalPaidAmount = data.reduce((sum, item) => sum + (item.PaidAmount || 0), 0);
+
     return (
         <table className="w-full border-collapse text-xs">
             <thead className="bg-gray-200 sticky top-0">
@@ -50,6 +60,20 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
                     </tr>
                 ))}
             </tbody>
+            <tfoot className="bg-gray-200 font-bold sticky bottom-0">
+                <tr>
+                    <td className={`${td} text-center`} colSpan={3}>Total</td>
+                    <td className={`${td} text-right`}>{totalNoOfCustomers.toLocaleString("en-US")}</td>
+                    <td className={`${td} text-right`}>{formatNumber(totalKwhAt1550)}</td>
+                    <td className={`${td} text-right`}>{formatNumber(totalKwhAt22)}</td>
+                    <td className={`${td} text-right`}>{formatNumber(totalKwhAt3450)}</td>
+                    <td className={`${td} text-right`}>{formatNumber(totalKwhAt37)}</td>
+                    <td className={`${td} text-right`}>{formatNumber(totalKwhAt2318)}</td>
+                    <td className={`${td} text-right`}>{formatNumber(totalKwhAt2706)}</td>
+                    <td className={`${td} text-right`}>{formatNumber(totalKwhOthers)}</td>
+                    <td className={`${td} text-right text-red-900 font-bold`}>{formatNumber(totalPaidAmount)}</td>
+                </tr>
+            </tfoot>
         </table>
     );
 };

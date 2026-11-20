@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
 					rewrite: (path) => path.replace(/^\/misapi/, ""),
 				},
 				"/api/security-deposit-interest": {
-					target: env.VITE_LOCAL_API || "http://localhost:44381",
+					target: "http://localhost:44381",
 					changeOrigin: true,
 					secure: false,
 				},
