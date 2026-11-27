@@ -1,6 +1,6 @@
 import React from "react";
 import { FixedSolarDataModel } from "./pucslTypes.ts";
-import { formatNumber } from "./pucslUtils.ts";
+import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
 
 interface Props {
     data: FixedSolarDataModel[];
@@ -23,6 +23,7 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
     const totalKwhAt2706 = data.reduce((sum, item) => sum + (item.KwhAt2706 || 0), 0);
     const totalKwhOthers = data.reduce((sum, item) => sum + (item.KwhOthers || 0), 0);
     const totalPaidAmount = data.reduce((sum, item) => sum + (item.PaidAmount || 0), 0);
+    const journalTotals = sumJournalColumns(data);
 
     return (
         <table className="w-full border-collapse text-xs">
@@ -40,6 +41,7 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
                     <th className={th}>kWh Purchased at 27.06</th>
                     <th className={th}>kWh Others</th>
                     <th className={th}>Paid Amount (Rs.)</th>
+                    {journalTotalColumns.map((label) => <th key={label} scope="col" className={th}>{label}</th>)}
                 </tr>
             </thead>
             <tbody>
@@ -57,6 +59,8 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
                         <td className={`${td} text-right`}>{formatNumber(item.KwhAt2706)}</td>
                         <td className={`${td} text-right`}>{formatNumber(item.KwhOthers)}</td>
                         <td className={`${td} text-right font-medium`}>{formatNumber(item.PaidAmount)}</td>
+                        <td className={`${td} text-right`}>{formatNumber(item.JournalAmount)}</td>
+                        <td className={`${td} text-right`}>{formatJournalUnits(item.JournalUnits)}</td>
                     </tr>
                 ))}
             </tbody>
@@ -72,6 +76,8 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
                     <td className={`${td} text-right`}>{formatNumber(totalKwhAt2706)}</td>
                     <td className={`${td} text-right`}>{formatNumber(totalKwhOthers)}</td>
                     <td className={`${td} text-right text-red-900 font-bold`}>{formatNumber(totalPaidAmount)}</td>
+                    <td className={`${td} text-right`}>{formatNumber(journalTotals.amount)}</td>
+                    <td className={`${td} text-right`}>{formatJournalUnits(journalTotals.units)}</td>
                 </tr>
             </tfoot>
         </table>

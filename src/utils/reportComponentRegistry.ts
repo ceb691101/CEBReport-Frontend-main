@@ -164,6 +164,7 @@ import PUCSLSolarConnection from "../mainTopics/PUCSL/PUCSLSolarConnection";
 import PUCSLSolarCustomers from "../mainTopics/PUCSL/PUCSLSolarCustomers";
 import SolarDataForUNT from "../mainTopics/PUCSL/SolarDataForUNT";
 import SolarJournalsRetail from "../mainTopics/PUCSL/SolarJournalsRetail";
+import SolarJournalsRetailFormat2 from "../mainTopics/PUCSL/SolarJournalsRetailFormat2";
 
 // Solar Information reports
 import SolarPVBilling from "../mainTopics/SolarInformation/SolarPVBilling";
@@ -535,6 +536,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"pucsl solar customers": PUCSLSolarCustomers,
 	"solar data for unt calculation": SolarDataForUNT,
 	"solar journals - retail": SolarJournalsRetail,
+	"solar journals - retail (format 2)": SolarJournalsRetailFormat2,
 
 	// Solar Information reports
 	"solar pv billing information": SolarPVBilling,
