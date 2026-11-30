@@ -164,6 +164,7 @@ import PUCSLSolarConnection from "../mainTopics/PUCSL/PUCSLSolarConnection";
 import PUCSLSolarCustomers from "../mainTopics/PUCSL/PUCSLSolarCustomers";
 import SolarDataForUNT from "../mainTopics/PUCSL/SolarDataForUNT";
 import SolarJournalsRetail from "../mainTopics/PUCSL/SolarJournalsRetail";
+import SolarJournalsRetailFormat2 from "../mainTopics/PUCSL/SolarJournalsRetailFormat2";
 
 // Solar Information reports
 import SolarPVBilling from "../mainTopics/SolarInformation/SolarPVBilling";
@@ -536,6 +537,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"pucsl solar customers": PUCSLSolarCustomers,
 	"solar data for unt calculation": SolarDataForUNT,
 	"solar journals - retail": SolarJournalsRetail,
+	"solar journals - retail (format 2)": SolarJournalsRetailFormat2,
 
 	// Solar Information reports
 	"solar pv billing information": SolarPVBilling,
@@ -694,12 +696,25 @@ export const getReportComponentLoose = (normalizedReportName: string): Component
 		return null;
 	}
 
+	// Prefer an exact loose match, then the most specific (longest) partial match,
+	// so generic keys like "material details" don't shadow "job card material details".
+	let bestMatch: ComponentType | null = null;
+	let bestLength = -1;
+
 	for (const [key, component] of Object.entries(reportComponentRegistry)) {
 		const normalizedKey = normalizeForLooseLookup(key);
-		if (normalizedKey.includes(query) || query.includes(normalizedKey)) {
+		if (!normalizedKey) continue;
+		if (normalizedKey === query) {
 			return component;
+		}
+		if (
+			(normalizedKey.includes(query) || query.includes(normalizedKey)) &&
+			normalizedKey.length > bestLength
+		) {
+			bestMatch = component;
+			bestLength = normalizedKey.length;
 		}
 	}
 
-	return null;
+	return bestMatch;
 };

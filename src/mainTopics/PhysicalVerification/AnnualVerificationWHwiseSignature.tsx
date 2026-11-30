@@ -399,7 +399,6 @@ const printPDF = () => {
   });
 
   const documentNos = Object.keys(groupedByDoc);
-  const totalPages = documentNos.length;
 
   /* ================= STYLES ================= */
   const tableStyle = `
