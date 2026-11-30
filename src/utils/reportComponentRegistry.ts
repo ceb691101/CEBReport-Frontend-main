@@ -255,7 +255,7 @@ import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobPro
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
 import QuantityMatFIFOReport from "../mainTopics/fifo/QuantityMatFIFOReport";
-
+import QuantityInactiveFIFO from "../mainTopics/fifo/QuantityInactiveFIFO";
 
 // Construction
 import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnectionDetailsReport";
@@ -650,6 +650,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
 	"quantity on hand material wise fifo": QuantityMatFIFOReport,
+	"quantity on hand inactive fifo": QuantityInactiveFIFO,
 
 	// Construction Reports
 	"bulk connection details": BulkConnectionDetailsReport,
