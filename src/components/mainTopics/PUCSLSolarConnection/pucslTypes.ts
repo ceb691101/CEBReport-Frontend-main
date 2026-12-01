@@ -36,6 +36,9 @@ export interface FixedSolarDataModel {
     // API totals include ordinary and bulk values.
     KwhOthers: number;
     PaidAmount: number;
+    JournalAmount: number;
+    JournalUnits: number;
+    JournalEntriesWithoutRate?: number;
     ErrorMessage?: string;
 }
 
@@ -65,6 +68,9 @@ export interface VariableSolarDataModel {
     NoOfCustomersAggregator: number;
     KwhUnitsAggregator: number;
     PaidAmountAggregator: number;
+    JournalAmount: number;
+    JournalUnits: number;
+    JournalEntriesWithoutRate?: number;
     ErrorMessage?: string;
 }
 

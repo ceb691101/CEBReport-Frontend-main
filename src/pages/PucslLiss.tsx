@@ -22,6 +22,18 @@ const PucslLiss = () => {
 
   const menuSubtopics = [...visibleSubtopics];
 
+  const format2Name = "Solar Journals - Retail (Format 2)";
+  const format2Index = menuSubtopics.findIndex(
+    (subtopic) => normalizeReportName(subtopic.name) === normalizeReportName(format2Name)
+  );
+  const format2Report: RoleSubtopic = format2Index !== -1
+    ? menuSubtopics.splice(format2Index, 1)[0]
+    : { id: Math.min(0, ...menuSubtopics.map((subtopic) => subtopic.id)) - 1, name: format2Name };
+  const retailIndex = menuSubtopics.findIndex(
+    (subtopic) => normalizeReportName(subtopic.name) === normalizeReportName(retailJournals.name)
+  );
+  menuSubtopics.splice(retailIndex === -1 ? menuSubtopics.length : retailIndex + 1, 0, format2Report);
+
   // Ensure "Solar Journals - Bulk" is always available in PUCSL/LISS list
   const journalsReportName = "Solar Journals - Bulk";
   const journalsIndex = menuSubtopics.findIndex(

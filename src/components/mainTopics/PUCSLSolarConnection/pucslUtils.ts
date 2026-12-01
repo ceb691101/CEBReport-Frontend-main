@@ -53,6 +53,21 @@ export const formatNumber = (num: number, decimals: number = 2): string => {
     });
 };
 
+export const journalTotalColumns = ["Journal Amount (Rs.)", "Journal Units (kWh)"];
+
+export const sumJournalColumns = (rows: readonly { JournalAmount: number; JournalUnits: number }[]) =>
+    rows.reduce((totals, row) => ({
+        amount: totals.amount + row.JournalAmount,
+        units: totals.units + row.JournalUnits,
+    }), { amount: 0, units: 0 });
+
+export const formatJournalUnits = (units: number) =>
+    units.toLocaleString("en-US", { maximumFractionDigits: 6 });
+
+export const journalUnitsNote = (entriesWithoutRate: number) => entriesWithoutRate > 0
+    ? `Journal amounts include ${entriesWithoutRate.toLocaleString("en-US")} ${entriesWithoutRate === 1 ? "entry" : "entries"} without a usable rate for this bill cycle. Units could not be calculated for those entries.`
+    : "";
+
 // ── Fetch wrapper ─────────────────────────────────────────────────────────────
 
 export const fetchWithErrorHandling = async (url: string) => {
@@ -92,13 +107,15 @@ export const buildAndDownloadCSV = (
     billCycle: string,
     headerRows: string[][],
     rows: any[][],
-    filePrefix: string
+    filePrefix: string,
+    note?: string,
 ) => {
     const metaRows: any[][] = [
         [reportTitle],
         [selectionInfo],
         [`Bill Cycle: ${billCycleDisplay}`],
         ...(solarType ? [[`Solar Type: ${solarType}`]] : []),
+        ...(note ? [[note]] : []),
         [],
     ];
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { VariableSolarDataModel } from "./pucslTypes.ts";
-import { formatNumber } from "./pucslUtils.ts";
+import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
 
 interface Props {
     data: VariableSolarDataModel[];
@@ -42,6 +42,7 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
     const totalCustAggregator = data.reduce((sum, item) => sum + (item.NoOfCustomersAggregator || 0), 0);
     const totalKwhAggregator = data.reduce((sum, item) => sum + (item.KwhUnitsAggregator || 0), 0);
     const totalPaidAggregator = data.reduce((sum, item) => sum + (item.PaidAmountAggregator || 0), 0);
+    const journalTotals = sumJournalColumns(data);
 
     return (
         <table className="w-full border-collapse text-xs">
@@ -53,6 +54,9 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
                     <th className={th} rowSpan={2}>Month</th>
                     {CAPACITY_GROUPS.map((label) => (
                         <th key={label} className={th} colSpan={3}>{label}</th>
+                    ))}
+                    {journalTotalColumns.map((label) => (
+                        <th key={label} scope="col" className={th} rowSpan={2}>{label}</th>
                     ))}
                 </tr>
                 {/* Row 2 — sub-headers per group */}
@@ -92,6 +96,8 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
                         <td className={td}>{item.NoOfCustomersAggregator.toLocaleString("en-US")}</td>
                         <td className={td}>{formatNumber(item.KwhUnitsAggregator)}</td>
                         <td className={td}>{formatNumber(item.PaidAmountAggregator)}</td>
+                        <td className={td}>{formatNumber(item.JournalAmount)}</td>
+                        <td className={td}>{formatJournalUnits(item.JournalUnits)}</td>
                     </tr>
                 ))}
             </tbody>
@@ -118,6 +124,8 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
                     <td className={td}>{totalCustAggregator.toLocaleString("en-US")}</td>
                     <td className={td}>{formatNumber(totalKwhAggregator)}</td>
                     <td className={`${td} text-red-900`}>{formatNumber(totalPaidAggregator)}</td>
+                    <td className={td}>{formatNumber(journalTotals.amount)}</td>
+                    <td className={td}>{formatJournalUnits(journalTotals.units)}</td>
                 </tr>
             </tfoot>
         </table>

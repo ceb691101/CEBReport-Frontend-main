@@ -165,6 +165,7 @@ import PUCSLSolarConnection from "../mainTopics/PUCSL/PUCSLSolarConnection";
 import PUCSLSolarCustomers from "../mainTopics/PUCSL/PUCSLSolarCustomers";
 import SolarDataForUNT from "../mainTopics/PUCSL/SolarDataForUNT";
 import SolarJournalsRetail from "../mainTopics/PUCSL/SolarJournalsRetail";
+import SolarJournalsRetailFormat2 from "../mainTopics/PUCSL/SolarJournalsRetailFormat2";
 
 // Solar Information reports
 import SolarPVBilling from "../mainTopics/SolarInformation/SolarPVBilling";
@@ -206,6 +207,7 @@ import AreaTrialBalance from "../mainTopics/TrialBalance/AreaTrialBalance";
 // Work In Progress reports
 import AgeAnalysisCostCenter from "../mainTopics/WorkInProgress/AgeAnalysisCostCenter";
 import CompletedCostCenterWise from "../mainTopics/WorkInProgress/CompletedCostCenterWise";
+import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -254,7 +256,7 @@ import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobPro
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
 import QuantityMatFIFOReport from "../mainTopics/fifo/QuantityMatFIFOReport";
-
+import QuantityInactiveFIFO from "../mainTopics/fifo/QuantityInactiveFIFO";
 
 // Construction
 import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnectionDetailsReport";
@@ -511,16 +513,6 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"gl/005": CurrAcctReconOwnOther,
 	"gl005": CurrAcctReconOwnOther,
 
-
-	// Physical Verification FIFO reports
-	"1. physical verification obsolete idle - av/7a (fifo)": PHVObsoleteIdleFIFO,
-	"2. physical verification damage - av/7b (fifo)": PHVDamageFIFO,
-	"3. physical verification slow moving wh wise - av/6 (fifo)": PHVSlowMovingWHReport,
-	"4. physical verification non moving wh wise - av/6b (fifo)": PHVNonMovingWHReport,
-	"5. physical verification damage bos - av/7b/bos": PHVDamageBOSReport,
-	"6. physical verification obsolete idle bos - av/7a/bos": PHVObsoleteBOSReport,
-	"7. physical verification non-moving wh wise (fifo) - av/6/bos": PHVNonMovingBOSReport,
-
 	// Physical Verification reports
 	"1 phv entry form": PHVEntryForm,
 	"2 1 phv validation": PHVValidation,
@@ -536,11 +528,21 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"9 physical verification damage bos av 7b bos": PHVDamageBOS,
 	"last document no selected year": LastDocNo,
 
+	// Physical Verification FIFO reports
+	"1 physical verification obsolete idle - av/7a (fifo)": PHVObsoleteIdleFIFO,
+	"2 physical verification damage - av/7b (fifo)": PHVDamageFIFO,
+	"3 physical verification slow moving wh wise - av/6 (fifo)": PHVSlowMovingWHReport,
+	"4 physical verification non moving wh wise - av/6b (fifo)": PHVNonMovingWHReport,
+	"5 physical verification damage bos - av/7b/bos": PHVDamageBOSReport,
+	"6 physical verification obsolete idle bos - av/7a/bos": PHVObsoleteBOSReport,
+	"7 physical verification non-moving wh wise (fifo) - av/6/bos": PHVNonMovingBOSReport,
+
 	// PUCSL/LISS reports
 	"pucsl reports solar connections new": PUCSLSolarConnection,
 	"pucsl solar customers": PUCSLSolarCustomers,
 	"solar data for unt calculation": SolarDataForUNT,
 	"solar journals - retail": SolarJournalsRetail,
+	"solar journals - retail (format 2)": SolarJournalsRetailFormat2,
 
 	// Solar Information reports
 	"solar pv billing information": SolarPVBilling,
@@ -595,6 +597,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	// Work In Progress reports
 	"cost center wise work in progress with age analysis": AgeAnalysisCostCenter,
 	"cost center wise work in progress completed projects": CompletedCostCenterWise,
+	"work in progress as at now area": AreaWorkInProgress,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
@@ -652,6 +655,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
 	"quantity on hand material wise fifo": QuantityMatFIFOReport,
+	"quantity on hand inactive fifo": QuantityInactiveFIFO,
 
 	// Construction Reports
 	"bulk connection details": BulkConnectionDetailsReport,
@@ -698,12 +702,25 @@ export const getReportComponentLoose = (normalizedReportName: string): Component
 		return null;
 	}
 
+	// Prefer an exact loose match, then the most specific (longest) partial match,
+	// so generic keys like "material details" don't shadow "job card material details".
+	let bestMatch: ComponentType | null = null;
+	let bestLength = -1;
+
 	for (const [key, component] of Object.entries(reportComponentRegistry)) {
 		const normalizedKey = normalizeForLooseLookup(key);
-		if (normalizedKey.includes(query) || query.includes(normalizedKey)) {
+		if (!normalizedKey) continue;
+		if (normalizedKey === query) {
 			return component;
+		}
+		if (
+			(normalizedKey.includes(query) || query.includes(normalizedKey)) &&
+			normalizedKey.length > bestLength
+		) {
+			bestMatch = component;
+			bestLength = normalizedKey.length;
 		}
 	}
 
-	return null;
+	return bestMatch;
 };

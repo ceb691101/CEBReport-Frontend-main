@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Search, RotateCcw, Eye, Download, Printer } from "lucide-react";
+import { useUser } from "../../contexts/UserContext";
 
 
 interface Province {
@@ -20,6 +21,9 @@ interface ProvinceStockData {
 }
 
 const ProvinceWiseQuantityOnHand: React.FC = () => {
+  const { user } = useUser();
+  const epfNo = user?.Userno || "";
+
   // Province list state
   const [data, setData] = useState<Province[]>([]);
   const [searchId, setSearchId] = useState("");
@@ -52,9 +56,15 @@ const ProvinceWiseQuantityOnHand: React.FC = () => {
   // Fetch provinces
   useEffect(() => {
     const fetchProvinces = async () => {
+      if (!epfNo) {
+        setError("No EPF number available. Please login again.");
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
       try {
-        const res = await fetch(`/misapi/api/materialcommittedstock/provinces`);
+        const res = await fetch(`/misapi/api/incomeexpenditure/Usercompanies/${encodeURIComponent(epfNo)}/60`);
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
         const txt = await res.text();
         const parsed = JSON.parse(txt);
@@ -72,7 +82,7 @@ const ProvinceWiseQuantityOnHand: React.FC = () => {
       }
     };
     fetchProvinces();
-  }, []);
+  }, [epfNo]);
 
   // Filter provinces
   useEffect(() => {
