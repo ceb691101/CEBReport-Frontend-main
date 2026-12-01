@@ -4,19 +4,34 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), "");
+	const pucslReportProxy = {
+		target: env.VITE_LOCAL_API || env.VITE_SERVER_API,
+		changeOrigin: true,
+		secure: false,
+		rewrite: env.VITE_LOCAL_API ? (path: string) => path.replace(/^\/misapi/, "") : undefined,
+	};
 
 	return {
 		plugins: [react(), tailwindcss()],
 		server: {
 			proxy: {
 				"/misapi/api/security-deposit-interest": {
-					target: env.VITE_LOCAL_API || "http://localhost:44381",
+					target: env.VITE_SERVER_API,
 					changeOrigin: true,
 					secure: false,
-					rewrite: (path) => path.replace(/^\/misapi/, ""),
 				},
 				"/api/security-deposit-interest": {
-					target: env.VITE_LOCAL_API || "http://localhost:44381",
+					target: `${env.VITE_SERVER_API}/misapi`,
+					changeOrigin: true,
+					secure: false,
+				},
+				"/misapi/api/customerdetails/bill-sms-inquiry": {
+					target: env.VITE_SERVER_API,
+					changeOrigin: true,
+					secure: false,
+				},
+				"/api/customerdetails/bill-sms-inquiry": {
+					target: `${env.VITE_SERVER_API}/misapi`,
 					changeOrigin: true,
 					secure: false,
 				},
@@ -28,6 +43,18 @@ export default defineConfig(({ mode }) => {
 					rewrite: env.VITE_LOCAL_API
 						? (path) => path.replace(/^\/misapi/, "")
 						: undefined,
+				},
+				"/misapi/api/pucsl/solarConnections": pucslReportProxy,
+				// Keep Format 2 on its own API proxy so the legacy Retail route cannot catch it.
+				"/misapi/api/pucsl/solarJournalsRetailFormat2": {
+					...pucslReportProxy,
+					configure: (proxy) => {
+						proxy.on("error", (_error, _request, response) => {
+							if (!("writeHead" in response) || response.headersSent) return;
+							response.writeHead(503, { "Content-Type": "application/json" });
+							response.end(JSON.stringify({ data: null, errorMessage: "The Format 2 report service is unavailable. Start or deploy the updated MISReports API, then try again." }));
+						});
+					},
 				},
 				// New report endpoint is available in the local MISReports API.
 				"/misapi/api/pucsl/solarJournalsRetail": {
@@ -74,6 +101,7 @@ export default defineConfig(({ mode }) => {
 					target: env.VITE_SERVER_API,
 					changeOrigin: true,
 					secure: false,
+					// rewrite: (path) => path.replace(/^\/misapi/, ""),
 				},
 				"/api": {
 					target: env.VITE_SERVER_API,

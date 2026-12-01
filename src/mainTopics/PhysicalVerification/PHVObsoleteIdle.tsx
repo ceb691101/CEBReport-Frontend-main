@@ -289,7 +289,7 @@ const PHVObsoleteIdleWHwise: React.FC = () => {
   csvRows.push(["STOCK", "", "QUANTITY", "UNIT PRICE (Rs.)", "COST (Rs.)", "STATUS (O/I)*", "REASONS", "RECOMMENDED ACTION TO BE TAKEN"].map(csvSafe).join(","));
   csvRows.push(["ITEM", "DESCRIPTION", "", "", "", "", "", ""].map(csvSafe).join(","));
 
-  reportData.forEach((item, idx) => {
+  reportData.forEach((item) => {
     const row = [
       item.MaterialCode || "",
       item.GradeCode ? `${item.MaterialName || ""} (Grade: ${item.GradeCode})` : item.MaterialName || "",
@@ -362,7 +362,7 @@ const printPDF = () => {
 
   // ── TOTALS ─────────────────────────────────────────────────────────────
   // ── DATA ROWS ──────────────────────────────────────────────────────────
-  const dataRows = reportData.map((item, idx) => `
+  const dataRows = reportData.map((item) => `
     <tr>
       <td class="item">${esc(item.MaterialCode)}</td>
       <td class="description">${esc(item.GradeCode ? `${item.MaterialName} (Grade: ${item.GradeCode})` : item.MaterialName)}</td>

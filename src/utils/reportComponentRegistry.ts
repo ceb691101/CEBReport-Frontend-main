@@ -45,6 +45,7 @@ import CustomerDetails from "../mainTopics/billing&payment/CustomerDetails";
 import PaymentInquiry from "../mainTopics/CustomerDetails/PaymentInquiry";
 import TransactionHistoryOrdinary from "../mainTopics/CustomerDetails/TransactionHistoryOrdinary";
 import StandingOrder from "../mainTopics/CustomerDetails/StandingOrder";
+import BillSmsInquiry from "../mainTopics/CustomerDetails/BillSmsInquiry";
 
 // Collections reports
 import DishonouredCheques from "../mainTopics/Collections/DishonouredCheques";
@@ -164,6 +165,7 @@ import PUCSLSolarConnection from "../mainTopics/PUCSL/PUCSLSolarConnection";
 import PUCSLSolarCustomers from "../mainTopics/PUCSL/PUCSLSolarCustomers";
 import SolarDataForUNT from "../mainTopics/PUCSL/SolarDataForUNT";
 import SolarJournalsRetail from "../mainTopics/PUCSL/SolarJournalsRetail";
+import SolarJournalsRetailFormat2 from "../mainTopics/PUCSL/SolarJournalsRetailFormat2";
 
 // Solar Information reports
 import SolarPVBilling from "../mainTopics/SolarInformation/SolarPVBilling";
@@ -206,6 +208,8 @@ import AreaTrialBalance from "../mainTopics/TrialBalance/AreaTrialBalance";
 import AgeAnalysisCostCenter from "../mainTopics/WorkInProgress/AgeAnalysisCostCenter";
 import CompletedCostCenterWise from "../mainTopics/WorkInProgress/CompletedCostCenterWise";
 import MaintenanceWorkInProgress from "../mainTopics/WorkInProgress/MaintenanceWorkInProgress";
+import WorkInProgressMaintenance from "../mainTopics/WorkInProgress/WorkInProgressMaintenance";
+import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -374,6 +378,10 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"standing order": StandingOrder,
 	"automatic bill settlement inquiry": StandingOrder,
 	"automatic bill settlement": StandingOrder,
+	"bill sms inquiry": BillSmsInquiry,
+	"bill sms inquiry – messages & notices": BillSmsInquiry,
+	"bill sms inquiry - messages & notices": BillSmsInquiry,
+	"messages & notices": BillSmsInquiry,
 
 	// Collections reports
 	"sales and collection": SalesAndCollection,
@@ -536,6 +544,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"pucsl solar customers": PUCSLSolarCustomers,
 	"solar data for unt calculation": SolarDataForUNT,
 	"solar journals - retail": SolarJournalsRetail,
+	"solar journals - retail (format 2)": SolarJournalsRetailFormat2,
 
 	// Solar Information reports
 	"solar pv billing information": SolarPVBilling,
@@ -591,6 +600,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise work in progress with age analysis": AgeAnalysisCostCenter,
 	"cost center wise work in progress completed projects": CompletedCostCenterWise,
 	"work in progress (maintenance) - monthly detail": MaintenanceWorkInProgress,
+	"work in progress as at now maintenance": WorkInProgressMaintenance,
+	"work in progress as at now area": AreaWorkInProgress,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,

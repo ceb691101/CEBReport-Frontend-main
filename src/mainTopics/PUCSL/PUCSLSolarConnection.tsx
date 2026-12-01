@@ -11,6 +11,7 @@ import {
     getReportTitle, getSolarTypeValue, getReportCategoryValue,
     fetchWithErrorHandling, buildAndDownloadCSV, buildTotalSolarCSV,
     buildRawDataForSolarCSV, buildNetMeteringCSV, printReportPDF,
+    journalTotalColumns, journalUnitsNote, sumJournalColumns,
 } from "../../components/mainTopics/PUCSLSolarConnection/pucslUtils.ts";
 import FixedSolarTable from "../../components/mainTopics/PUCSLSolarConnection/FixedSolarTable.tsx";
 import VariableSolarTable from "../../components/mainTopics/PUCSLSolarConnection/VariableSolarTable.tsx";
@@ -63,68 +64,84 @@ const PUCSLSolarConnection: React.FC = () => {
     // ── Derived ───────────────────────────────────────────────────────────────
     const showNetMetering = NET_METERING_SUPPORTED_REPORTS.includes(reportType);
     const hideSolarType = NO_SOLAR_TYPE_REPORTS.includes(reportType);
+    const journalRows = reportType === "FixedSolarData" ? reportData
+        : reportType === "VariableSolarData" ? variableReportData : [];
+    const unitsNote = journalUnitsNote(journalRows.reduce((count, row) => count + (row.JournalEntriesWithoutRate ?? 0), 0));
 
     // ── Cascade disable logic ─────────────────────────────────────────────────
-    const isBillCycleDisabled = () =>
+    const isLocationMissing = () =>
         !reportCategory || (reportCategory !== "Entire CEB" && !categoryValue);
 
-    const isReportTypeDisabled = () => isBillCycleDisabled() || !billCycle;
+    const isBillCycleDisabled = () => isLocationMissing() || isLoadingBillCycles || !!billCycleError;
 
-    const isSolarTypeDisabled = () => isReportTypeDisabled() || !reportType;
+    const isSolarTypeDisabled = () => isBillCycleDisabled() || !billCycle || !reportType;
+
+    const changeReportType = (nextType: string) => {
+        setReportType(nextType);
+        setSolarType("");
+        setReportError(null);
+    };
 
     const canSubmit = () => {
         if (!reportCategory) return false;
         if (reportCategory !== "Entire CEB" && !categoryValue) return false;
         if (reportCategory === "Division" &&
             (isLoadingDivisions || divisionError || !divisions.some((d) => d.RegionCode === categoryValue))) return false;
-        if (!billCycle || !reportType) return false;
+        if (reportCategory === "Province" &&
+            (isLoadingProvinces || provinceError || !provinces.some((p) => p.ProvinceCode === categoryValue))) return false;
+        if (isBillCycleDisabled() || !billCycleOptions.some((option) => option.code === billCycle) || !reportType) return false;
         if (!hideSolarType && !solarType) return false;
         return true;
     };
 
     // ── Fetch bill cycles ─────────────────────────────────────────────────────
     useEffect(() => {
+        let active = true;
         const fetchBillCycles = async () => {
             setIsLoadingBillCycles(true);
             setBillCycleError(null);
+            setBillCycleOptions([]);
             try {
                 const response = await fetchWithErrorHandling("/misapi/api/ordinary/areas/billcycle/min");
                 const { BillCycles, MaxBillCycle } = response?.data ?? {};
-                if (!Array.isArray(BillCycles) || !MaxBillCycle)
-                    throw new Error("Invalid bill cycle data format");
+                if (!Array.isArray(BillCycles) || !BillCycles.length || !MaxBillCycle)
+                    throw new Error(response?.errorMessage || "No bill cycles are available.");
                 const max = parseInt(MaxBillCycle);
-                setBillCycleOptions(
+                if (active) setBillCycleOptions(
                     BillCycles.map((cycle: string, i: number) => ({
                         display: `${max - i} - ${cycle}`,
                         code: String(max - i),
                     }))
                 );
             } catch (err: any) {
-                setBillCycleError(err.message || "Failed to load bill cycles");
+                if (active) setBillCycleError(err.message || "Failed to load bill cycles");
             } finally {
-                setIsLoadingBillCycles(false);
+                if (active) setIsLoadingBillCycles(false);
             }
         };
         fetchBillCycles();
+        return () => { active = false; };
     }, []);
 
     // ── Fetch provinces ───────────────────────────────────────────────────────
     useEffect(() => {
         if (reportCategory !== "Province") return;
+        let active = true;
         const fetchProvinces = async () => {
             setIsLoadingProvinces(true);
             setProvinceError(null);
             try {
                 const response = await fetchWithErrorHandling("/misapi/api/ordinary/province");
                 if (!Array.isArray(response?.data)) throw new Error("Invalid provinces data format");
-                setProvinces(response.data);
+                if (active) setProvinces(response.data);
             } catch (err: any) {
-                setProvinceError(err.message || "Failed to load provinces");
+                if (active) setProvinceError(err.message || "Failed to load provinces");
             } finally {
-                setIsLoadingProvinces(false);
+                if (active) setIsLoadingProvinces(false);
             }
         };
         fetchProvinces();
+        return () => { active = false; };
     }, [reportCategory]);
 
     // ── Fetch divisions ───────────────────────────────────────────────────────
@@ -180,12 +197,20 @@ const PUCSLSolarConnection: React.FC = () => {
 
             if (!response.ok) {
                 let msg = `HTTP error! status: ${response.status}`;
-                try { const d = await response.json(); if (d.errorMessage) msg = d.errorMessage; } catch { }
+                try { const d = await response.json(); msg = d.errorMessage || d.Message || msg; } catch { }
                 throw new Error(msg);
             }
 
             const result = await response.json();
             if (result.errorMessage) throw new Error(result.errorMessage);
+
+            if (reportType === "FixedSolarData" || reportType === "VariableSolarData") {
+                const rows: unknown = result.data;
+                if (!Array.isArray(rows)) throw new Error("No data found for the selected criteria.");
+                if (rows.some((row) => typeof row?.JournalAmount !== "number" || typeof row?.JournalUnits !== "number")) {
+                    throw new Error("The report service did not return the solar journal totals.");
+                }
+            }
 
             // ── Route to the correct state based on report type ───────────────
             if (reportType === "TotalSolarCustomers") {
@@ -204,10 +229,8 @@ const PUCSLSolarConnection: React.FC = () => {
                     throw new Error("No data found for the selected criteria.");
                 setNetMeteringData(nm);
             } else if (reportType === "VariableSolarData") {
-                if (!Array.isArray(result.data)) throw new Error("No data found for the selected criteria.");
                 setVariableReportData(result.data as VariableSolarDataModel[]);
             } else {
-                if (!Array.isArray(result.data)) throw new Error("No data found for the selected criteria.");
                 setReportData(result.data as FixedSolarDataModel[]);
             }
 
@@ -238,6 +261,7 @@ const PUCSLSolarConnection: React.FC = () => {
         const selectionInfo = reportCategory === "Entire CEB"
             ? "Entire CEB"
             : `${reportCategory}: ${selectedCategoryName}`;
+        const journalTotals = sumJournalColumns(journalRows);
 
         if (reportType === "TotalSolarCustomers" && totalSolarData) {
             buildTotalSolarCSV(title, selectionInfo, selectedBillCycleDisplay, billCycle, totalSolarData);
@@ -256,34 +280,89 @@ const PUCSLSolarConnection: React.FC = () => {
                 "x > 500 (Capacity x in kW)",
                 "Aggregator Scheme",
             ];
+
+            const totalCust0To20 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomers0To20 || 0), 0);
+            const totalKwh0To20 = variableReportData.reduce((sum, item) => sum + (item.KwhUnits0To20 || 0), 0);
+            const totalPaid0To20 = variableReportData.reduce((sum, item) => sum + (item.PaidAmount0To20 || 0), 0);
+
+            const totalCust20To100 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomers20To100 || 0), 0);
+            const totalKwh20To100 = variableReportData.reduce((sum, item) => sum + (item.KwhUnits20To100 || 0), 0);
+            const totalPaid20To100 = variableReportData.reduce((sum, item) => sum + (item.PaidAmount20To100 || 0), 0);
+
+            const totalCust100To500 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomers100To500 || 0), 0);
+            const totalKwh100To500 = variableReportData.reduce((sum, item) => sum + (item.KwhUnits100To500 || 0), 0);
+            const totalPaid100To500 = variableReportData.reduce((sum, item) => sum + (item.PaidAmount100To500 || 0), 0);
+
+            const totalCustAbove500 = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomersAbove500 || 0), 0);
+            const totalKwhAbove500 = variableReportData.reduce((sum, item) => sum + (item.KwhUnitsAbove500 || 0), 0);
+            const totalPaidAbove500 = variableReportData.reduce((sum, item) => sum + (item.PaidAmountAbove500 || 0), 0);
+
+            const totalCustAggregator = variableReportData.reduce((sum, item) => sum + (item.NoOfCustomersAggregator || 0), 0);
+            const totalKwhAggregator = variableReportData.reduce((sum, item) => sum + (item.KwhUnitsAggregator || 0), 0);
+            const totalPaidAggregator = variableReportData.reduce((sum, item) => sum + (item.PaidAmountAggregator || 0), 0);
+
+            const dataRows = variableReportData.map((item) => [
+                item.Category, item.Year, item.Month,
+                item.NoOfCustomers0To20, item.KwhUnits0To20, item.PaidAmount0To20,
+                item.NoOfCustomers20To100, item.KwhUnits20To100, item.PaidAmount20To100,
+                item.NoOfCustomers100To500, item.KwhUnits100To500, item.PaidAmount100To500,
+                item.NoOfCustomersAbove500, item.KwhUnitsAbove500, item.PaidAmountAbove500,
+                item.NoOfCustomersAggregator, item.KwhUnitsAggregator, item.PaidAmountAggregator,
+                item.JournalAmount.toFixed(2), item.JournalUnits,
+            ]);
+
+            const totalRow = [
+                "Total", "", "",
+                totalCust0To20, totalKwh0To20, totalPaid0To20,
+                totalCust20To100, totalKwh20To100, totalPaid20To100,
+                totalCust100To500, totalKwh100To500, totalPaid100To500,
+                totalCustAbove500, totalKwhAbove500, totalPaidAbove500,
+                totalCustAggregator, totalKwhAggregator, totalPaidAggregator,
+                journalTotals.amount.toFixed(2), journalTotals.units,
+            ];
+
             buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
                 [
-                    ["", "", "", ...groupLabels.flatMap((l) => [l, "", ""])],
-                    ["Tariff Category", "Year", "Month", ...groupLabels.flatMap(() => ["No of Consumers", "kWh Units Purchased", "Paid Amount LKR"])],
+                    ["", "", "", ...groupLabels.flatMap((l) => [l, "", ""]), "", ""],
+                    ["Tariff Category", "Year", "Month", ...groupLabels.flatMap(() => ["No of Consumers", "kWh Units Purchased", "Paid Amount LKR"]), ...journalTotalColumns],
                 ],
-                variableReportData.map((item) => [
-                    item.Category, item.Year, item.Month,
-                    item.NoOfCustomers0To20, item.KwhUnits0To20, item.PaidAmount0To20,
-                    item.NoOfCustomers20To100, item.KwhUnits20To100, item.PaidAmount20To100,
-                    item.NoOfCustomers100To500, item.KwhUnits100To500, item.PaidAmount100To500,
-                    item.NoOfCustomersAbove500, item.KwhUnitsAbove500, item.PaidAmountAbove500,
-                    item.NoOfCustomersAggregator, item.KwhUnitsAggregator, item.PaidAmountAggregator,
-                ]),
-                "VariableSolar"
+                [...dataRows, totalRow],
+                "VariableSolar", unitsNote
             );
         } else {
+            const totalNoOfCustomers = reportData.reduce((sum, item) => sum + (item.NoOfCustomers || 0), 0);
+            const totalKwhAt1550 = reportData.reduce((sum, item) => sum + (item.KwhAt1550 || 0), 0);
+            const totalKwhAt22 = reportData.reduce((sum, item) => sum + (item.KwhAt22 || 0), 0);
+            const totalKwhAt3450 = reportData.reduce((sum, item) => sum + (item.KwhAt3450 || 0), 0);
+            const totalKwhAt37 = reportData.reduce((sum, item) => sum + (item.KwhAt37 || 0), 0);
+            const totalKwhAt2318 = reportData.reduce((sum, item) => sum + (item.KwhAt2318 || 0), 0);
+            const totalKwhAt2706 = reportData.reduce((sum, item) => sum + (item.KwhAt2706 || 0), 0);
+            const totalKwhOthers = reportData.reduce((sum, item) => sum + (item.KwhOthers || 0), 0);
+            const totalPaidAmount = reportData.reduce((sum, item) => sum + (item.PaidAmount || 0), 0);
+
+            const dataRows = reportData.map((item) => [
+                item.Category, item.Year, item.Month, item.NoOfCustomers,
+                item.KwhAt1550, item.KwhAt22, item.KwhAt3450, item.KwhAt37,
+                item.KwhAt2318, item.KwhAt2706,
+                item.KwhOthers, item.PaidAmount,
+                item.JournalAmount.toFixed(2), item.JournalUnits,
+            ]);
+
+            const totalRow = [
+                "Total", "", "", totalNoOfCustomers,
+                totalKwhAt1550, totalKwhAt22, totalKwhAt3450, totalKwhAt37,
+                totalKwhAt2318, totalKwhAt2706,
+                totalKwhOthers, totalPaidAmount,
+                journalTotals.amount.toFixed(2), journalTotals.units,
+            ];
+
             buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
                 [["Tariff Category", "Year", "Month", "No of Customers",
                     "kWh Purchased at 15.50", "kWh Purchased at 22.00", "kWh Purchased at 34.50",
                     "kWh Purchased at 37.00", "kWh Purchased at 23.18", "kWh Purchased at 27.06",
-                    "kWh Others", "Paid Amount (Rs.)"]],
-                reportData.map((item) => [
-                    item.Category, item.Year, item.Month, item.NoOfCustomers,
-                    item.KwhAt1550, item.KwhAt22, item.KwhAt3450, item.KwhAt37,
-                    item.KwhAt2318, item.KwhAt2706,
-                    item.KwhOthers, item.PaidAmount,
-                ]),
-                "FixedSolar"
+                    "kWh Others", "Paid Amount (Rs.)", ...journalTotalColumns]],
+                [...dataRows, totalRow],
+                "FixedSolar", unitsNote
             );
         }
     };
@@ -346,15 +425,17 @@ const PUCSLSolarConnection: React.FC = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                             <div className="flex flex-col">
-                                <label className={`text-xs font-medium mb-1 ${MAROON}`}>
+                                <label htmlFor="pucsl-report-category" className={`text-xs font-medium mb-1 ${MAROON}`}>
                                     Select Report Category:
                                 </label>
                                 <select
+                                    id="pucsl-report-category"
+                                    disabled={loading}
                                     value={reportCategory}
                                     onChange={(e) => {
                                         setReportCategory(e.target.value);
                                         setCategoryValue(""); setBillCycle("");
-                                        setReportType(""); setSolarType("");
+                                        setSolarType("");
                                     }}
                                     className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-md focus:ring-2 focus:ring-[#7A0000] focus:border-transparent"
                                     required
@@ -367,23 +448,25 @@ const PUCSLSolarConnection: React.FC = () => {
 
                             {reportCategory !== "Entire CEB" && (
                                 <div className="flex flex-col">
-                                    <label className={`text-xs font-medium mb-1 ${MAROON}`}>
+                                    <label htmlFor={reportCategory === "Province" ? "pucsl-province" : "pucsl-division"} className={`text-xs font-medium mb-1 ${MAROON}`}>
                                         {reportCategory === "Province" ? "Select Province:" : "Select Division:"}
                                     </label>
 
                                     {reportCategory === "Province" && (
                                         <select
+                                            id="pucsl-province"
+                                            disabled={loading || isLoadingProvinces || !!provinceError}
                                             value={categoryValue}
                                             onChange={(e) => {
                                                 setCategoryValue(e.target.value);
-                                                setBillCycle(""); setReportType(""); setSolarType("");
+                                                setBillCycle(""); setSolarType("");
                                             }}
                                             className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-md focus:ring-2 focus:ring-[#7A0000] focus:border-transparent"
                                             required
                                         >
                                             <option value="">Select Province</option>
-                                            {isLoadingProvinces ? <option>Loading...</option>
-                                                : provinceError ? <option>Error loading provinces</option>
+                                            {isLoadingProvinces ? <option value="" disabled>Loading...</option>
+                                                : provinceError ? <option value="" disabled>Error loading provinces</option>
                                                 : provinces.map((p) => (
                                                     <option key={p.ProvinceCode} value={p.ProvinceCode}>
                                                         {p.ProvinceCode} - {p.ProvinceName}
@@ -400,11 +483,11 @@ const PUCSLSolarConnection: React.FC = () => {
                                                 aria-label="Select Division"
                                                 aria-describedby={divisionError ? "pucsl-division-error" : undefined}
                                                 aria-invalid={Boolean(divisionError)}
-                                                disabled={isLoadingDivisions || Boolean(divisionError)}
+                                                disabled={loading || isLoadingDivisions || Boolean(divisionError)}
                                                 value={categoryValue}
                                                 onChange={(e) => {
                                                     setCategoryValue(e.target.value);
-                                                    setBillCycle(""); setReportType(""); setSolarType("");
+                                                    setBillCycle(""); setSolarType("");
                                                 }}
                                                 className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-md focus:ring-2 focus:ring-[#7A0000] focus:border-transparent"
                                                 required
@@ -436,34 +519,17 @@ const PUCSLSolarConnection: React.FC = () => {
                             )}
                         </div>
 
-                        {/* Row 2 — Bill Cycle | Report Type | Solar Type (conditional) */}
+                        {/* Row 2 — Report Type | Bill Cycle | Solar Type (conditional) */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                             <div className="flex flex-col">
-                                <label className={labelClass(isBillCycleDisabled())}>Select Bill Cycle:</label>
+                                <label htmlFor="pucsl-report-type" className={labelClass(false)}>Select Report Type:</label>
                                 <select
-                                    value={billCycle}
-                                    onChange={(e) => { setBillCycle(e.target.value); setReportType(""); setSolarType(""); }}
-                                    className={selectClass(isBillCycleDisabled())}
-                                    required disabled={isBillCycleDisabled()}
-                                >
-                                    <option value="">Select Bill Cycle</option>
-                                    {isLoadingBillCycles ? <option>Loading...</option>
-                                        : billCycleError ? <option>Error loading bill cycles</option>
-                                        : billCycleOptions.map((o) => (
-                                            <option key={o.code} value={o.code}>{o.display}</option>
-                                        ))
-                                    }
-                                </select>
-                            </div>
-
-                            <div className="flex flex-col">
-                                <label className={labelClass(isReportTypeDisabled())}>Select Report Type:</label>
-                                <select
+                                    id="pucsl-report-type"
                                     value={reportType}
-                                    onChange={(e) => { setReportType(e.target.value); setSolarType(""); }}
-                                    className={selectClass(isReportTypeDisabled())}
-                                    required disabled={isReportTypeDisabled()}
+                                    onChange={(e) => changeReportType(e.target.value)}
+                                    className={selectClass(false)}
+                                    required disabled={loading}
                                 >
                                     <option value="">Select Report Type</option>
                                     <option value="FixedSolarData">Fixed Solar Data Submission Report</option>
@@ -474,15 +540,33 @@ const PUCSLSolarConnection: React.FC = () => {
                                 </select>
                             </div>
 
+                            <div className="flex flex-col">
+                                <label htmlFor="pucsl-bill-cycle" className={labelClass(isBillCycleDisabled())}>Select Bill Cycle:</label>
+                                <select
+                                    id="pucsl-bill-cycle"
+                                    value={billCycle}
+                                    onChange={(e) => { setBillCycle(e.target.value); setSolarType(""); }}
+                                    className={selectClass(isBillCycleDisabled())}
+                                    required disabled={loading || isBillCycleDisabled()}
+                                >
+                                    <option value="">{isLoadingBillCycles ? "Loading bill cycles..." : "Select Bill Cycle"}</option>
+                                    {billCycleOptions.map((o) => (
+                                        <option key={o.code} value={o.code}>{o.display}</option>
+                                    ))}
+                                </select>
+                                {billCycleError && <p role="alert" className="mt-1 text-xs text-red-700">{billCycleError}</p>}
+                            </div>
+
                             {/* Solar Type — hidden for reports that don't need it */}
                             {!hideSolarType && (
                                 <div className="flex flex-col">
-                                    <label className={labelClass(isSolarTypeDisabled())}>Select Solar Type:</label>
+                                    <label htmlFor="pucsl-solar-type" className={labelClass(isSolarTypeDisabled())}>Select Solar Type:</label>
                                     <select
+                                        id="pucsl-solar-type"
                                         value={solarType}
                                         onChange={(e) => setSolarType(e.target.value)}
                                         className={selectClass(isSolarTypeDisabled())}
-                                        required disabled={isSolarTypeDisabled()}
+                                        required disabled={loading || isSolarTypeDisabled()}
                                     >
                                         <option value="">Select Solar Type</option>
                                         {showNetMetering && <option value="Net Metering">Net Metering</option>}
@@ -552,6 +636,7 @@ const PUCSLSolarConnection: React.FC = () => {
                     <div className="overflow-x-auto max-h-[calc(100vh-250px)] border border-gray-300 rounded-lg">
                         <div ref={printRef} className="min-w-full py-4 px-2">
                             {renderTable()}
+                            {unitsNote && <p className="mt-3 text-sm text-gray-700">{unitsNote}</p>}
                         </div>
                     </div>
 

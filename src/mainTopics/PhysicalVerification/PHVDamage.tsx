@@ -395,7 +395,7 @@ const PHVDamage: React.FC = () => {
     const phvDate = reportData[0]?.PhvDate?.split("T")[0] || "..............";
     const totalStockBook = reportData.reduce((sum, item) => sum + (item.StockBook || 0), 0);
 
-    const descriptionOf = (item) => {
+    const descriptionOf = (item: PHVDamageItem) => {
       const details = [
         item.GradeCode ? `Grade: ${item.GradeCode}` : "",
         item.UomCode ? `UOM: ${item.UomCode}` : "",
