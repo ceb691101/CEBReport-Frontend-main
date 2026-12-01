@@ -59,7 +59,7 @@ const General = () => {
     secDepIndex !== -1
       ? menuSubtopics.splice(secDepIndex, 1)[0]
       : {
-          id: Math.min(0, ...subtopics.map((subtopic) => subtopic.id), 0) - 11,
+          id: Math.min(0, ...menuSubtopics.map((subtopic) => subtopic.id)) - 1,
           name: secDepReportName,
         };
 
