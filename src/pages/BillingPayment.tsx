@@ -9,12 +9,18 @@ const BillingPayment = () => {
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
   const renderReport = useReportRenderer();
 
-  // Ensure "Standing Order" is always present as the 4th card
+  // Ensure "Standing Order" and "Bill SMS Inquiry" are always present as fallback cards
   const displaySubtopics = [...subtopics];
   if (!displaySubtopics.some((s) => s.name.toLowerCase().includes("standing order"))) {
     displaySubtopics.push({
       id: 9999,
       name: "Standing Order",
+    });
+  }
+  if (!displaySubtopics.some((s) => s.name.toLowerCase().includes("bill sms inquiry"))) {
+    displaySubtopics.push({
+      id: 9998,
+      name: "Bill SMS Inquiry – Messages & Notices",
     });
   }
 
