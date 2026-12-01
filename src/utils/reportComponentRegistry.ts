@@ -207,9 +207,12 @@ import AreaTrialBalance from "../mainTopics/TrialBalance/AreaTrialBalance";
 // Work In Progress reports
 import AgeAnalysisCostCenter from "../mainTopics/WorkInProgress/AgeAnalysisCostCenter";
 import CompletedCostCenterWise from "../mainTopics/WorkInProgress/CompletedCostCenterWise";
+import MaintenanceWorkInProgress from "../mainTopics/WorkInProgress/MaintenanceWorkInProgress";
+import WorkInProgressMonthlyArea from "../mainTopics/WorkInProgress/WorkInProgressMonthlyArea";
 import WorkInProgressMaintenance from "../mainTopics/WorkInProgress/WorkInProgressMaintenance";
 import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress";
 import ProjectPaySlipDetails from "../mainTopics/WorkInProgress/ProjectPaySlipDetails";
+import WorkInProgressMonthlyDetail from "../mainTopics/WorkInProgress/WorkInProgressMonthlyDetail";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -599,9 +602,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	// Work In Progress reports
 	"cost center wise work in progress with age analysis": AgeAnalysisCostCenter,
 	"cost center wise work in progress completed projects": CompletedCostCenterWise,
+	"work in progress (maintenance) - monthly detail": MaintenanceWorkInProgress,
+	"work in progress - monthly detail area": WorkInProgressMonthlyArea,
 	"work in progress as at now maintenance": WorkInProgressMaintenance,
 	"work in progress as at now area": AreaWorkInProgress,
 	"project pay slip details": ProjectPaySlipDetails,
+	"work in progress monthly detail": WorkInProgressMonthlyDetail,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
