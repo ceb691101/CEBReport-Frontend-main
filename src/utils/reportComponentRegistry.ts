@@ -45,6 +45,7 @@ import CustomerDetails from "../mainTopics/billing&payment/CustomerDetails";
 import PaymentInquiry from "../mainTopics/CustomerDetails/PaymentInquiry";
 import TransactionHistoryOrdinary from "../mainTopics/CustomerDetails/TransactionHistoryOrdinary";
 import StandingOrder from "../mainTopics/CustomerDetails/StandingOrder";
+import BillSmsInquiry from "../mainTopics/CustomerDetails/BillSmsInquiry";
 
 // Collections reports
 import DishonouredCheques from "../mainTopics/Collections/DishonouredCheques";
@@ -375,6 +376,10 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"standing order": StandingOrder,
 	"automatic bill settlement inquiry": StandingOrder,
 	"automatic bill settlement": StandingOrder,
+	"bill sms inquiry": BillSmsInquiry,
+	"bill sms inquiry – messages & notices": BillSmsInquiry,
+	"bill sms inquiry - messages & notices": BillSmsInquiry,
+	"messages & notices": BillSmsInquiry,
 
 	// Collections reports
 	"sales and collection": SalesAndCollection,
