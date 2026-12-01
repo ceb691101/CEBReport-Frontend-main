@@ -45,6 +45,7 @@ import CustomerDetails from "../mainTopics/billing&payment/CustomerDetails";
 import PaymentInquiry from "../mainTopics/CustomerDetails/PaymentInquiry";
 import TransactionHistoryOrdinary from "../mainTopics/CustomerDetails/TransactionHistoryOrdinary";
 import StandingOrder from "../mainTopics/CustomerDetails/StandingOrder";
+import BillSmsInquiry from "../mainTopics/CustomerDetails/BillSmsInquiry";
 
 // Collections reports
 import DishonouredCheques from "../mainTopics/Collections/DishonouredCheques";
@@ -207,6 +208,7 @@ import AreaTrialBalance from "../mainTopics/TrialBalance/AreaTrialBalance";
 import AgeAnalysisCostCenter from "../mainTopics/WorkInProgress/AgeAnalysisCostCenter";
 import CompletedCostCenterWise from "../mainTopics/WorkInProgress/CompletedCostCenterWise";
 import WorkInProgressMaintenance from "../mainTopics/WorkInProgress/WorkInProgressMaintenance";
+import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -255,7 +257,7 @@ import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobPro
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
 import QuantityMatFIFOReport from "../mainTopics/fifo/QuantityMatFIFOReport";
-
+import QuantityInactiveFIFO from "../mainTopics/fifo/QuantityInactiveFIFO";
 
 // Construction
 import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnectionDetailsReport";
@@ -375,6 +377,10 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"standing order": StandingOrder,
 	"automatic bill settlement inquiry": StandingOrder,
 	"automatic bill settlement": StandingOrder,
+	"bill sms inquiry": BillSmsInquiry,
+	"bill sms inquiry – messages & notices": BillSmsInquiry,
+	"bill sms inquiry - messages & notices": BillSmsInquiry,
+	"messages & notices": BillSmsInquiry,
 
 	// Collections reports
 	"sales and collection": SalesAndCollection,
@@ -593,6 +599,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise work in progress with age analysis": AgeAnalysisCostCenter,
 	"cost center wise work in progress completed projects": CompletedCostCenterWise,
 	"work in progress as at now maintenance": WorkInProgressMaintenance,
+	"work in progress as at now area": AreaWorkInProgress,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
@@ -650,6 +657,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
 	"quantity on hand material wise fifo": QuantityMatFIFOReport,
+	"quantity on hand inactive fifo": QuantityInactiveFIFO,
 
 	// Construction Reports
 	"bulk connection details": BulkConnectionDetailsReport,

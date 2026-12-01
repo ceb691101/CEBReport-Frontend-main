@@ -16,13 +16,22 @@ export default defineConfig(({ mode }) => {
 		server: {
 			proxy: {
 				"/misapi/api/security-deposit-interest": {
-					target: env.VITE_LOCAL_API || "http://localhost:44381",
+					target: env.VITE_SERVER_API,
 					changeOrigin: true,
 					secure: false,
-					rewrite: (path) => path.replace(/^\/misapi/, ""),
 				},
 				"/api/security-deposit-interest": {
-					target: "http://localhost:44381",
+					target: `${env.VITE_SERVER_API}/misapi`,
+					changeOrigin: true,
+					secure: false,
+				},
+				"/misapi/api/customerdetails/bill-sms-inquiry": {
+					target: env.VITE_SERVER_API,
+					changeOrigin: true,
+					secure: false,
+				},
+				"/api/customerdetails/bill-sms-inquiry": {
+					target: `${env.VITE_SERVER_API}/misapi`,
 					changeOrigin: true,
 					secure: false,
 				},
@@ -92,6 +101,7 @@ export default defineConfig(({ mode }) => {
 					target: env.VITE_SERVER_API,
 					changeOrigin: true,
 					secure: false,
+					// rewrite: (path) => path.replace(/^\/misapi/, ""),
 				},
 				"/api": {
 					target: env.VITE_SERVER_API,
