@@ -45,6 +45,7 @@ import CustomerDetails from "../mainTopics/billing&payment/CustomerDetails";
 import PaymentInquiry from "../mainTopics/CustomerDetails/PaymentInquiry";
 import TransactionHistoryOrdinary from "../mainTopics/CustomerDetails/TransactionHistoryOrdinary";
 import StandingOrder from "../mainTopics/CustomerDetails/StandingOrder";
+import BillSmsInquiry from "../mainTopics/CustomerDetails/BillSmsInquiry";
 
 // Collections reports
 import DishonouredCheques from "../mainTopics/Collections/DishonouredCheques";
@@ -206,6 +207,12 @@ import AreaTrialBalance from "../mainTopics/TrialBalance/AreaTrialBalance";
 // Work In Progress reports
 import AgeAnalysisCostCenter from "../mainTopics/WorkInProgress/AgeAnalysisCostCenter";
 import CompletedCostCenterWise from "../mainTopics/WorkInProgress/CompletedCostCenterWise";
+import MaintenanceWorkInProgress from "../mainTopics/WorkInProgress/MaintenanceWorkInProgress";
+import WorkInProgressMonthlyArea from "../mainTopics/WorkInProgress/WorkInProgressMonthlyArea";
+import WorkInProgressMaintenance from "../mainTopics/WorkInProgress/WorkInProgressMaintenance";
+import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress";
+import ProjectPaySlipDetails from "../mainTopics/WorkInProgress/ProjectPaySlipDetails";
+import WorkInProgressMonthlyDetail from "../mainTopics/WorkInProgress/WorkInProgressMonthlyDetail";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -251,11 +258,12 @@ import SMCLineDetailsByProvince from "../mainTopics/SMC-ManagementInfo/SMCLineDe
 import SmcLineDetailsRegionReport from "../mainTopics/SMC-ManagementInfo/SmcLineDetailsRegionReport.tsx";
 import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobProgress.tsx";
 import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
+import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
 
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
 import QuantityMatFIFOReport from "../mainTopics/fifo/QuantityMatFIFOReport";
-
+import QuantityInactiveFIFO from "../mainTopics/fifo/QuantityInactiveFIFO";
 
 // Construction
 import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnectionDetailsReport";
@@ -375,6 +383,10 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"standing order": StandingOrder,
 	"automatic bill settlement inquiry": StandingOrder,
 	"automatic bill settlement": StandingOrder,
+	"bill sms inquiry": BillSmsInquiry,
+	"bill sms inquiry – messages & notices": BillSmsInquiry,
+	"bill sms inquiry - messages & notices": BillSmsInquiry,
+	"messages & notices": BillSmsInquiry,
 
 	// Collections reports
 	"sales and collection": SalesAndCollection,
@@ -592,6 +604,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	// Work In Progress reports
 	"cost center wise work in progress with age analysis": AgeAnalysisCostCenter,
 	"cost center wise work in progress completed projects": CompletedCostCenterWise,
+	"work in progress (maintenance) - monthly detail": MaintenanceWorkInProgress,
+	"work in progress - monthly detail area": WorkInProgressMonthlyArea,
+	"work in progress as at now maintenance": WorkInProgressMaintenance,
+	"work in progress as at now area": AreaWorkInProgress,
+	"project pay slip details": ProjectPaySlipDetails,
+	"work in progress monthly detail": WorkInProgressMonthlyDetail,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
@@ -646,10 +664,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"c/c cost paid job progress": CostPaidJobProgress,
 	"cost paid job progress": CostPaidJobProgress,
 	"smc connection summary": SMCConnectionSummaryReport,
+	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
 
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
 	"quantity on hand material wise fifo": QuantityMatFIFOReport,
+	"quantity on hand inactive fifo": QuantityInactiveFIFO,
 
 	// Construction Reports
 	"bulk connection details": BulkConnectionDetailsReport,
