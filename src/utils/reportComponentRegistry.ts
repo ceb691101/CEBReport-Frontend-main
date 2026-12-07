@@ -277,6 +277,8 @@ import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryR
 import BranchPendingDocInquiryReport from "../mainTopics/Common/BranchPendingDocInquiryReport.tsx";
 import MaterialRequisitionWithIssueDetailsReport from "../mainTopics/Common/MaterialRequisitionWithIssueDetailsReport .tsx";
 import CCDocInquiryPendingReport from "../mainTopics/Common/CCDocInquiryPendingReport.tsx";
+import PayslipInquiry from "../mainTopics/Common/PayslipInquiry.tsx";
+import DocInquiryUnpost from "../mainTopics/Common/DocInquiryUnpost.tsx";
 import InquiryCashBookReport from "../mainTopics/Common/InquiryCashBookReport.tsx";
 import InquiryChequeRunReport from "../mainTopics/Common/InquiryCheckRunReport.tsx";
 import InquiryGeneralLedgerReport from "../mainTopics/Common/InquiryGeneralLedgerReport.tsx";
@@ -685,6 +687,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"branch province pending document inquiry": BranchPendingDocInquiryReport,
 	"material requisition with issue details": MaterialRequisitionWithIssueDetailsReport,
 	"cost center document inquiry pending": CCDocInquiryPendingReport,
+	"payslip inquiry": PayslipInquiry,
+	"cost center wise document inquiry not post": DocInquiryUnpost,
 	"inquiry cash book pending cancellation": InquiryCashBookReport,
 	"inquiry cheque run": InquiryChequeRunReport,
 	"inquiry general ledger": InquiryGeneralLedgerReport,
