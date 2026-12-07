@@ -293,6 +293,9 @@ import TenderDocInquiryReport from "../mainTopics/Common/TenderDocInquiryReport.
 import CostCenterWiseGLDocumentReport from "../mainTopics/GeneralLedger/CostcenterwiseGlDocumentReport.tsx";
 import DocInquiryGlReport from "../mainTopics/GeneralLedger/DocInquiryGLReport.tsx";
 import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocReport.tsx";
+
+//Commercial Reports
+import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
@@ -701,6 +704,9 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise gl document inquiry": CostCenterWiseGLDocumentReport,
 	"document inquiry gl all transaction": DocInquiryGlReport,
 	"general ledger inquiry by document no": GlInquiryByDocReport,
+
+	//Commercial Reports
+	"commercial estimate details": CommercialEstimateDetails,
 };
 
 /**
