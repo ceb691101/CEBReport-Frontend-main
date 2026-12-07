@@ -70,6 +70,7 @@ import ChequeSummaryReport from "../mainTopics/CashBook/ChequeSummaryReport";
 import RegionPeriodStatusReport from "../mainTopics/CashBook/Regionperiodstatusreport";
 import ProvinceWisePeriodStatus from "../mainTopics/CashBook/ProvincePeriodStatusReport";
 import CurrentAcctBalCC from "../mainTopics/CashBook/CurrentAcctBalCC";
+import CCSupplierMaster from "../mainTopics/CashBook/CCSupplierMaster";
 import AreaWiseCashBookInquiryReport from "../mainTopics/CashBook/AreaWiseCashBookInquiryReport.tsx";
 import CashbookInquiryDrCrReport from "../mainTopics/CashBook/CashBookInquiryDrCrReport.tsx";
 import ChequeCancellationDivisionReport from "../mainTopics/CashBook/ChequeCancellationDivisionReport.tsx";
@@ -255,6 +256,7 @@ import AreaT1T2T3Report from "../mainTopics/SMC-ManagementInfo/AreaT1T2T3Report.
 import ProvinceT1T2T3Report from "../mainTopics/SMC-ManagementInfo/ProvinceT1T2T3Report.tsx";
 import ProvincewiseSMCJobMaterialDetails from "../mainTopics/SMC-ManagementInfo/ProvincewiseSMCJobMaterialDetails.tsx";
 import SMCLineDetailsByProvince from "../mainTopics/SMC-ManagementInfo/SMCLineDetailsByProvince.tsx";
+import RegionConnectionSummary from "../mainTopics/SMC-ManagementInfo/RegionConnectionSummary.tsx";
 import SmcLineDetailsRegionReport from "../mainTopics/SMC-ManagementInfo/SmcLineDetailsRegionReport.tsx";
 import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobProgress.tsx";
 import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
@@ -291,6 +293,9 @@ import TenderDocInquiryReport from "../mainTopics/Common/TenderDocInquiryReport.
 import CostCenterWiseGLDocumentReport from "../mainTopics/GeneralLedger/CostcenterwiseGlDocumentReport.tsx";
 import DocInquiryGlReport from "../mainTopics/GeneralLedger/DocInquiryGLReport.tsx";
 import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocReport.tsx";
+
+//Commercial Reports
+import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
@@ -424,6 +429,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"inquiry cash book unpost and cancellation": InquiryCashBookUnpostedCancelReport,
 	"province wise cash book details inquiry": ProvinceWiseCashBookInquiryReport,
 	"cost center wise selected payee within date range": CashBookCCReport,
+	"cost center wise supplier master": CCSupplierMaster,
 
 	// General reports
 	"metering reading completion status report": MeteringReadingCompletionStatusReport,
@@ -660,6 +666,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"province-wise smc job material details report": ProvincewiseSMCJobMaterialDetails,
 	"province-wise smc job material details": ProvincewiseSMCJobMaterialDetails,
 	"smc line details by province": SMCLineDetailsByProvince,
+	"region wise smc connection summary": RegionConnectionSummary,
 	"smc line details region wise": SmcLineDetailsRegionReport,
 	"c/c cost paid job progress": CostPaidJobProgress,
 	"cost paid job progress": CostPaidJobProgress,
@@ -697,6 +704,9 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise gl document inquiry": CostCenterWiseGLDocumentReport,
 	"document inquiry gl all transaction": DocInquiryGlReport,
 	"general ledger inquiry by document no": GlInquiryByDocReport,
+
+	//Commercial Reports
+	"commercial estimate details": CommercialEstimateDetails,
 };
 
 /**
