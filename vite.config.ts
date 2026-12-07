@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
-	const env = loadEnv(mode, process.cwd(), "");
+	const env = loadEnv(mode, ".", "");
 	const pucslReportProxy = {
 		target: env.VITE_LOCAL_API || env.VITE_SERVER_API,
 		changeOrigin: true,
@@ -98,10 +98,10 @@ export default defineConfig(({ mode }) => {
 				},
 
 				"/misapi": {
-					target: env.VITE_SERVER_API,
+					target: env.VITE_LOCAL_CORE_API,
 					changeOrigin: true,
 					secure: false,
-					// rewrite: (path) => path.replace(/^\/misapi/, ""),
+					rewrite: (path) => path.replace(/^\/misapi/, ""),
 				},
 				"/api": {
 					target: env.VITE_SERVER_API,

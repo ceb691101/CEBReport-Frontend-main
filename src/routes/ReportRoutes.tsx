@@ -34,6 +34,7 @@ import Construction from "../pages/Construction";
 import Common from "../pages/Common";
 import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
+import Commercial from "../pages/Commercial";
 
 
 const ReportRoutes = () => (
@@ -321,6 +322,15 @@ const ReportRoutes = () => (
 			element={
 				<Layout>
 					<GeneralLedger />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/commercial"
+			element={
+				<Layout>
+					<Commercial />
 				</Layout>
 			}
 		/>
