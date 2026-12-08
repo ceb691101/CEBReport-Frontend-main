@@ -430,6 +430,13 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return 1;
     }
 
+    // ASD Error Fix always comes last
+    const aIsAsdErrorFix = a.path.toLowerCase() === "/report/asd-error-fix";
+    const bIsAsdErrorFix = b.path.toLowerCase() === "/report/asd-error-fix";
+    if (aIsAsdErrorFix !== bIsAsdErrorFix) {
+      return aIsAsdErrorFix ? 1 : -1;
+    }
+
     // If both are Dashboard or both are Report Catalog, maintain their relative order
     if (aIsDashboard && bIsDashboard) {
       return 0;
