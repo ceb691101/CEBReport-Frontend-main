@@ -77,6 +77,7 @@ import ChequeDetailsInquiryReport from "../mainTopics/CashBook/ChequeDetailsInqu
 import InquiryCashBookUnpostedCancelReport from "../mainTopics/CashBook/InquiryCashBookUnpostedCancelReport.tsx";
 import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCashBookInquiryReport.tsx";
 import CashBookCCReport from "../mainTopics copy/CashBook/CashBookCCReport.tsx";
+import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
 
 // General reports
 import ActiveCustomersSalesByTariff from "../mainTopics/general/ActiveCustomersSalesByTariff";
@@ -427,6 +428,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"inquiry cash book unpost and cancellation": InquiryCashBookUnpostedCancelReport,
 	"province wise cash book details inquiry": ProvinceWiseCashBookInquiryReport,
 	"cost center wise selected payee within date range": CashBookCCReport,
+	"cost center wise bank slip": CostCenterBankSlip,
 
 	// General reports
 	"metering reading completion status report": MeteringReadingCompletionStatusReport,
