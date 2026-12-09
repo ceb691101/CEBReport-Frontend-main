@@ -302,6 +302,7 @@ import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstima
 
 //ASD Error Fix
 import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -721,6 +722,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	//ASD Error Fix
 	"status change": StatusChange,
+	"update inwrhmtm table status": UpdateInwrhmtmStatus,
 };
 
 /**
@@ -736,7 +738,7 @@ const normalizeForLooseLookup = (value: string): string =>
 
 // Screens that change data must only open for their exact report name,
 // never through the partial matching below.
-const EXACT_MATCH_ONLY = new Set<string>(["status change"]);
+const EXACT_MATCH_ONLY = new Set<string>(["status change", "update inwrhmtm table status"]);
 
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
 	const query = normalizeForLooseLookup(normalizedReportName);
