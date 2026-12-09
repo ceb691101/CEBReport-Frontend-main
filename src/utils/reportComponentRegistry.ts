@@ -299,6 +299,12 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 
 //Commercial Reports
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
+
+//ASD Error Fix
+import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
+
+//Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
@@ -713,6 +719,10 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	//Commercial Reports
 	"commercial estimate details": CommercialEstimateDetails,
+
+	//ASD Error Fix
+	"status change": StatusChange,
+	"update inwrhmtm table status": UpdateInwrhmtmStatus,
 };
 
 /**
@@ -726,6 +736,10 @@ export const getReportComponent = (normalizedReportName: string): ComponentType 
 const normalizeForLooseLookup = (value: string): string =>
 	value.replace(/[^a-z0-9]+/g, "").toLowerCase();
 
+// Screens that change data must only open for their exact report name,
+// never through the partial matching below.
+const EXACT_MATCH_ONLY = new Set<string>(["status change", "update inwrhmtm table status"]);
+
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
 	const query = normalizeForLooseLookup(normalizedReportName);
 	if (!query) {
@@ -738,6 +752,7 @@ export const getReportComponentLoose = (normalizedReportName: string): Component
 	let bestLength = -1;
 
 	for (const [key, component] of Object.entries(reportComponentRegistry)) {
+		if (EXACT_MATCH_ONLY.has(key)) continue;
 		const normalizedKey = normalizeForLooseLookup(key);
 		if (!normalizedKey) continue;
 		if (normalizedKey === query) {
