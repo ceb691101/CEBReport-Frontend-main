@@ -306,6 +306,7 @@ import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus
 import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
 import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
 import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/UpdateIntrhmtExpSubAc.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -729,6 +730,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"change fifo warehouse code": ChangeFifoWarehouseCode,
 	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
 	"update gltrnsit table gen": UpdateGltrnsitGen,
+	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
 };
 
 /**
@@ -750,6 +752,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"change fifo warehouse code",
 	"update intrhmt rc-from",
 	"update gltrnsit table gen",
+	"update intrhmt table sub account and exp code",
 ]);
 
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
