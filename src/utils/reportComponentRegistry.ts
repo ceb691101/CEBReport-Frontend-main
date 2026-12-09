@@ -304,6 +304,7 @@ import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstima
 import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
 import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
 import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -725,6 +726,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"status change": StatusChange,
 	"update inwrhmtm table status": UpdateInwrhmtmStatus,
 	"change fifo warehouse code": ChangeFifoWarehouseCode,
+	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
 };
 
 /**
@@ -744,6 +746,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"status change",
 	"update inwrhmtm table status",
 	"change fifo warehouse code",
+	"update intrhmt rc-from",
 ]);
 
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
