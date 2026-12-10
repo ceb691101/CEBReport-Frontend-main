@@ -406,17 +406,6 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     });
   }
 
-  // Keep the PUCSL testing navigation entry available for all signed-in users.
-  if (!topics.some((topic) => topic.name.trim().toLowerCase() === "pucsl testing")) {
-    topics.push({
-      id: 9998,
-      name: "pucsl testing",
-      icon: CATEGORY_CONFIG["pucsl testing"].icon,
-      path: CATEGORY_CONFIG["pucsl testing"].path,
-      subtopics: [],
-    });
-  }
-
   // Sort topics with specific order: Dashboard first, then Report Catalog, then alphabetical
   topics.sort((a, b) => {
     const aIsDashboard = a.name.toLowerCase() === "dashboard" || a.path.toLowerCase() === "/dashboard";
