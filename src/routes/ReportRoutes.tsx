@@ -3,6 +3,7 @@ import Layout from "../Layout";
 import General from "../pages/General";
 import Analysis from "../pages/Analysis";
 import PucslLiss from "../pages/PucslLiss";
+import PUCSLTesting from "../mainTopics/PUCSL/PUCSLTesting";
 import Inventory from "../pages/Inventory";
 import Collections from "../pages/Collections";
 import TrialBalance from "../pages/TrialBalance";
@@ -107,6 +108,14 @@ const ReportRoutes = () => (
 			element={
 				<Layout>
 					<PucslLiss />
+				</Layout>
+			}
+		/>
+		<Route
+			path="/report/pucsl-testing"
+			element={
+				<Layout>
+					<PUCSLTesting />
 				</Layout>
 			}
 		/>

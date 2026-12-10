@@ -118,6 +118,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Solar Information Billing": { icon: GiSolarPower, path: "/report/solar-information" },
   "Solar Information - Jobs": { icon: GiSolarPower, path: "/report/SolarInformationJobs" },
   "PUCSL/LISS": { icon: GiSolarPower, path: "/report/pucsl-liss" },
+  "pucsl testing": { icon: GiSolarPower, path: "/report/pucsl-testing" },
   Inventory: { icon: MdInventory2, path: "/report/inventory" },
   "Trial Balance": { icon: FaBalanceScale, path: "/report/trialBalance" },
   "Income & Expenditure": { icon: FaArrowDownShortWide, path: "/report/IncomeExpenditure" },
@@ -405,10 +406,23 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     });
   }
 
+  // Keep the PUCSL testing navigation entry available for all signed-in users.
+  if (!topics.some((topic) => topic.name.trim().toLowerCase() === "pucsl testing")) {
+    topics.push({
+      id: 9998,
+      name: "pucsl testing",
+      icon: CATEGORY_CONFIG["pucsl testing"].icon,
+      path: CATEGORY_CONFIG["pucsl testing"].path,
+      subtopics: [],
+    });
+  }
+
   // Sort topics with specific order: Dashboard first, then Report Catalog, then alphabetical
   topics.sort((a, b) => {
     const aIsDashboard = a.name.toLowerCase() === "dashboard" || a.path.toLowerCase() === "/dashboard";
     const bIsDashboard = b.name.toLowerCase() === "dashboard" || b.path.toLowerCase() === "/dashboard";
+    const aIsPucslTesting = a.name.trim().toLowerCase() === "pucsl testing";
+    const bIsPucslTesting = b.name.trim().toLowerCase() === "pucsl testing";
     
     const aIsReportCatalog = a.name.toLowerCase() === "report catalog" || a.name.toLowerCase() === "all reports" || a.path.toLowerCase() === "/report/report-catalog";
     const bIsReportCatalog = b.name.toLowerCase() === "report catalog" || b.name.toLowerCase() === "all reports" || b.path.toLowerCase() === "/report/report-catalog";
@@ -427,6 +441,14 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     }
     if (!aIsReportCatalog && bIsReportCatalog) {
       return 1;
+    }
+
+    // Keep the PUCSL testing entry at the bottom of the sidebar.
+    if (aIsPucslTesting && !bIsPucslTesting) {
+      return 1;
+    }
+    if (!aIsPucslTesting && bIsPucslTesting) {
+      return -1;
     }
 
     // If both are Dashboard or both are Report Catalog, maintain their relative order
