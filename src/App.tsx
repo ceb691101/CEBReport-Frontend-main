@@ -38,7 +38,7 @@ const navigate = useNavigate();
         let regName = "";
 
         try {
-          const billMapRes = await fetch(`http://localhost:44381/api/billmap/${username.trim()}`);
+          const billMapRes = await fetch(`/misapi/api/billmap/${encodeURIComponent(username.trim())}`);
           if (billMapRes.ok) {
             const billMapData = await billMapRes.json();
             const entry = Array.isArray(billMapData) ? billMapData[0] : null;
@@ -63,7 +63,7 @@ const navigate = useNavigate();
         }
 
         try {
-          const userRoleRes = await fetch(`http://localhost:44381/api/userrole/${username.trim()}`);
+          const userRoleRes = await fetch(`/misapi/api/userrole/${encodeURIComponent(username.trim())}`);
           if (userRoleRes.ok) {
             const userRoleData = await userRoleRes.json();
             const roleList = Array.isArray(userRoleData?.data) ? userRoleData.data : [];
