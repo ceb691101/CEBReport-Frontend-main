@@ -303,6 +303,7 @@ import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstima
 //ASD Error Fix
 import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
 import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
+import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/UpdateQtyOnHandInwrhmtm.tsx";
 import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
 import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
 import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
@@ -728,6 +729,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//ASD Error Fix
 	"status change": StatusChange,
 	"update inwrhmtm table status": UpdateInwrhmtmStatus,
+	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
 	"change fifo warehouse code": ChangeFifoWarehouseCode,
 	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
 	"update gltrnsit table gen": UpdateGltrnsitGen,
@@ -754,6 +756,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"change fifo warehouse code",
 	"update intrhmt rc-from",
 	"update gltrnsit table gen",
+  "update quantity on hand in inwrhmtm",
 	"update intrhmt table sub account and exp code",
 	"update table pctrxdtt / pctrxdmt revision no",
 ]);
