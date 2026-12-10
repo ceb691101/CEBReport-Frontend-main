@@ -114,6 +114,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Solar Information Billing": { icon: GiSolarPower, path: "/report/solar-information" },
   "Solar Information - Jobs": { icon: GiSolarPower, path: "/report/SolarInformationJobs" },
   "PUCSL/LISS": { icon: GiSolarPower, path: "/report/pucsl-liss" },
+  "pucsl testing": { icon: GiSolarPower, path: "/report/pucsl-testing" },
   Inventory: { icon: MdInventory2, path: "/report/inventory" },
   "Trial Balance": { icon: FaBalanceScale, path: "/report/trialBalance" },
   "Income & Expenditure": { icon: FaArrowDownShortWide, path: "/report/IncomeExpenditure" },
@@ -402,10 +403,32 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     });
   }
 
+  // PUCSL Testing has a standalone report page and is not guaranteed to be
+  // present in the role-report catalog returned by the API.
+  const hasPucslTesting = topics.some(
+    (topic) =>
+      topic.path.toLowerCase() === "/report/pucsl-testing" ||
+      topic.name.trim().toLowerCase() === "pucsl testing"
+  );
+  if (!hasPucslTesting) {
+    const usedIds = new Set(topics.map((topic) => topic.id));
+    let id = -52;
+    while (usedIds.has(id)) id -= 1;
+    topics.push({
+      id,
+      name: "PUCSL Testing",
+      icon: CATEGORY_CONFIG["pucsl testing"].icon,
+      path: "/report/pucsl-testing",
+      subtopics: [],
+    });
+  }
+
   // Sort topics with specific order: Dashboard first, then Report Catalog, then alphabetical
   topics.sort((a, b) => {
     const aIsDashboard = a.name.toLowerCase() === "dashboard" || a.path.toLowerCase() === "/dashboard";
     const bIsDashboard = b.name.toLowerCase() === "dashboard" || b.path.toLowerCase() === "/dashboard";
+    const aIsPucslTesting = a.name.trim().toLowerCase() === "pucsl testing";
+    const bIsPucslTesting = b.name.trim().toLowerCase() === "pucsl testing";
     
     const aIsReportCatalog = a.name.toLowerCase() === "report catalog" || a.name.toLowerCase() === "all reports" || a.path.toLowerCase() === "/report/report-catalog";
     const bIsReportCatalog = b.name.toLowerCase() === "report catalog" || b.name.toLowerCase() === "all reports" || b.path.toLowerCase() === "/report/report-catalog";

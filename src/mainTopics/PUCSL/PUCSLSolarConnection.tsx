@@ -7,6 +7,7 @@ import {
     RawDataForSolarResponse, NetMeteringResponse,
 } from "../../components/mainTopics/PUCSLSolarConnection/pucslTypes.ts";
 import {
+    ALL_SOLAR_TYPES_SUPPORTED_REPORTS,
     NET_METERING_SUPPORTED_REPORTS, NO_SOLAR_TYPE_REPORTS,
     getReportTitle, getSolarTypeValue, getReportCategoryValue,
     fetchWithErrorHandling, buildAndDownloadCSV, buildTotalSolarCSV,
@@ -63,6 +64,8 @@ const PUCSLSolarConnection: React.FC = () => {
 
     // ── Derived ───────────────────────────────────────────────────────────────
     const showNetMetering = NET_METERING_SUPPORTED_REPORTS.includes(reportType);
+    const showAllSolarTypes = ALL_SOLAR_TYPES_SUPPORTED_REPORTS.includes(reportType);
+    const showNetTypeColumn = showAllSolarTypes && solarType === "All";
     const hideSolarType = NO_SOLAR_TYPE_REPORTS.includes(reportType);
     const journalRows = reportType === "FixedSolarData" ? reportData
         : reportType === "VariableSolarData" ? variableReportData : [];
@@ -90,7 +93,7 @@ const PUCSLSolarConnection: React.FC = () => {
         if (reportCategory === "Province" &&
             (isLoadingProvinces || provinceError || !provinces.some((p) => p.ProvinceCode === categoryValue))) return false;
         if (isBillCycleDisabled() || !billCycleOptions.some((option) => option.code === billCycle) || !reportType) return false;
-        if (!hideSolarType && !solarType) return false;
+        if (!hideSolarType && (!solarType || (solarType === "All" && !showAllSolarTypes))) return false;
         return true;
     };
 
@@ -302,6 +305,7 @@ const PUCSLSolarConnection: React.FC = () => {
             const totalPaidAggregator = variableReportData.reduce((sum, item) => sum + (item.PaidAmountAggregator || 0), 0);
 
             const dataRows = variableReportData.map((item) => [
+                ...(showNetTypeColumn ? [item.NetType || ""] : []),
                 item.Category, item.Year, item.Month,
                 item.NoOfCustomers0To20, item.KwhUnits0To20, item.PaidAmount0To20,
                 item.NoOfCustomers20To100, item.KwhUnits20To100, item.PaidAmount20To100,
@@ -312,7 +316,7 @@ const PUCSLSolarConnection: React.FC = () => {
             ]);
 
             const totalRow = [
-                "Total", "", "",
+                "Total", ...(showNetTypeColumn ? [""] : []), "", "",
                 totalCust0To20, totalKwh0To20, totalPaid0To20,
                 totalCust20To100, totalKwh20To100, totalPaid20To100,
                 totalCust100To500, totalKwh100To500, totalPaid100To500,
@@ -323,8 +327,8 @@ const PUCSLSolarConnection: React.FC = () => {
 
             buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
                 [
-                    ["", "", "", ...groupLabels.flatMap((l) => [l, "", ""]), "", ""],
-                    ["Tariff Category", "Year", "Month", ...groupLabels.flatMap(() => ["No of Consumers", "kWh Units Purchased", "Paid Amount LKR"]), ...journalTotalColumns],
+                    ["", ...(showNetTypeColumn ? [""] : []), "", "", ...groupLabels.flatMap((l) => [l, "", ""]), "", ""],
+                    [...(showNetTypeColumn ? ["Net Type"] : []), "Tariff Category", "Year", "Month", ...groupLabels.flatMap(() => ["No of Consumers", "kWh Units Purchased", "Paid Amount LKR"]), ...journalTotalColumns],
                 ],
                 [...dataRows, totalRow],
                 "VariableSolar", unitsNote
@@ -341,6 +345,7 @@ const PUCSLSolarConnection: React.FC = () => {
             const totalPaidAmount = reportData.reduce((sum, item) => sum + (item.PaidAmount || 0), 0);
 
             const dataRows = reportData.map((item) => [
+                ...(showNetTypeColumn ? [item.NetType || ""] : []),
                 item.Category, item.Year, item.Month, item.NoOfCustomers,
                 item.KwhAt1550, item.KwhAt22, item.KwhAt3450, item.KwhAt37,
                 item.KwhAt2318, item.KwhAt2706,
@@ -349,7 +354,7 @@ const PUCSLSolarConnection: React.FC = () => {
             ]);
 
             const totalRow = [
-                "Total", "", "", totalNoOfCustomers,
+                "Total", ...(showNetTypeColumn ? [""] : []), "", "", totalNoOfCustomers,
                 totalKwhAt1550, totalKwhAt22, totalKwhAt3450, totalKwhAt37,
                 totalKwhAt2318, totalKwhAt2706,
                 totalKwhOthers, totalPaidAmount,
@@ -357,7 +362,7 @@ const PUCSLSolarConnection: React.FC = () => {
             ];
 
             buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
-                [["Tariff Category", "Year", "Month", "No of Customers",
+                [[...(showNetTypeColumn ? ["Net Type"] : []), "Tariff Category", "Year", "Month", "No of Customers",
                     "kWh Purchased at 15.50", "kWh Purchased at 22.00", "kWh Purchased at 34.50",
                     "kWh Purchased at 37.00", "kWh Purchased at 23.18", "kWh Purchased at 27.06",
                     "kWh Others", "Paid Amount (Rs.)", ...journalTotalColumns]],
@@ -403,9 +408,9 @@ const PUCSLSolarConnection: React.FC = () => {
             return <NetMeteringTable data={netMeteringData} />;
         }
         if (reportType === "VariableSolarData") {
-            return <VariableSolarTable data={variableReportData} />;
+            return <VariableSolarTable data={variableReportData} showNetType={showNetTypeColumn} />;
         }
-        return <FixedSolarTable data={reportData} />;
+        return <FixedSolarTable data={reportData} showNetType={showNetTypeColumn} />;
     };
 
     // ── Render ────────────────────────────────────────────────────────────────
@@ -569,6 +574,7 @@ const PUCSLSolarConnection: React.FC = () => {
                                         required disabled={loading || isSolarTypeDisabled()}
                                     >
                                         <option value="">Select Solar Type</option>
+                                        {showAllSolarTypes && <option value="All">All</option>}
                                         {showNetMetering && <option value="Net Metering">Net Metering</option>}
                                         <option value="Net Accounting">Net Accounting</option>
                                         <option value="Net Plus">Net Plus</option>
