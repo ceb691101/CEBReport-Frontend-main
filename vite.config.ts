@@ -44,13 +44,14 @@ export default defineConfig(({ mode }) => {
 						? (path) => path.replace(/^\/misapi/, "")
 						: undefined,
 				},
-				"/misapi/api/pucsl/solarConnections": pucslReportProxy,
-				// Route PUCSL Testing reports to the shared API server.
-				"/misapi/api/pucsl-testing/solarConnections": {
+				// Keep the original PUCSL solar connection reports on the shared API server.
+				"/misapi/api/pucsl/solarConnections": {
 					target: env.VITE_SERVER_API,
 					changeOrigin: true,
 					secure: false,
 				},
+				// Keep PUCSL Testing on the local API until it is ready for server release.
+				"/misapi/api/pucsl-testing/solarConnections": pucslReportProxy,
 				// Keep Format 2 on its own API proxy so the legacy Retail route cannot catch it.
 				"/misapi/api/pucsl/solarJournalsRetailFormat2": {
 					...pucslReportProxy,
