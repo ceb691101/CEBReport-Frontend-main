@@ -4,9 +4,10 @@ import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumn
 
 interface Props {
     data: FixedSolarDataModel[];
+    showNetType?: boolean;
 }
 
-const FixedSolarTable: React.FC<Props> = ({ data }) => {
+const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
     if (!data.length) {
         return <div className="text-center py-8 text-gray-500">No data available</div>;
     }
@@ -29,6 +30,7 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
         <table className="w-full border-collapse text-xs">
             <thead className="bg-gray-200 sticky top-0">
                 <tr>
+                    {showNetType && <th className={th}>Net Type</th>}
                     <th className={th}>Tariff Category</th>
                     <th className={th}>Year</th>
                     <th className={th}>Month</th>
@@ -47,6 +49,7 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
             <tbody>
                 {data.map((item, index) => (
                     <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                        {showNetType && <td className={`${td} font-medium whitespace-nowrap`}>{item.NetType || "-"}</td>}
                         <td className={`${td} font-medium`}>{item.Category}</td>
                         <td className={`${td} text-right whitespace-nowrap`}>{item.Year}</td>
                         <td className={`${td} text-right whitespace-nowrap`}>{item.Month}</td>
@@ -66,7 +69,7 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
             </tbody>
             <tfoot className="bg-gray-200 font-bold sticky bottom-0">
                 <tr>
-                    <td className={`${td} text-center`} colSpan={3}>Total</td>
+                    <td className={`${td} text-center`} colSpan={showNetType ? 4 : 3}>Total</td>
                     <td className={`${td} text-right`}>{totalNoOfCustomers.toLocaleString("en-US")}</td>
                     <td className={`${td} text-right`}>{formatNumber(totalKwhAt1550)}</td>
                     <td className={`${td} text-right`}>{formatNumber(totalKwhAt22)}</td>

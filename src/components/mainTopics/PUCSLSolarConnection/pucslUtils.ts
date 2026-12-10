@@ -7,6 +7,9 @@ import { OrdinaryData, BulkData, TotalSolarCustomersResponse, RawSolarData, RawD
 // Add a report type value string here when it needs Net Metering shown.
 export const NET_METERING_SUPPORTED_REPORTS: string[] = ["RawDataForSolar"];
 
+// ── Report types that support "All" in Solar Type dropdown ────────────────────
+export const ALL_SOLAR_TYPES_SUPPORTED_REPORTS: string[] = ["FixedSolarData", "VariableSolarData"];
+
 // ── Report types that hide the Solar Type dropdown entirely ───────────────────
 // Add a report type value string here when it has no Solar Type.
 export const NO_SOLAR_TYPE_REPORTS: string[] = ["TotalSolarCustomers", "NetMetering"];
@@ -27,6 +30,7 @@ export const getReportTitle = (reportType: string): string => {
 
 export const getSolarTypeValue = (display: string): string => {
     const map: { [key: string]: string } = {
+        All: "All",
         "Net Metering": "NetMetering",
         "Net Accounting": "NetAccounting",
         "Net Plus": "NetPlus",

@@ -20,6 +20,7 @@ export interface Division {
 // ── Fixed Solar Data (Report 1) ───────────────────────────────────────────────
 
 export interface FixedSolarDataModel {
+    NetType?: string;
     Category: string;
     Year: string;
     Month: string;
@@ -45,6 +46,7 @@ export interface FixedSolarDataModel {
 // ── Variable Solar Data (Report 2) ────────────────────────────────────────────
 
 export interface VariableSolarDataModel {
+    NetType?: string;
     Category: string;
     Year: string;
     Month: string;

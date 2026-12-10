@@ -4,6 +4,7 @@ import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumn
 
 interface Props {
     data: VariableSolarDataModel[];
+    showNetType?: boolean;
 }
 
 const CAPACITY_GROUPS = [
@@ -14,7 +15,7 @@ const CAPACITY_GROUPS = [
     "Aggregator Scheme",
 ];
 
-const VariableSolarTable: React.FC<Props> = ({ data }) => {
+const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
     if (!data.length) {
         return <div className="text-center py-8 text-gray-500">No data available</div>;
     }
@@ -49,6 +50,7 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
             <thead className="bg-gray-200 sticky top-0">
                 {/* Row 1 — capacity range group headers */}
                 <tr>
+                    {showNetType && <th className={th} rowSpan={2}>Net Type</th>}
                     <th className={th} rowSpan={2}>Tariff Category</th>
                     <th className={th} rowSpan={2}>Year</th>
                     <th className={th} rowSpan={2}>Month</th>
@@ -73,6 +75,11 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
             <tbody>
                 {data.map((item, index) => (
                     <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                        {showNetType && (
+                            <td className="border border-gray-300 px-2 py-1 font-medium whitespace-nowrap">
+                                {item.NetType || "-"}
+                            </td>
+                        )}
                         <td className="border border-gray-300 px-2 py-1 font-medium">{item.Category}</td>
                         <td className={`${td} whitespace-nowrap`}>{item.Year}</td>
                         <td className={`${td} whitespace-nowrap`}>{item.Month}</td>
@@ -103,7 +110,7 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
             </tbody>
             <tfoot className="bg-gray-200 font-bold sticky bottom-0">
                 <tr>
-                    <td className="border border-gray-300 px-2 py-1 text-center font-bold" colSpan={3}>Total</td>
+                    <td className="border border-gray-300 px-2 py-1 text-center font-bold" colSpan={showNetType ? 4 : 3}>Total</td>
                     {/* 0–20 kW */}
                     <td className={td}>{totalCust0To20.toLocaleString("en-US")}</td>
                     <td className={td}>{formatNumber(totalKwh0To20)}</td>
