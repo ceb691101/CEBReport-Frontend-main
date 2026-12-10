@@ -81,17 +81,13 @@ export type SidebarResult = {
 
 const USER_ROLE_ENDPOINTS = [
   "/misapi/api/userrole",
-  "http://localhost:44381/api/userrole"
+  ...(import.meta.env.DEV ? ["http://localhost:44381/api/userrole"] : []),
 ];
 
 const ROLE_REPORTS_ENDPOINTS = [
   "/misapi/api/reprolereports/get",
-  "http://localhost:44381/api/reprolereports/get"
+  ...(import.meta.env.DEV ? ["http://localhost:44381/api/reprolereports/get"] : []),
 ];
-
-// const ROLE_REPORTS_ENDPOINTS = [
-//   "http://localhost:44381/api/reprolereports/get",
-// ];
 
 export const DEFAULT_CATEGORY_CONFIG: CategoryConfig = {
   icon: TbReportAnalytics,
@@ -133,6 +129,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Transmission Billing": { icon: MdPower, path: "/report/transmission-billing" },
   "Solar Religious Purpose (SRP)": { icon: GiSolarPower, path: "/report/SRP" },
   "Physical Verification - FIFO": { icon: TbReportAnalytics, path: "/report/PhysicalVerification/FIFO" },
+  "ASD Error Fix": { icon: MdBuild, path: "/report/asd-error-fix" },
 };
 
 export const normalizeCategoryKey = (value: string): string =>
@@ -452,12 +449,11 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return 1;
     }
 
-    // Keep the PUCSL testing entry at the bottom of the sidebar.
-    if (aIsPucslTesting && !bIsPucslTesting) {
-      return 1;
-    }
-    if (!aIsPucslTesting && bIsPucslTesting) {
-      return -1;
+    // ASD Error Fix always comes last
+    const aIsAsdErrorFix = a.path.toLowerCase() === "/report/asd-error-fix";
+    const bIsAsdErrorFix = b.path.toLowerCase() === "/report/asd-error-fix";
+    if (aIsAsdErrorFix !== bIsAsdErrorFix) {
+      return aIsAsdErrorFix ? 1 : -1;
     }
 
     // If both are Dashboard or both are Report Catalog, maintain their relative order

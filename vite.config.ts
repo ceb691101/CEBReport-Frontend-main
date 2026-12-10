@@ -4,8 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), "");
-	const pucslServerProxy = {
-		target: env.VITE_SERVER_API,
+	const misApiReportProxy = {
+		target: env.VITE_LOCAL_API || env.VITE_SERVER_API,
 		changeOrigin: true,
 		secure: false,
 	};
@@ -43,17 +43,11 @@ export default defineConfig(({ mode }) => {
 						? (path) => path.replace(/^\/misapi/, "")
 						: undefined,
 				},
-				// Keep the original PUCSL solar connection reports on the shared API server.
-				"/misapi/api/pucsl/solarConnections": {
-					target: env.VITE_SERVER_API,
-					changeOrigin: true,
-					secure: false,
-				},
-				// Send the new PUCSL report endpoints to the shared server API.
-				"/misapi/api/pucsl-testing/solarConnections": pucslServerProxy,
-				// Keep Format 2 on its own server proxy so the legacy Retail route cannot catch it.
+				"/misapi/api/pucsl/solarConnections": misApiReportProxy,
+				"/misapi/api/customerdetails/customer-information": misApiReportProxy,
+				// Keep Format 2 on its own API proxy so the legacy Retail route cannot catch it.
 				"/misapi/api/pucsl/solarJournalsRetailFormat2": {
-					...pucslServerProxy,
+					...misApiReportProxy,
 					configure: (proxy) => {
 						proxy.on("error", (_error, _request, response) => {
 							if (!("writeHead" in response) || response.headersSent) return;
@@ -102,7 +96,7 @@ export default defineConfig(({ mode }) => {
 					target: env.VITE_SERVER_API,
 					changeOrigin: true,
 					secure: false,
-					// rewrite: (path) => path.replace(/^\/misapi/, ""),
+					//rewrite: (path) => path.replace(/^\/misapi/, ""),
 				},
 				"/api": {
 					target: env.VITE_SERVER_API,

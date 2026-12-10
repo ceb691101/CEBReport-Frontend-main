@@ -35,6 +35,8 @@ import Construction from "../pages/Construction";
 import Common from "../pages/Common";
 import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
+import Commercial from "../pages/Commercial";
+import ASDErrorFix from "../pages/ASDErrorFix";
 
 
 const ReportRoutes = () => (
@@ -330,6 +332,24 @@ const ReportRoutes = () => (
 			element={
 				<Layout>
 					<GeneralLedger />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/commercial"
+			element={
+				<Layout>
+					<Commercial />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/asd-error-fix"
+			element={
+				<Layout>
+					<ASDErrorFix />
 				</Layout>
 			}
 		/>

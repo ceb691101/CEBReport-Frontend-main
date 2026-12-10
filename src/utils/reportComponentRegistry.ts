@@ -70,6 +70,7 @@ import ChequeSummaryReport from "../mainTopics/CashBook/ChequeSummaryReport";
 import RegionPeriodStatusReport from "../mainTopics/CashBook/Regionperiodstatusreport";
 import ProvinceWisePeriodStatus from "../mainTopics/CashBook/ProvincePeriodStatusReport";
 import CurrentAcctBalCC from "../mainTopics/CashBook/CurrentAcctBalCC";
+import CCSupplierMaster from "../mainTopics/CashBook/CCSupplierMaster";
 import AreaWiseCashBookInquiryReport from "../mainTopics/CashBook/AreaWiseCashBookInquiryReport.tsx";
 import CashbookInquiryDrCrReport from "../mainTopics/CashBook/CashBookInquiryDrCrReport.tsx";
 import ChequeCancellationDivisionReport from "../mainTopics/CashBook/ChequeCancellationDivisionReport.tsx";
@@ -77,6 +78,7 @@ import ChequeDetailsInquiryReport from "../mainTopics/CashBook/ChequeDetailsInqu
 import InquiryCashBookUnpostedCancelReport from "../mainTopics/CashBook/InquiryCashBookUnpostedCancelReport.tsx";
 import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCashBookInquiryReport.tsx";
 import CashBookCCReport from "../mainTopics copy/CashBook/CashBookCCReport.tsx";
+import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
 
 // General reports
 import ActiveCustomersSalesByTariff from "../mainTopics/general/ActiveCustomersSalesByTariff";
@@ -207,7 +209,12 @@ import AreaTrialBalance from "../mainTopics/TrialBalance/AreaTrialBalance";
 // Work In Progress reports
 import AgeAnalysisCostCenter from "../mainTopics/WorkInProgress/AgeAnalysisCostCenter";
 import CompletedCostCenterWise from "../mainTopics/WorkInProgress/CompletedCostCenterWise";
+import MaintenanceWorkInProgress from "../mainTopics/WorkInProgress/MaintenanceWorkInProgress";
+import WorkInProgressMonthlyArea from "../mainTopics/WorkInProgress/WorkInProgressMonthlyArea";
+import WorkInProgressMaintenance from "../mainTopics/WorkInProgress/WorkInProgressMaintenance";
 import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress";
+import ProjectPaySlipDetails from "../mainTopics/WorkInProgress/ProjectPaySlipDetails";
+import WorkInProgressMonthlyDetail from "../mainTopics/WorkInProgress/WorkInProgressMonthlyDetail";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -250,8 +257,11 @@ import AreaT1T2T3Report from "../mainTopics/SMC-ManagementInfo/AreaT1T2T3Report.
 import ProvinceT1T2T3Report from "../mainTopics/SMC-ManagementInfo/ProvinceT1T2T3Report.tsx";
 import ProvincewiseSMCJobMaterialDetails from "../mainTopics/SMC-ManagementInfo/ProvincewiseSMCJobMaterialDetails.tsx";
 import SMCLineDetailsByProvince from "../mainTopics/SMC-ManagementInfo/SMCLineDetailsByProvince.tsx";
+import RegionConnectionSummary from "../mainTopics/SMC-ManagementInfo/RegionConnectionSummary.tsx";
 import SmcLineDetailsRegionReport from "../mainTopics/SMC-ManagementInfo/SmcLineDetailsRegionReport.tsx";
 import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobProgress.tsx";
+import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
+import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
 
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
@@ -268,6 +278,8 @@ import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryR
 import BranchPendingDocInquiryReport from "../mainTopics/Common/BranchPendingDocInquiryReport.tsx";
 import MaterialRequisitionWithIssueDetailsReport from "../mainTopics/Common/MaterialRequisitionWithIssueDetailsReport .tsx";
 import CCDocInquiryPendingReport from "../mainTopics/Common/CCDocInquiryPendingReport.tsx";
+import PayslipInquiry from "../mainTopics/Common/PayslipInquiry.tsx";
+import DocInquiryUnpost from "../mainTopics/Common/DocInquiryUnpost.tsx";
 import InquiryCashBookReport from "../mainTopics/Common/InquiryCashBookReport.tsx";
 import InquiryChequeRunReport from "../mainTopics/Common/InquiryCheckRunReport.tsx";
 import InquiryGeneralLedgerReport from "../mainTopics/Common/InquiryGeneralLedgerReport.tsx";
@@ -284,6 +296,21 @@ import TenderDocInquiryReport from "../mainTopics/Common/TenderDocInquiryReport.
 import CostCenterWiseGLDocumentReport from "../mainTopics/GeneralLedger/CostcenterwiseGlDocumentReport.tsx";
 import DocInquiryGlReport from "../mainTopics/GeneralLedger/DocInquiryGLReport.tsx";
 import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocReport.tsx";
+
+//Commercial Reports
+import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
+
+//ASD Error Fix
+import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
+import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/UpdateQtyOnHandInwrhmtm.tsx";
+import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
+import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/UpdateIntrhmtExpSubAc.tsx";
+import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/UpdatePctrxRevisionNo.tsx";
+
+//Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
@@ -417,6 +444,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"inquiry cash book unpost and cancellation": InquiryCashBookUnpostedCancelReport,
 	"province wise cash book details inquiry": ProvinceWiseCashBookInquiryReport,
 	"cost center wise selected payee within date range": CashBookCCReport,
+	"cost center wise bank slip": CostCenterBankSlip,
+	"cost center wise supplier master": CCSupplierMaster,
 
 	// General reports
 	"metering reading completion status report": MeteringReadingCompletionStatusReport,
@@ -597,7 +626,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	// Work In Progress reports
 	"cost center wise work in progress with age analysis": AgeAnalysisCostCenter,
 	"cost center wise work in progress completed projects": CompletedCostCenterWise,
+	"work in progress (maintenance) - monthly detail": MaintenanceWorkInProgress,
+	"work in progress - monthly detail area": WorkInProgressMonthlyArea,
+	"work in progress as at now maintenance": WorkInProgressMaintenance,
 	"work in progress as at now area": AreaWorkInProgress,
+	"project pay slip details": ProjectPaySlipDetails,
+	"work in progress monthly detail": WorkInProgressMonthlyDetail,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
@@ -648,9 +682,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"province-wise smc job material details report": ProvincewiseSMCJobMaterialDetails,
 	"province-wise smc job material details": ProvincewiseSMCJobMaterialDetails,
 	"smc line details by province": SMCLineDetailsByProvince,
+	"region wise smc connection summary": RegionConnectionSummary,
 	"smc line details region wise": SmcLineDetailsRegionReport,
 	"c/c cost paid job progress": CostPaidJobProgress,
 	"cost paid job progress": CostPaidJobProgress,
+	"smc connection summary": SMCConnectionSummaryReport,
+	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
 
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
@@ -667,6 +704,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"branch province pending document inquiry": BranchPendingDocInquiryReport,
 	"material requisition with issue details": MaterialRequisitionWithIssueDetailsReport,
 	"cost center document inquiry pending": CCDocInquiryPendingReport,
+	"payslip inquiry": PayslipInquiry,
+	"cost center wise document inquiry not post": DocInquiryUnpost,
 	"inquiry cash book pending cancellation": InquiryCashBookReport,
 	"inquiry cheque run": InquiryChequeRunReport,
 	"inquiry general ledger": InquiryGeneralLedgerReport,
@@ -683,6 +722,19 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise gl document inquiry": CostCenterWiseGLDocumentReport,
 	"document inquiry gl all transaction": DocInquiryGlReport,
 	"general ledger inquiry by document no": GlInquiryByDocReport,
+
+	//Commercial Reports
+	"commercial estimate details": CommercialEstimateDetails,
+
+	//ASD Error Fix
+	"status change": StatusChange,
+	"update inwrhmtm table status": UpdateInwrhmtmStatus,
+	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
+	"change fifo warehouse code": ChangeFifoWarehouseCode,
+	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
+	"update gltrnsit table gen": UpdateGltrnsitGen,
+	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
+	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
 };
 
 /**
@@ -696,6 +748,19 @@ export const getReportComponent = (normalizedReportName: string): ComponentType 
 const normalizeForLooseLookup = (value: string): string =>
 	value.replace(/[^a-z0-9]+/g, "").toLowerCase();
 
+// Screens that change data must only open for their exact report name,
+// never through the partial matching below.
+const EXACT_MATCH_ONLY = new Set<string>([
+	"status change",
+	"update inwrhmtm table status",
+	"change fifo warehouse code",
+	"update intrhmt rc-from",
+	"update gltrnsit table gen",
+  "update quantity on hand in inwrhmtm",
+	"update intrhmt table sub account and exp code",
+	"update table pctrxdtt / pctrxdmt revision no",
+]);
+
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
 	const query = normalizeForLooseLookup(normalizedReportName);
 	if (!query) {
@@ -708,6 +773,7 @@ export const getReportComponentLoose = (normalizedReportName: string): Component
 	let bestLength = -1;
 
 	for (const [key, component] of Object.entries(reportComponentRegistry)) {
+		if (EXACT_MATCH_ONLY.has(key)) continue;
 		const normalizedKey = normalizeForLooseLookup(key);
 		if (!normalizedKey) continue;
 		if (normalizedKey === query) {

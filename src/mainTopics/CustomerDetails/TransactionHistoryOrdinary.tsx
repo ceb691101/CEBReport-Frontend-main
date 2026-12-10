@@ -5,9 +5,28 @@ import { postJSON } from "../../helpers/LoginHelper";
 import { useReportScope } from "../../hooks/useReportScope";
 import { useUser } from "../../contexts/UserContext";
 
-type YrMnthDetail = {
-  yrMonth: string;
+type BillCycleOption = {
+  code: string;
+  label: string;
 };
+
+type HistoryTransaction = {
+  trnsac_date?: string | null;
+  transac_desc?: string | null;
+  pmnt_date?: string | null;
+  trnsac_amt?: number | null;
+  crdt_code?: string | null;
+  cf_amt?: number | null;
+  bf_amt?: number | null;
+};
+
+const FIRST_BILL_CYCLE = 101;
+const cycleDateFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
+const amountFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const transactionHeaders = ["Bill Month", "Transaction Date", "Description", "Payment Date", "Credit (Rs.)", "Debit (Rs.)", "Balance"];
+
+const csvRow = (values: (string | null | undefined)[]) =>
+  values.map((value) => `"${(value ?? "").replace(/"/g, '""')}"`).join(",");
 
 const TransactionHistoryOrdinary: React.FC = () => {
   const { level, locked } = useReportScope();
@@ -18,7 +37,10 @@ const TransactionHistoryOrdinary: React.FC = () => {
 
   const [accountNumber, setAccountNumber] = useState('');
   const [fromBillCycle, setFromBillCycle] = useState('');
-  const [months, setMonths] = useState<YrMnthDetail[]>([]);
+  const [months, setMonths] = useState<BillCycleOption[]>([]);
+  const [monthsLoading, setMonthsLoading] = useState(true);
+  const [monthsError, setMonthsError] = useState(false);
+  const [monthsAttempt, setMonthsAttempt] = useState(0);
   const [allOrdinaryAreas, setAllOrdinaryAreas] = useState<any[]>([]);
   
   const [loading, setLoading] = useState(false);
@@ -31,24 +53,34 @@ const TransactionHistoryOrdinary: React.FC = () => {
   const maroonGrad = "bg-gradient-to-r from-[#7A0000] to-[#A52A2A]";
 
   useEffect(() => {
-    // Display bill cycles from 101 to 453 with formatted dates (e.g. "453 - May 26")
-    const generatedMonths: YrMnthDetail[] = [];
-    
-    // Start date: May 2026 (Month is 0-indexed in JS, so 4 is May)
-    let currentDate = new Date(2026, 4, 1); 
-    
-    for (let i = 453; i >= 101; i--) {
-      const monthStr = currentDate.toLocaleString('en-US', { month: 'short' });
-      const yearStr = currentDate.getFullYear().toString().slice(-2);
-      
-      generatedMonths.push({ yrMonth: `${i} - ${monthStr} ${yearStr}` });
-      
-      // Subtract 1 month
-      currentDate.setMonth(currentDate.getMonth() - 1);
-    }
-    
-    setMonths(generatedMonths);
-  }, []);
+    const request = new AbortController();
+    const loadMonths = async () => {
+      try {
+        const response = await fetch("/misapi/api/ordinary/areas/billcycle/min", { signal: request.signal });
+        if (!response.ok) throw new Error("Could not load bill cycles.");
+        const result = await response.json();
+        const latestCycle = Number(result?.data?.MaxBillCycle);
+        if (result?.errorMessage || !Number.isSafeInteger(latestCycle) || latestCycle < FIRST_BILL_CYCLE) {
+          throw new Error("Could not load the latest bill cycle.");
+        }
+        if (request.signal.aborted) return;
+
+        // Cycle 101 is January 1997. Keep older cycles available for finalized accounts.
+        setMonths(Array.from({ length: latestCycle - FIRST_BILL_CYCLE + 1 }, (_, index) => {
+          const cycle = latestCycle - index;
+          const date = new Date(Date.UTC(1997, cycle - FIRST_BILL_CYCLE, 1));
+          return { code: String(cycle), label: `${cycle} - ${cycleDateFormat.format(date)}` };
+        }));
+      } catch {
+        if (!request.signal.aborted) setMonthsError(true);
+      } finally {
+        if (!request.signal.aborted) setMonthsLoading(false);
+      }
+    };
+
+    void loadMonths();
+    return () => request.abort();
+  }, [monthsAttempt]);
 
   // Fetch ordinary areas on mount to enforce geographical scoping check (level < 80)
   useEffect(() => {
@@ -81,11 +113,9 @@ const TransactionHistoryOrdinary: React.FC = () => {
     setData(null);
 
     try {
-      const cycleNumber = fromBillCycle.split(" - ")[0] || fromBillCycle;
-
       const payload = {
         account_no: accountNumber,
-        from_cycle: cycleNumber
+        from_cycle: fromBillCycle
       };
 
       const result = await postJSON("/MRMSAPI/API/Customer/GetOrdinaryCustomertranhst_asc", payload);
@@ -177,6 +207,9 @@ const TransactionHistoryOrdinary: React.FC = () => {
             .ml-4 { margin-left: 16px; }
             .text-right { text-align: right; }
             .font-semibold { font-weight: 600; }
+            .credit-amount { color: #115e59; }
+            .debit-amount { color: #1e40af; }
+            tfoot td, tfoot th { background-color: #e5e7eb !important; }
             .bg-white { background-color: white; }
             .bg-gray-50 { background-color: #f9fafb; }
             
@@ -209,46 +242,12 @@ const TransactionHistoryOrdinary: React.FC = () => {
     printWindow.print();
   };
 
-  const downloadAsCSV = () => {
-    if (!data || !data.trxList) return;
-    
-    const rows: string[] = [];
-    rows.push("Transaction History - Ordinary Report");
-    rows.push(`Account Number,${data.customer_master_detail?.acct_number || ''}`);
-    rows.push("");
-    rows.push("Bill Month,Transaction Date,Description,Payment Date,Transaction Amount,Balance");
-    
-    data.trxList.forEach((t: any) => {
-      let billMonthStr = "";
-      if (t.trnsac_date) {
-        const parts = t.trnsac_date.split("-");
-        if (parts.length >= 2) {
-          billMonthStr = parts[1].charAt(0).toUpperCase() + parts[1].slice(1).toLowerCase() + " " + parts[0];
-        }
-      }
-      const amtStr = t.trnsac_amt != null ? t.trnsac_amt.toFixed(2) + " " + (t.crdt_code || "") : "";
-      const isCr = t.cf_amt < 0;
-      const balStr = t.cf_amt != null ? Math.abs(t.cf_amt).toFixed(2) + (isCr ? " C" : " D") : "";
-
-      rows.push(`"${billMonthStr}","${t.trnsac_date || ''}","${t.transac_desc || ''}","${t.pmnt_date || ''}","${amtStr}","${balStr}"`);
-    });
-
-    const csv = rows.join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `TransactionHistory_${data.customer_master_detail?.acct_number || 'export'}.csv`;
-    a.click();
-  };
-
   // If data exists, render the report
   if (data) {
     const customer = data.customer_master_detail || {};
-    const trxList = data.trxList || [];
+    const trxList: HistoryTransaction[] = data.trxList || [];
 
-    // Map table data
-    const tableData = trxList.map((t: any) => {
+    const tableData = trxList.map((t) => {
       let billMonthStr = "";
       if (t.trnsac_date) {
         const parts = t.trnsac_date.split("-");
@@ -257,24 +256,52 @@ const TransactionHistoryOrdinary: React.FC = () => {
         }
       }
 
-      const amtStr = t.trnsac_amt != null ? t.trnsac_amt.toFixed(2) + " " + (t.crdt_code || "") : "";
-      const isCr = t.cf_amt < 0;
-      const balStr = t.cf_amt != null ? Math.abs(t.cf_amt).toFixed(2) + (isCr ? " C" : " D") : "";
+      const direction = t.crdt_code?.trim().toUpperCase();
+      const amount = t.trnsac_amt ?? null;
+      const balance = t.cf_amt != null ? Math.abs(t.cf_amt).toFixed(2) + (t.cf_amt < 0 ? " C" : " D") : "";
 
       return {
         billMonth: billMonthStr,
         transactionDate: t.trnsac_date,
         description: t.transac_desc,
         paymentDate: t.pmnt_date,
-        transactionAmount: amtStr,
-        balance: balStr
+        credit: direction === "C" ? amount : null,
+        debit: direction === "D" ? amount : null,
+        balance,
       };
     });
+    const totals = tableData.reduce((sum, row) => ({
+      credit: sum.credit + (row.credit ?? 0),
+      debit: sum.debit + (row.debit ?? 0),
+    }), { credit: 0, debit: 0 });
+
+    const downloadAsCSV = () => {
+      const rows = [
+        "Transaction History - Ordinary Report",
+        csvRow(["Account Number", customer.acct_number]),
+        "",
+        csvRow(transactionHeaders),
+        ...tableData.map((row) => csvRow([
+          row.billMonth, row.transactionDate, row.description, row.paymentDate,
+          row.credit?.toFixed(2), row.debit?.toFixed(2), row.balance,
+        ])),
+      ];
+      if (tableData.length > 0) {
+        rows.push(csvRow(["", "", "", "Total", totals.credit.toFixed(2), totals.debit.toFixed(2), ""]));
+      }
+
+      const url = window.URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `TransactionHistory_${customer.acct_number || 'export'}.csv`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+    };
 
     // Determine B/F Balance from the first transaction
     let bfBalanceStr = "0.00";
     if (trxList.length > 0) {
-      const bfAmt = trxList[0].bf_amt;
+      const bfAmt = trxList[0].bf_amt ?? 0;
       const isCr = bfAmt < 0;
       bfBalanceStr = Math.abs(bfAmt).toFixed(2) + (isCr ? " C" : " D");
     }
@@ -333,34 +360,48 @@ const TransactionHistoryOrdinary: React.FC = () => {
             <table className="w-full text-xs border-collapse border border-gray-200">
               <thead className="sticky top-0 z-10 bg-[#7A0000] print:table-row-group">
                 <tr className="bg-[#7A0000] text-white">
-                  <th className="w-1/6 p-2 text-left font-semibold">Bill Month</th>
-                  <th className="w-1/6 p-2 text-left font-semibold">Transaction Date</th>
-                  <th className="w-1/6 p-2 text-left font-semibold">Description</th>
-                  <th className="w-1/6 p-2 text-left font-semibold">Payment Date</th>
-                  <th className="w-1/6 p-2 text-right font-semibold">Transaction Amount</th>
-                  <th className="w-1/6 p-2 text-right font-semibold">Balance</th>
+                  {transactionHeaders.map((header, index) => (
+                    <th key={header} scope="col" className={`p-2 whitespace-nowrap font-semibold ${index >= 4 ? "text-right" : "text-left"}`}>
+                      {header}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {tableData.length > 0 ? (
-                  tableData.map((record: any, idx: number) => (
+                  tableData.map((record, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="p-2 border-b border-gray-100">{record.billMonth}</td>
                       <td className="p-2 border-b border-gray-100">{record.transactionDate}</td>
                       <td className="p-2 border-b border-gray-100">{record.description}</td>
                       <td className="p-2 border-b border-gray-100">{record.paymentDate}</td>
-                      <td className="p-2 text-right font-semibold border-b border-gray-100">{record.transactionAmount}</td>
+                      <td className="credit-amount p-2 text-right whitespace-nowrap tabular-nums font-semibold border border-gray-200" style={{ color: "#115e59" }}>
+                        {record.credit == null ? "-" : amountFormat.format(record.credit)}
+                      </td>
+                      <td className="debit-amount p-2 text-right whitespace-nowrap tabular-nums font-semibold border border-gray-200" style={{ color: "#1e40af" }}>
+                        {record.debit == null ? "-" : amountFormat.format(record.debit)}
+                      </td>
                       <td className="p-2 text-right font-semibold border-b border-gray-100">{record.balance}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={6} className="p-4 text-center text-gray-500">
+                    <td colSpan={transactionHeaders.length} className="p-4 text-center text-gray-500">
                       No data found.
                     </td>
                   </tr>
                 )}
               </tbody>
+              {tableData.length > 0 && (
+                <tfoot className="bg-gray-200 font-semibold">
+                  <tr>
+                    <th scope="row" colSpan={4} className="p-2 text-right">Total</th>
+                    <td className="credit-amount p-2 text-right whitespace-nowrap tabular-nums border border-gray-300" style={{ color: "#115e59" }}>{amountFormat.format(totals.credit)}</td>
+                    <td className="debit-amount p-2 text-right whitespace-nowrap tabular-nums border border-gray-300" style={{ color: "#1e40af" }}>{amountFormat.format(totals.debit)}</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </div>
         </div>
@@ -396,32 +437,46 @@ const TransactionHistoryOrdinary: React.FC = () => {
           </div>
           
           <div className="flex flex-col">
-            <label className={`${maroon} text-xs font-medium flex items-center gap-1.5 mb-1`}>
+            <label htmlFor="ordinary-history-bill-cycle" className={`${maroon} text-xs font-medium flex items-center gap-1.5 mb-1`}>
               <MdDateRange className={maroon} size={16} />
               From Bill Cycle
             </label>
             <select 
+              id="ordinary-history-bill-cycle"
               className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded-md focus:ring-2 focus:ring-[#7A0000] focus:border-transparent text-gray-700"
               value={fromBillCycle}
               onChange={(e) => setFromBillCycle(e.target.value)}
+              disabled={monthsLoading || monthsError}
             >
-              <option value="">Select bill cycle</option>
+              <option value="">{monthsLoading ? "Loading bill cycles…" : "Select bill cycle"}</option>
               {months.map((month) => (
-                <option key={month.yrMonth} value={month.yrMonth}>
-                  {month.yrMonth}
+                <option key={month.code} value={month.code}>
+                  {month.label}
                 </option>
               ))}
             </select>
+            {monthsError && (
+              <div role="alert" className="mt-1 text-xs text-red-700">
+                Could not load bill cycles. {" "}
+                <button type="button" className="underline" onClick={() => {
+                  setMonthsError(false);
+                  setMonthsLoading(true);
+                  setMonthsAttempt((attempt) => attempt + 1);
+                }}>
+                  Retry
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="w-full mt-6 flex justify-end">
           <button 
             className={`px-6 py-2 rounded-md font-medium text-xs transition-opacity duration-300 shadow text-white flex items-center justify-center min-w-[120px] ${
-              loading ? "bg-gray-400 cursor-not-allowed" : `${maroonGrad} hover:opacity-90`
+              loading || monthsLoading || monthsError ? "bg-gray-400 cursor-not-allowed" : `${maroonGrad} hover:opacity-90`
             }`}
             onClick={handleViewDetails}
-            disabled={loading}
+            disabled={loading || monthsLoading || monthsError}
           >
             {loading ? "Loading..." : "View Details"}
           </button>
