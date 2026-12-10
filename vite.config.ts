@@ -45,8 +45,12 @@ export default defineConfig(({ mode }) => {
 						: undefined,
 				},
 				"/misapi/api/pucsl/solarConnections": pucslReportProxy,
-				// Route the isolated PUCSL Testing report to the local API during development.
-				"/misapi/api/pucsl-testing/solarConnections": pucslReportProxy,
+				// Route PUCSL Testing reports to the shared API server.
+				"/misapi/api/pucsl-testing/solarConnections": {
+					target: env.VITE_SERVER_API,
+					changeOrigin: true,
+					secure: false,
+				},
 				// Keep Format 2 on its own API proxy so the legacy Retail route cannot catch it.
 				"/misapi/api/pucsl/solarJournalsRetailFormat2": {
 					...pucslReportProxy,
