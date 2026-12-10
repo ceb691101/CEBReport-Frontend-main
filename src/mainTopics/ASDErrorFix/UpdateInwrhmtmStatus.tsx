@@ -5,17 +5,7 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../contexts/UserContext";
-import {
-  STATUSES,
-  inputClass,
-  isValidAsdNo,
-  labelClass,
-  maroon,
-  maroonGrad,
-  postAsdFix,
-  useCostCenterWarehouses,
-} from "./asdFixShared";
-import CostCenterList, { CostCenterWarehouseFields } from "./CostCenterList";
+import { STATUSES, inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "./asdFixShared";
 
 type InwrhmtmStatusResult = {
   AsdFixId: number;
@@ -24,7 +14,6 @@ type InwrhmtmStatusResult = {
   CostCenter: string;
   Warehouse: string;
   GradeCode: string;
-  CurrentStatus: number;
   ChangeStatus: number;
   RowsUpdated: number;
   PfNo: string;
@@ -33,17 +22,19 @@ type InwrhmtmStatusResult = {
 
 type FormState = {
   asdNo: string;
-  currentStatus: string;
   changeStatus: string;
   materialCode: string;
+  costCenter: string;
+  warehouse: string;
   gradeCode: string;
 };
 
 const EMPTY_FORM: FormState = {
   asdNo: "",
-  currentStatus: "",
   changeStatus: "",
   materialCode: "",
+  costCenter: "",
+  warehouse: "",
   gradeCode: "",
 };
 
@@ -54,8 +45,6 @@ const UpdateInwrhmtmStatus: React.FC = () => {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [lastResult, setLastResult] = useState<InwrhmtmStatusResult | null>(null);
-  const [listKey, setListKey] = useState(0);
-  const cc = useCostCenterWarehouses(epfNo);
 
   const setField = (field: keyof FormState) => (value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -63,19 +52,17 @@ const UpdateInwrhmtmStatus: React.FC = () => {
   const validate = (): string | null => {
     if (!isValidAsdNo(form.asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
     if (!form.materialCode.trim()) return "Enter the material code.";
-    if (!cc.selectedDept) return "Select a cost center from the list.";
-    if (!cc.selectedWarehouse) return "Select a warehouse.";
+    if (!form.costCenter.trim()) return "Enter the cost center.";
+    if (!form.warehouse.trim()) return "Enter the warehouse.";
     if (!form.gradeCode.trim()) return "Enter the grade code.";
-    if (form.currentStatus === "") return "Select the current status (0 to 9).";
     if (form.changeStatus === "") return "Select the new status (0 to 9).";
-    if (form.currentStatus === form.changeStatus) return "Change Status is the same as Current Status.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
 
   const handleUpdate = async () => {
     const problem = validate();
-    if (problem || !cc.selectedDept) {
+    if (problem) {
       toast.error(problem);
       return;
     }
@@ -85,18 +72,17 @@ const UpdateInwrhmtmStatus: React.FC = () => {
       const result = await postAsdFix<InwrhmtmStatusResult>("inwrhmtmstatus", {
         asdNo: form.asdNo.trim(),
         changeStatus: form.changeStatus,
-        currentStatus: form.currentStatus,
         materialCode: form.materialCode.trim(),
-        costCenter: cc.selectedDept.DeptId,
-        warehouse: cc.selectedWarehouse,
+        costCenter: form.costCenter.trim(),
+        warehouse: form.warehouse.trim(),
         gradeCode: form.gradeCode.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(
-        `Status updated: ${result.RowsUpdated} row(s) in INWRHMTM changed from ${result.CurrentStatus} to ${result.ChangeStatus}.`
+        `Status updated: ${result.RowsUpdated} row(s) in INWRHMTM set to status ${result.ChangeStatus}.`
       );
-      setForm((prev) => ({ ...prev, currentStatus: "", changeStatus: "" }));
+      setForm((prev) => ({ ...prev, changeStatus: "" }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The status could not be changed.");
     } finally {
@@ -106,8 +92,6 @@ const UpdateInwrhmtmStatus: React.FC = () => {
 
   const handleClear = () => {
     setForm(EMPTY_FORM);
-    cc.setSelectedDept(null);
-    setListKey((k) => k + 1); // resets the list's search and page
     setLastResult(null);
   };
 
@@ -130,9 +114,13 @@ const UpdateInwrhmtmStatus: React.FC = () => {
       <div className="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label htmlFor="inwrhmtm-asd-no" className={labelClass}>ASD No.</label>
+            <label htmlFor="inwrhmtm-asd-no" className={labelClass}>
+              ASD No. <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
               id="inwrhmtm-asd-no"
+              required
+              aria-required="true"
               type="text"
               inputMode="numeric"
               maxLength={6}
@@ -152,14 +140,28 @@ const UpdateInwrhmtmStatus: React.FC = () => {
               className={inputClass}
             />
           </div>
-          <CostCenterWarehouseFields
-            idPrefix="inwrhmtm"
-            selectedDept={cc.selectedDept}
-            warehouses={cc.warehouses}
-            selectedWarehouse={cc.selectedWarehouse}
-            onWarehouseChange={cc.setSelectedWarehouse}
-            warehouseLoading={cc.warehouseLoading}
-          />
+          <div>
+            <label htmlFor="inwrhmtm-cost-center" className={labelClass}>Cost Center</label>
+            <input
+              id="inwrhmtm-cost-center"
+              type="text"
+              maxLength={30}
+              value={form.costCenter}
+              onChange={(e) => setField("costCenter")(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="inwrhmtm-warehouse" className={labelClass}>Warehouse</label>
+            <input
+              id="inwrhmtm-warehouse"
+              type="text"
+              maxLength={30}
+              value={form.warehouse}
+              onChange={(e) => setField("warehouse")(e.target.value)}
+              className={inputClass}
+            />
+          </div>
           <div>
             <label htmlFor="inwrhmtm-grade-cd" className={labelClass}>Grade Code</label>
             <input
@@ -171,7 +173,6 @@ const UpdateInwrhmtmStatus: React.FC = () => {
               className={inputClass}
             />
           </div>
-          {statusField("inwrhmtm-current-status", "Current Status", "currentStatus")}
           {statusField("inwrhmtm-change-status", "Change Status", "changeStatus")}
         </div>
 
@@ -187,7 +188,7 @@ const UpdateInwrhmtmStatus: React.FC = () => {
           <button
             type="button"
             onClick={handleUpdate}
-            disabled={saving || !cc.selectedDept || !cc.selectedWarehouse || cc.warehouseLoading}
+            disabled={saving}
             className={`flex items-center justify-center gap-1 px-4 py-1.5 rounded-md text-sm font-medium text-white shadow disabled:opacity-50 disabled:cursor-not-allowed ${maroonGrad} hover:brightness-110`}
           >
             <RefreshCw className={`w-4 h-4 ${saving ? "animate-spin" : ""}`} />
@@ -201,21 +202,12 @@ const UpdateInwrhmtmStatus: React.FC = () => {
           <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
           <p>
             ASD No. {lastResult.AsdNo}: material {lastResult.MaterialCode}, cost center {lastResult.CostCenter},
-            warehouse {lastResult.Warehouse}, grade {lastResult.GradeCode} changed from status{" "}
-            {lastResult.CurrentStatus} to {lastResult.ChangeStatus} ({lastResult.RowsUpdated} row
+            warehouse {lastResult.Warehouse}, grade {lastResult.GradeCode} set to status{" "}
+            {lastResult.ChangeStatus} ({lastResult.RowsUpdated} row
             {lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
           </p>
         </div>
       )}
-
-      <CostCenterList
-        key={listKey}
-        departments={cc.departments}
-        loading={cc.deptLoading}
-        error={cc.deptError}
-        selected={cc.selectedDept}
-        onSelect={cc.setSelectedDept}
-      />
     </div>
   );
 };

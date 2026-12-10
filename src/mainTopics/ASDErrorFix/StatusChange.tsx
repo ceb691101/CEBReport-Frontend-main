@@ -109,9 +109,13 @@ const StatusChange: React.FC = () => {
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label htmlFor="asd-no" className={labelClass}>ASD No.</label>
+            <label htmlFor="asd-no" className={labelClass}>
+              ASD No. <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <input
               id="asd-no"
+              required
+              aria-required="true"
               type="text"
               inputMode="numeric"
               maxLength={6}
