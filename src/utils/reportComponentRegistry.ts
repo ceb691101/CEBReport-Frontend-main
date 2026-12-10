@@ -304,6 +304,11 @@ import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstima
 import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
 import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
 import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/UpdateQtyOnHandInwrhmtm.tsx";
+import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
+import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/UpdateIntrhmtExpSubAc.tsx";
+import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/UpdatePctrxRevisionNo.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -725,6 +730,11 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"status change": StatusChange,
 	"update inwrhmtm table status": UpdateInwrhmtmStatus,
 	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
+	"change fifo warehouse code": ChangeFifoWarehouseCode,
+	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
+	"update gltrnsit table gen": UpdateGltrnsitGen,
+	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
+	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
 };
 
 /**
@@ -740,7 +750,16 @@ const normalizeForLooseLookup = (value: string): string =>
 
 // Screens that change data must only open for their exact report name,
 // never through the partial matching below.
-const EXACT_MATCH_ONLY = new Set<string>(["status change", "update inwrhmtm table status", "update quantity on hand in inwrhmtm"]);
+const EXACT_MATCH_ONLY = new Set<string>([
+	"status change",
+	"update inwrhmtm table status",
+	"change fifo warehouse code",
+	"update intrhmt rc-from",
+	"update gltrnsit table gen",
+  "update quantity on hand in inwrhmtm",
+	"update intrhmt table sub account and exp code",
+	"update table pctrxdtt / pctrxdmt revision no",
+]);
 
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
 	const query = normalizeForLooseLookup(normalizedReportName);
