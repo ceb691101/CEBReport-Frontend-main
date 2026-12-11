@@ -9,16 +9,6 @@ import {
 
 type ReportCategory = "Province" | "Division" | "Entire CEB";
 
-const monthsOfHistory = 10 * 12;
-// BillCycleHelper defines cycle 101 as January 1997.
-const firstCalendarCycle = 101;
-const firstCalendarYear = 1997;
-const billCycleMonthFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  year: "2-digit",
-  timeZone: "UTC",
-});
-
 interface UNTDataModel {
   Category: string;
   Year: string;
@@ -74,32 +64,26 @@ const SolarDataForUNT = () => {
 
       try {
         // API SOURCE COMMENTS:
-        // - The latest completed bill cycle comes from: /misapi/api/ordinary/areas/billcycle/min
+        // - Bill cycles are fetched from: /misapi/api/pucsl/solarDataUNT/billcycles
         // - Provinces are fetched from: /misapi/api/ordinary/province
         // - Regions/Divisions are fetched from: /misapi/api/ordinary/region
         const [cyclesRes, provinceRes, divisionRes] = await Promise.all([
-          fetchWithErrorHandling("/misapi/api/ordinary/areas/billcycle/min"),
+          fetchWithErrorHandling("/misapi/api/pucsl/solarDataUNT/billcycles"),
           fetchWithErrorHandling("/misapi/api/ordinary/province"),
           fetchWithErrorHandling("/misapi/api/ordinary/region"),
         ]) as [
-          { data?: { MaxBillCycle?: string } },
+          { data?: BillCycleOption[] },
           { data?: Province[] },
           { data?: Division[] }
         ];
 
-        const maxCycle = Number(cyclesRes.data?.MaxBillCycle);
-        if (!Number.isSafeInteger(maxCycle) || maxCycle < firstCalendarCycle) {
-          throw new Error("The latest bill cycle could not be loaded.");
+        const cycles = cyclesRes.data;
+        if (!Array.isArray(cycles) || cycles.length === 0) {
+          throw new Error("No bill cycles were returned by the UNT report API.");
         }
 
-        const cycleCount = Math.min(monthsOfHistory, maxCycle - firstCalendarCycle + 1);
-        const generatedOptions = Array.from({ length: cycleCount }, (_, index) => {
-          const cycle = maxCycle - index;
-          const month = new Date(Date.UTC(firstCalendarYear, cycle - firstCalendarCycle, 1));
-          return { display: `${cycle} - ${billCycleMonthFormat.format(month)}`, code: String(cycle) };
-        });
-        setBillCycleOptions(generatedOptions);
-        setBillCycle(String(maxCycle));
+        setBillCycleOptions(cycles);
+        setBillCycle(cycles[0].code);
 
         const sortedProvinces = [...(provinceRes.data ?? [])].sort((a, b) =>
           a.ProvinceName.localeCompare(b.ProvinceName)
