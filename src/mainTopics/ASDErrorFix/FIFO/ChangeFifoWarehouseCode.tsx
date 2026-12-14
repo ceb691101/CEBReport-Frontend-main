@@ -1,33 +1,35 @@
-// CancelDeletedPiv.tsx
-// ASD Error Fix SMC: restore deleted PIVs (status 'D') by reference number
-// (PIV_DETAIL.STATUS set back to 'A'), and log the change in ASD_FIX.
+// ChangeFifoWarehouseCode.tsx
+// ASD Error Fix: set INISSDMT.WRH_CD for one document, and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
-import { useUser } from "../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "./asdFixShared";
+import { useUser } from "../../../contexts/UserContext";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
 
-type CancelDeletedPivResult = {
+type FifoWarehouseResult = {
   AsdFixId: number;
   AsdNo: number;
-  ReferenceNo: string;
+  Warehouse: string;
+  DocumentNo: string;
   RowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const CancelDeletedPiv: React.FC = () => {
+const ChangeFifoWarehouseCode: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [referenceNo, setReferenceNo] = useState("");
+  const [warehouse, setWarehouse] = useState("");
+  const [documentNo, setDocumentNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<CancelDeletedPivResult | null>(null);
+  const [lastResult, setLastResult] = useState<FifoWarehouseResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!referenceNo.trim()) return "Enter the reference number.";
+    if (!warehouse.trim()) return "Enter the new warehouse.";
+    if (!documentNo.trim()) return "Enter the document number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -41,16 +43,19 @@ const CancelDeletedPiv: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<CancelDeletedPivResult>("canceldeletedpiv", {
+      const result = await postAsdFix<FifoWarehouseResult>("fifowarehouse", {
         asdNo: asdNo.trim(),
-        referenceNo: referenceNo.trim(),
+        warehouse: warehouse.trim(),
+        documentNo: documentNo.trim(),
         epfNo,
       });
       setLastResult(result);
-      toast.success(`Deleted PIV restored: reference no. ${result.ReferenceNo} (${result.RowsUpdated} row(s)).`);
-      setReferenceNo("");
+      toast.success(
+        `Warehouse updated: ${result.RowsUpdated} row(s) of document ${result.DocumentNo} set to ${result.Warehouse}.`
+      );
+      setDocumentNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "The deleted PIV could not be restored.");
+      toast.error(err instanceof Error ? err.message : "The warehouse could not be changed.");
     } finally {
       setSaving(false);
     }
@@ -58,22 +63,23 @@ const CancelDeletedPiv: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setReferenceNo("");
+    setWarehouse("");
+    setDocumentNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Cancel Deleted PIV</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Change FIFO Warehouse Code</h2>
 
-      <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+      <div className="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="cancel-deleted-piv-asd-no" className={labelClass}>
+            <label htmlFor="fifo-wrh-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="cancel-deleted-piv-asd-no"
+              id="fifo-wrh-asd-no"
               required
               aria-required="true"
               type="text"
@@ -85,20 +91,28 @@ const CancelDeletedPiv: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="cancel-deleted-piv-ref-no" className={labelClass}>Reference No</label>
+            <label htmlFor="fifo-wrh-warehouse" className={labelClass}>Warehouse</label>
             <input
-              id="cancel-deleted-piv-ref-no"
+              id="fifo-wrh-warehouse"
               type="text"
               maxLength={30}
-              value={referenceNo}
-              onChange={(e) => setReferenceNo(e.target.value)}
+              value={warehouse}
+              onChange={(e) => setWarehouse(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="fifo-wrh-doc-no" className={labelClass}>Document No</label>
+            <input
+              id="fifo-wrh-doc-no"
+              type="text"
+              maxLength={30}
+              value={documentNo}
+              onChange={(e) => setDocumentNo(e.target.value)}
               className={inputClass}
             />
           </div>
         </div>
-        <p className="mt-3 text-xs text-gray-600">
-          Only PIVs with this reference number that are deleted (status D) are set back to status A.
-        </p>
 
         <div className="flex justify-end gap-2 mt-4">
           <button
@@ -122,11 +136,12 @@ const CancelDeletedPiv: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
+        <div className="mb-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
           <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
           <p>
-            ASD No. {lastResult.AsdNo}: PIVs with reference no. {lastResult.ReferenceNo} set back to status A (
-            {lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
+            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} moved
+            to warehouse {lastResult.Warehouse} ({lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}),
+            by EPF {lastResult.PfNo}.
           </p>
         </div>
       )}
@@ -134,4 +149,4 @@ const CancelDeletedPiv: React.FC = () => {
   );
 };
 
-export default CancelDeletedPiv;
+export default ChangeFifoWarehouseCode;

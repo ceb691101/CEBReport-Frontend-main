@@ -1,40 +1,35 @@
-// CorrectChequeNoPiv.tsx
-// ASD Error Fix SMC: correct the cheque number on a PIV's cheque payment (PIV_PAYMENT,
-// payment mode 'Q'), and log the change in ASD_FIX.
+// UpdateIntrhmtRcFrom.tsx
+// ASD Error Fix: set INTRHMT.RC_FROM for one document, and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
-import { useUser } from "../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "./asdFixShared";
+import { useUser } from "../../../contexts/UserContext";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
 
-type CorrectChequeNoPivResult = {
+type IntrhmtRcFromResult = {
   AsdFixId: number;
   AsdNo: number;
-  PivNo: string;
-  OldChequeNo: string;
-  CorrectChequeNo: string;
+  RcFrom: number;
+  DocumentNo: string;
   RowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const CorrectChequeNoPiv: React.FC = () => {
+const UpdateIntrhmtRcFrom: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [pivNo, setPivNo] = useState("");
-  const [oldChequeNo, setOldChequeNo] = useState("");
-  const [correctChequeNo, setCorrectChequeNo] = useState("");
+  const [rcFrom, setRcFrom] = useState("");
+  const [documentNo, setDocumentNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<CorrectChequeNoPivResult | null>(null);
+  const [lastResult, setLastResult] = useState<IntrhmtRcFromResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!pivNo.trim()) return "Enter the PIV number.";
-    if (!oldChequeNo.trim()) return "Enter the old cheque number.";
-    if (!correctChequeNo.trim()) return "Enter the correct cheque number.";
-    if (oldChequeNo.trim() === correctChequeNo.trim()) return "Correct Cheque No is the same as Old Cheque No.";
+    if (!/^\d{1,15}$/.test(rcFrom.trim())) return "Enter RC From as a whole number.";
+    if (!documentNo.trim()) return "Enter the document number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -48,22 +43,18 @@ const CorrectChequeNoPiv: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<CorrectChequeNoPivResult>("correctchequenopiv", {
+      const result = await postAsdFix<IntrhmtRcFromResult>("intrhmtrcfrom", {
         asdNo: asdNo.trim(),
-        pivNo: pivNo.trim(),
-        oldChequeNo: oldChequeNo.trim(),
-        correctChequeNo: correctChequeNo.trim(),
+        rcFrom: rcFrom.trim(),
+        documentNo: documentNo.trim(),
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Cheque no. corrected on PIV ${result.PivNo}: ${result.OldChequeNo} → ${result.CorrectChequeNo} (${result.RowsUpdated} row(s)).`
-      );
-      setPivNo("");
-      setOldChequeNo("");
-      setCorrectChequeNo("");
+      toast.success(`RC From updated: document ${result.DocumentNo} set to ${result.RcFrom}.`);
+      setRcFrom("");
+      setDocumentNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "The cheque number could not be corrected.");
+      toast.error(err instanceof Error ? err.message : "RC From could not be changed.");
     } finally {
       setSaving(false);
     }
@@ -71,38 +62,23 @@ const CorrectChequeNoPiv: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setPivNo("");
-    setOldChequeNo("");
-    setCorrectChequeNo("");
+    setRcFrom("");
+    setDocumentNo("");
     setLastResult(null);
   };
 
-  const textField = (id: string, label: string, value: string, onChange: (v: string) => void) => (
-    <div>
-      <label htmlFor={id} className={labelClass}>{label}</label>
-      <input
-        id={id}
-        type="text"
-        maxLength={30}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={inputClass}
-      />
-    </div>
-  );
-
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Correct Cheque No. in PIV</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT RC From</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="piv-chq-no-asd-no" className={labelClass}>
+            <label htmlFor="intrhmt-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="piv-chq-no-asd-no"
+              id="intrhmt-asd-no"
               required
               aria-required="true"
               type="text"
@@ -113,9 +89,29 @@ const CorrectChequeNoPiv: React.FC = () => {
               className={inputClass}
             />
           </div>
-          {textField("piv-chq-no-piv-no", "PIV No", pivNo, setPivNo)}
-          {textField("piv-chq-no-old", "Old Cheque No.", oldChequeNo, setOldChequeNo)}
-          {textField("piv-chq-no-correct", "Correct Cheque No.", correctChequeNo, setCorrectChequeNo)}
+          <div>
+            <label htmlFor="intrhmt-rc-from" className={labelClass}>RC From</label>
+            <input
+              id="intrhmt-rc-from"
+              type="text"
+              inputMode="numeric"
+              maxLength={15}
+              value={rcFrom}
+              onChange={(e) => setRcFrom(e.target.value.replace(/\D/g, ""))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="intrhmt-doc-no" className={labelClass}>Document No</label>
+            <input
+              id="intrhmt-doc-no"
+              type="text"
+              maxLength={30}
+              value={documentNo}
+              onChange={(e) => setDocumentNo(e.target.value)}
+              className={inputClass}
+            />
+          </div>
         </div>
 
         <div className="flex justify-end gap-2 mt-4">
@@ -143,9 +139,8 @@ const CorrectChequeNoPiv: React.FC = () => {
         <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
           <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
           <p>
-            ASD No. {lastResult.AsdNo}: PIV {lastResult.PivNo} cheque no. changed from {lastResult.OldChequeNo} to{" "}
-            {lastResult.CorrectChequeNo} ({lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF{" "}
-            {lastResult.PfNo}.
+            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} in INTRHMT set RC From to {lastResult.RcFrom} (
+            {lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
           </p>
         </div>
       )}
@@ -153,4 +148,4 @@ const CorrectChequeNoPiv: React.FC = () => {
   );
 };
 
-export default CorrectChequeNoPiv;
+export default UpdateIntrhmtRcFrom;

@@ -4,7 +4,7 @@ import SubtopicCard from "../components/shared/SubtopicCard";
 import { useReportRenderer } from "../hooks/useReportRenderer";
 
 const ASDErrorFixSMC = () => {
-    const { subtopics, selectedSubtopicId } = useRoleBasedSubtopics(["ASD Error Fix SMC"]);
+    const { subtopics, selectedSubtopicId } = useRoleBasedSubtopics(["ASD Error Fix - SMC"]);
     const [expandedCard, setExpandedCard] = useState<number | null>(null);
     const renderReport = useReportRenderer();
 

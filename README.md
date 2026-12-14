@@ -29,7 +29,7 @@ You need Node.js 20 and access to the CEB network or VPN.
 | `VITE_SERVER_API` | Dev proxy target for `/misapi`, `/api`, `/CBRSAPI`, `/CEBINFO_API_2025`, `/smsapi` |
 | `VITE_SMART_API` | Dev proxy target for `/SMART_API` (AD login) |
 | `VITE_MRMS_API` | Dev proxy target for `/MRMSAPI` |
-| `VITE_MISAPI_TARGET` | Optional: send `/misapi` to another API, e.g. the local Core API `http://localhost:5090` |
+| `VITE_MISAPI_TARGET` | Optional: send `/misapi` to a local API (`/misapi` prefix removed): Core API `http://localhost:5090` or old API `http://localhost:44381`. Unset = `VITE_SERVER_API`. `VITE_LOCAL_CORE_API` is accepted as an older name. |
 | `VITE_API_AUTH` | `true` = log in through the Core API (`/misapi/api/auth/login`, session cookie). Missing or anything else = the browser checks HR/AD itself (works with the old API). |
 
 Restart `npm run dev` after changing `.env`. The Vite proxy only applies in development;
@@ -42,7 +42,7 @@ in production the web server (`nginx.conf` in the Docker image) proxies these pa
 - **Old API (.NET Framework):** build `MISReports_Api_new/MISReports_Api.sln`, then `npm run api`.
   It expects that repo next to this one; otherwise pass `-ApiRoot <path>` or set `MIS_API_ROOT`.
   The Informix OLE DB provider needs the 32-bit runtime, so the script uses 32-bit IIS Express.
-  This API is served at the site root (no `/misapi`), so the `/misapi` proxy needs to strip that prefix to reach it.
+  Set `VITE_MISAPI_TARGET=http://localhost:44381` here.
 
 ## Deploying
 

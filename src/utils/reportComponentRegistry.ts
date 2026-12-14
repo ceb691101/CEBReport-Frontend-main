@@ -300,20 +300,24 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 //Commercial Reports
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
 
-//ASD Error Fix
-import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
-import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
-import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/UpdateQtyOnHandInwrhmtm.tsx";
-import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
-import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
-import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
-import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/UpdateIntrhmtExpSubAc.tsx";
-import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/UpdatePctrxRevisionNo.tsx";
-import CancelReturnChequePiv from "../mainTopics/ASDErrorFix/CancelReturnChequePiv.tsx";
-import CorrectChequeNoPiv from "../mainTopics/ASDErrorFix/CorrectChequeNoPiv.tsx";
-import CancelPiv from "../mainTopics/ASDErrorFix/CancelPiv.tsx";
-import CancelDeletedPiv from "../mainTopics/ASDErrorFix/CancelDeletedPiv.tsx";
-import CancelRefundRequestPiv from "../mainTopics/ASDErrorFix/CancelRefundRequestPiv.tsx";
+//ASD Error Fix - MIDFIN
+import StatusChange from "../mainTopics/ASDErrorFix/MIDFIN/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MIDFIN/UpdateInwrhmtmStatus.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtRcFrom.tsx";
+import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MIDFIN/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtExpSubAc.tsx";
+import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MIDFIN/UpdatePctrxRevisionNo.tsx";
+
+//ASD Error Fix - FIFO
+import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/FIFO/UpdateQtyOnHandInwrhmtm.tsx";
+import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/FIFO/ChangeFifoWarehouseCode.tsx";
+
+//ASD Error Fix - SMC
+import CancelReturnChequePiv from "../mainTopics/ASDErrorFix/SMC/CancelReturnChequePiv.tsx";
+import CorrectChequeNoPiv from "../mainTopics/ASDErrorFix/SMC/CorrectChequeNoPiv.tsx";
+import CancelPiv from "../mainTopics/ASDErrorFix/SMC/CancelPiv.tsx";
+import CancelDeletedPiv from "../mainTopics/ASDErrorFix/SMC/CancelDeletedPiv.tsx";
+import CancelRefundRequestPiv from "../mainTopics/ASDErrorFix/SMC/CancelRefundRequestPiv.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -731,15 +735,19 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//Commercial Reports
 	"commercial estimate details": CommercialEstimateDetails,
 
-	//ASD Error Fix
+	//ASD Error Fix - MIDFIN
 	"status change": StatusChange,
 	"update inwrhmtm table status": UpdateInwrhmtmStatus,
-	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
-	"change fifo warehouse code": ChangeFifoWarehouseCode,
 	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
 	"update gltrnsit table gen": UpdateGltrnsitGen,
 	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
 	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
+
+	//ASD Error Fix - FIFO
+	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
+	"change fifo warehouse code": ChangeFifoWarehouseCode,
+
+	//ASD Error Fix - SMC
 	"cancel return cheque in piv": CancelReturnChequePiv,
 	"correct cheque no in piv": CorrectChequeNoPiv,
 	"cancel piv": CancelPiv,

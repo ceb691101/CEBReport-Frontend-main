@@ -1,36 +1,33 @@
-// CancelReturnChequePiv.tsx
-// ASD Error Fix SMC: cancel a return cheque on a PIV. Sets PIV_DETAIL.STATUS to 'Q' and clears
-// PIV_PAYMENT.STATUS for the PIV, and logs the change in ASD_FIX.
+// CancelPiv.tsx
+// ASD Error Fix SMC: cancel zero-amount PIVs in status 'P' by reference number
+// (PIV_DETAIL.STATUS set to 'D'), and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
-import { useUser } from "../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "./asdFixShared";
+import { useUser } from "../../../contexts/UserContext";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
 
-type CancelReturnChequePivResult = {
+type CancelPivResult = {
   AsdFixId: number;
   AsdNo: number;
-  PivNo: string;
-  DetailRowsUpdated: number;
-  PaymentRowsUpdated: number;
+  ReferenceNo: string;
+  RowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const rows = (n: number) => `${n} row${n === 1 ? "" : "s"}`;
-
-const CancelReturnChequePiv: React.FC = () => {
+const CancelPiv: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [pivNo, setPivNo] = useState("");
+  const [referenceNo, setReferenceNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<CancelReturnChequePivResult | null>(null);
+  const [lastResult, setLastResult] = useState<CancelPivResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!pivNo.trim()) return "Enter the PIV number.";
+    if (!referenceNo.trim()) return "Enter the reference number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -44,18 +41,16 @@ const CancelReturnChequePiv: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<CancelReturnChequePivResult>("cancelreturnchequepiv", {
+      const result = await postAsdFix<CancelPivResult>("cancelpiv", {
         asdNo: asdNo.trim(),
-        pivNo: pivNo.trim(),
+        referenceNo: referenceNo.trim(),
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Return cheque cancelled for PIV ${result.PivNo}: PIV_DETAIL ${rows(result.DetailRowsUpdated)}, PIV_PAYMENT ${rows(result.PaymentRowsUpdated)}.`
-      );
-      setPivNo("");
+      toast.success(`PIV cancelled: reference no. ${result.ReferenceNo} (${result.RowsUpdated} row(s)).`);
+      setReferenceNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "The return cheque could not be cancelled.");
+      toast.error(err instanceof Error ? err.message : "The PIV could not be cancelled.");
     } finally {
       setSaving(false);
     }
@@ -63,22 +58,22 @@ const CancelReturnChequePiv: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setPivNo("");
+    setReferenceNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Cancel Return Cheque in PIV</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Cancel PIV</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="piv-cheque-asd-no" className={labelClass}>
+            <label htmlFor="cancel-piv-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="piv-cheque-asd-no"
+              id="cancel-piv-asd-no"
               required
               aria-required="true"
               type="text"
@@ -90,17 +85,20 @@ const CancelReturnChequePiv: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="piv-cheque-piv-no" className={labelClass}>PIV No</label>
+            <label htmlFor="cancel-piv-ref-no" className={labelClass}>Reference No</label>
             <input
-              id="piv-cheque-piv-no"
+              id="cancel-piv-ref-no"
               type="text"
               maxLength={30}
-              value={pivNo}
-              onChange={(e) => setPivNo(e.target.value)}
+              value={referenceNo}
+              onChange={(e) => setReferenceNo(e.target.value)}
               className={inputClass}
             />
           </div>
         </div>
+        <p className="mt-3 text-xs text-gray-600">
+          Only PIVs with this reference number that are in status P and have an amount of 0 are cancelled.
+        </p>
 
         <div className="flex justify-end gap-2 mt-4">
           <button
@@ -127,17 +125,13 @@ const CancelReturnChequePiv: React.FC = () => {
         <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
           <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
           <p>
-            ASD No. {lastResult.AsdNo}: PIV {lastResult.PivNo}, PIV_DETAIL status set to Q (
-            {rows(lastResult.DetailRowsUpdated)}) and PIV_PAYMENT status cleared ({rows(lastResult.PaymentRowsUpdated)}),
-            by EPF {lastResult.PfNo}.
+            ASD No. {lastResult.AsdNo}: PIVs with reference no. {lastResult.ReferenceNo} set to status D (
+            {lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
           </p>
-          {lastResult.PaymentRowsUpdated === 0 && (
-            <p className="mt-1 text-amber-800">No PIV_PAYMENT row was found for this PIV, so only PIV_DETAIL changed.</p>
-          )}
         </div>
       )}
     </div>
   );
 };
 
-export default CancelReturnChequePiv;
+export default CancelPiv;

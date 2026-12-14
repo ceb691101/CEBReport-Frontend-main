@@ -3,8 +3,8 @@ import { useRoleBasedSubtopics } from "../hooks/useRoleBasedSubtopics";
 import SubtopicCard from "../components/shared/SubtopicCard";
 import { useReportRenderer } from "../hooks/useReportRenderer";
 
-const ASDErrorFix = () => {
-    const { subtopics, selectedSubtopicId } = useRoleBasedSubtopics(["ASD Error Fix"]);
+const ASDErrorFixMIDFIN = () => {
+    const { subtopics, selectedSubtopicId } = useRoleBasedSubtopics(["ASD Error Fix - MIDFIN"]);
     const [expandedCard, setExpandedCard] = useState<number | null>(null);
     const renderReport = useReportRenderer();
 
@@ -35,4 +35,4 @@ const ASDErrorFix = () => {
     );
 };
 
-export default ASDErrorFix;
+export default ASDErrorFixMIDFIN;

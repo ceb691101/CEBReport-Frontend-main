@@ -1,34 +1,37 @@
-// UpdateGltrnsitGen.tsx
-// ASD Error Fix: set GLTRNSIT.GEN (CHAR(1)) for one document, and log the change in ASD_FIX.
+// UpdateIntrhmtExpSubAc.tsx
+// ASD Error Fix: set INTRHMT.EXP_CD and INTRHMT.SUB_AC for one document, and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
-import { useUser } from "../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "./asdFixShared";
+import { useUser } from "../../../contexts/UserContext";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
 
-type GltrnsitGenResult = {
+type IntrhmtExpSubAcResult = {
   AsdFixId: number;
   AsdNo: number;
-  Gen: string;
+  ExpCode: string;
+  SubAccount: string;
   DocumentNo: string;
   RowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const UpdateGltrnsitGen: React.FC = () => {
+const UpdateIntrhmtExpSubAc: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [gen, setGen] = useState("");
+  const [expCode, setExpCode] = useState("");
+  const [subAccount, setSubAccount] = useState("");
   const [documentNo, setDocumentNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<GltrnsitGenResult | null>(null);
+  const [lastResult, setLastResult] = useState<IntrhmtExpSubAcResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (gen.trim().length !== 1) return "Enter Gen (one character).";
+    if (!expCode.trim()) return "Enter the exp code.";
+    if (!subAccount.trim()) return "Enter the sub account.";
     if (!documentNo.trim()) return "Enter the document number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
@@ -43,18 +46,22 @@ const UpdateGltrnsitGen: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<GltrnsitGenResult>("gltrnsitgen", {
+      const result = await postAsdFix<IntrhmtExpSubAcResult>("intrhmtexpsubac", {
         asdNo: asdNo.trim(),
-        gen: gen.trim(),
+        expCode: expCode.trim(),
+        subAccount: subAccount.trim(),
         documentNo: documentNo.trim(),
         epfNo,
       });
       setLastResult(result);
-      toast.success(`Gen updated: document ${result.DocumentNo} set to ${result.Gen} (${result.RowsUpdated} row(s)).`);
-      setGen("");
+      toast.success(
+        `Document ${result.DocumentNo} updated: exp code ${result.ExpCode}, sub account ${result.SubAccount} (${result.RowsUpdated} row(s)).`
+      );
+      setExpCode("");
+      setSubAccount("");
       setDocumentNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gen could not be changed.");
+      toast.error(err instanceof Error ? err.message : "Exp code and sub account could not be changed.");
     } finally {
       setSaving(false);
     }
@@ -62,23 +69,24 @@ const UpdateGltrnsitGen: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setGen("");
+    setExpCode("");
+    setSubAccount("");
     setDocumentNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update GLTRNSIT Table Gen</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT Table Sub Account and Exp Code</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label htmlFor="gltrnsit-asd-no" className={labelClass}>
+            <label htmlFor="intrhmt-exp-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="gltrnsit-asd-no"
+              id="intrhmt-exp-asd-no"
               required
               aria-required="true"
               type="text"
@@ -90,20 +98,31 @@ const UpdateGltrnsitGen: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="gltrnsit-gen" className={labelClass}>Gen</label>
+            <label htmlFor="intrhmt-exp-code" className={labelClass}>Exp Code</label>
             <input
-              id="gltrnsit-gen"
+              id="intrhmt-exp-code"
               type="text"
-              maxLength={1}
-              value={gen}
-              onChange={(e) => setGen(e.target.value.trim())}
+              maxLength={30}
+              value={expCode}
+              onChange={(e) => setExpCode(e.target.value)}
               className={inputClass}
             />
           </div>
           <div>
-            <label htmlFor="gltrnsit-doc-no" className={labelClass}>Document No</label>
+            <label htmlFor="intrhmt-sub-ac" className={labelClass}>Sub Account</label>
             <input
-              id="gltrnsit-doc-no"
+              id="intrhmt-sub-ac"
+              type="text"
+              maxLength={30}
+              value={subAccount}
+              onChange={(e) => setSubAccount(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="intrhmt-exp-doc-no" className={labelClass}>Document No</label>
+            <input
+              id="intrhmt-exp-doc-no"
               type="text"
               maxLength={30}
               value={documentNo}
@@ -138,8 +157,9 @@ const UpdateGltrnsitGen: React.FC = () => {
         <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
           <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
           <p>
-            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} in GLTRNSIT set Gen to {lastResult.Gen} (
-            {lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
+            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} in INTRHMT set exp code to {lastResult.ExpCode}{" "}
+            and sub account to {lastResult.SubAccount} ({lastResult.RowsUpdated} row
+            {lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
           </p>
         </div>
       )}
@@ -147,4 +167,4 @@ const UpdateGltrnsitGen: React.FC = () => {
   );
 };
 
-export default UpdateGltrnsitGen;
+export default UpdateIntrhmtExpSubAc;

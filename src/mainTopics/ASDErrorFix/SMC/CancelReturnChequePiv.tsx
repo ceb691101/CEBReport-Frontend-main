@@ -1,35 +1,36 @@
-// ChangeFifoWarehouseCode.tsx
-// ASD Error Fix: set INISSDMT.WRH_CD for one document, and log the change in ASD_FIX.
+// CancelReturnChequePiv.tsx
+// ASD Error Fix SMC: cancel a return cheque on a PIV. Sets PIV_DETAIL.STATUS to 'Q' and clears
+// PIV_PAYMENT.STATUS for the PIV, and logs the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
-import { useUser } from "../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "./asdFixShared";
+import { useUser } from "../../../contexts/UserContext";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
 
-type FifoWarehouseResult = {
+type CancelReturnChequePivResult = {
   AsdFixId: number;
   AsdNo: number;
-  Warehouse: string;
-  DocumentNo: string;
-  RowsUpdated: number;
+  PivNo: string;
+  DetailRowsUpdated: number;
+  PaymentRowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const ChangeFifoWarehouseCode: React.FC = () => {
+const rows = (n: number) => `${n} row${n === 1 ? "" : "s"}`;
+
+const CancelReturnChequePiv: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [warehouse, setWarehouse] = useState("");
-  const [documentNo, setDocumentNo] = useState("");
+  const [pivNo, setPivNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<FifoWarehouseResult | null>(null);
+  const [lastResult, setLastResult] = useState<CancelReturnChequePivResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!warehouse.trim()) return "Enter the new warehouse.";
-    if (!documentNo.trim()) return "Enter the document number.";
+    if (!pivNo.trim()) return "Enter the PIV number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -43,19 +44,18 @@ const ChangeFifoWarehouseCode: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<FifoWarehouseResult>("fifowarehouse", {
+      const result = await postAsdFix<CancelReturnChequePivResult>("cancelreturnchequepiv", {
         asdNo: asdNo.trim(),
-        warehouse: warehouse.trim(),
-        documentNo: documentNo.trim(),
+        pivNo: pivNo.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(
-        `Warehouse updated: ${result.RowsUpdated} row(s) of document ${result.DocumentNo} set to ${result.Warehouse}.`
+        `Return cheque cancelled for PIV ${result.PivNo}: PIV_DETAIL ${rows(result.DetailRowsUpdated)}, PIV_PAYMENT ${rows(result.PaymentRowsUpdated)}.`
       );
-      setDocumentNo("");
+      setPivNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "The warehouse could not be changed.");
+      toast.error(err instanceof Error ? err.message : "The return cheque could not be cancelled.");
     } finally {
       setSaving(false);
     }
@@ -63,23 +63,22 @@ const ChangeFifoWarehouseCode: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setWarehouse("");
-    setDocumentNo("");
+    setPivNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Change FIFO Warehouse Code</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Cancel Return Cheque in PIV</h2>
 
-      <div className="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
+      <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="fifo-wrh-asd-no" className={labelClass}>
+            <label htmlFor="piv-cheque-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="fifo-wrh-asd-no"
+              id="piv-cheque-asd-no"
               required
               aria-required="true"
               type="text"
@@ -91,24 +90,13 @@ const ChangeFifoWarehouseCode: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="fifo-wrh-warehouse" className={labelClass}>Warehouse</label>
+            <label htmlFor="piv-cheque-piv-no" className={labelClass}>PIV No</label>
             <input
-              id="fifo-wrh-warehouse"
+              id="piv-cheque-piv-no"
               type="text"
               maxLength={30}
-              value={warehouse}
-              onChange={(e) => setWarehouse(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="fifo-wrh-doc-no" className={labelClass}>Document No</label>
-            <input
-              id="fifo-wrh-doc-no"
-              type="text"
-              maxLength={30}
-              value={documentNo}
-              onChange={(e) => setDocumentNo(e.target.value)}
+              value={pivNo}
+              onChange={(e) => setPivNo(e.target.value)}
               className={inputClass}
             />
           </div>
@@ -136,17 +124,20 @@ const ChangeFifoWarehouseCode: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mb-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
+        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
           <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
           <p>
-            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} moved
-            to warehouse {lastResult.Warehouse} ({lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}),
+            ASD No. {lastResult.AsdNo}: PIV {lastResult.PivNo}, PIV_DETAIL status set to Q (
+            {rows(lastResult.DetailRowsUpdated)}) and PIV_PAYMENT status cleared ({rows(lastResult.PaymentRowsUpdated)}),
             by EPF {lastResult.PfNo}.
           </p>
+          {lastResult.PaymentRowsUpdated === 0 && (
+            <p className="mt-1 text-amber-800">No PIV_PAYMENT row was found for this PIV, so only PIV_DETAIL changed.</p>
+          )}
         </div>
       )}
     </div>
   );
 };
 
-export default ChangeFifoWarehouseCode;
+export default CancelReturnChequePiv;

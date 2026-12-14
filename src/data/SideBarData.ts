@@ -129,8 +129,9 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Transmission Billing": { icon: MdPower, path: "/report/transmission-billing" },
   "Solar Religious Purpose (SRP)": { icon: GiSolarPower, path: "/report/SRP" },
   "Physical Verification - FIFO": { icon: TbReportAnalytics, path: "/report/PhysicalVerification/FIFO" },
-  "ASD Error Fix": { icon: MdBuild, path: "/report/asd-error-fix" },
-  "ASD Error Fix SMC": { icon: MdBuild, path: "/report/asd-error-fix-smc" },
+  "ASD Error Fix - MIDFIN": { icon: MdBuild, path: "/report/asd-error-fix-midfin" },
+  "ASD Error Fix - FIFO": { icon: MdBuild, path: "/report/asd-error-fix-fifo" },
+  "ASD Error Fix - SMC": { icon: MdBuild, path: "/report/asd-error-fix-smc" },
 };
 
 export const normalizeCategoryKey = (value: string): string =>
@@ -450,11 +451,12 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return 1;
     }
 
-    // The ASD Error Fix categories always come last: ASD Error Fix, then ASD Error Fix SMC.
+    // The ASD Error Fix categories always come last: MIDFIN, then FIFO, then SMC.
     const asdRank = (path: string): number => {
       const p = path.toLowerCase();
-      if (p === "/report/asd-error-fix") return 1;
-      if (p === "/report/asd-error-fix-smc") return 2;
+      if (p === "/report/asd-error-fix-midfin") return 1;
+      if (p === "/report/asd-error-fix-fifo") return 2;
+      if (p === "/report/asd-error-fix-smc") return 3;
       return 0;
     };
     const aAsdRank = asdRank(a.path);

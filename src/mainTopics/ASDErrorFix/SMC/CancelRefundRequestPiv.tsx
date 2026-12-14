@@ -1,38 +1,36 @@
-// UpdateIntrhmtExpSubAc.tsx
-// ASD Error Fix: set INTRHMT.EXP_CD and INTRHMT.SUB_AC for one document, and log the change in ASD_FIX.
+// CancelRefundRequestPiv.tsx
+// ASD Error Fix SMC: cancel a PIV refund request. Sets PIV_DETAIL.STATUS from 'FR' back to 'P'
+// and deletes the PIV's PIV_REFUND rows, and logs the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
-import { useUser } from "../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "./asdFixShared";
+import { useUser } from "../../../contexts/UserContext";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
 
-type IntrhmtExpSubAcResult = {
+type CancelRefundRequestPivResult = {
   AsdFixId: number;
   AsdNo: number;
-  ExpCode: string;
-  SubAccount: string;
-  DocumentNo: string;
-  RowsUpdated: number;
+  PivNo: string;
+  DetailRowsUpdated: number;
+  RefundRowsDeleted: number;
   PfNo: string;
   UserId: string;
 };
 
-const UpdateIntrhmtExpSubAc: React.FC = () => {
+const rows = (n: number) => `${n} row${n === 1 ? "" : "s"}`;
+
+const CancelRefundRequestPiv: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [expCode, setExpCode] = useState("");
-  const [subAccount, setSubAccount] = useState("");
-  const [documentNo, setDocumentNo] = useState("");
+  const [pivNo, setPivNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<IntrhmtExpSubAcResult | null>(null);
+  const [lastResult, setLastResult] = useState<CancelRefundRequestPivResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!expCode.trim()) return "Enter the exp code.";
-    if (!subAccount.trim()) return "Enter the sub account.";
-    if (!documentNo.trim()) return "Enter the document number.";
+    if (!pivNo.trim()) return "Enter the PIV number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -46,22 +44,18 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<IntrhmtExpSubAcResult>("intrhmtexpsubac", {
+      const result = await postAsdFix<CancelRefundRequestPivResult>("cancelrefundrequestpiv", {
         asdNo: asdNo.trim(),
-        expCode: expCode.trim(),
-        subAccount: subAccount.trim(),
-        documentNo: documentNo.trim(),
+        pivNo: pivNo.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(
-        `Document ${result.DocumentNo} updated: exp code ${result.ExpCode}, sub account ${result.SubAccount} (${result.RowsUpdated} row(s)).`
+        `Refund request cancelled for PIV ${result.PivNo}: PIV_DETAIL ${rows(result.DetailRowsUpdated)} set to P, PIV_REFUND ${rows(result.RefundRowsDeleted)} deleted.`
       );
-      setExpCode("");
-      setSubAccount("");
-      setDocumentNo("");
+      setPivNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Exp code and sub account could not be changed.");
+      toast.error(err instanceof Error ? err.message : "The refund request could not be cancelled.");
     } finally {
       setSaving(false);
     }
@@ -69,24 +63,22 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setExpCode("");
-    setSubAccount("");
-    setDocumentNo("");
+    setPivNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT Table Sub Account and Exp Code</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Cancel Refund Request PIV</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="intrhmt-exp-asd-no" className={labelClass}>
+            <label htmlFor="cancel-refund-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="intrhmt-exp-asd-no"
+              id="cancel-refund-asd-no"
               required
               aria-required="true"
               type="text"
@@ -98,39 +90,20 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="intrhmt-exp-code" className={labelClass}>Exp Code</label>
+            <label htmlFor="cancel-refund-piv-no" className={labelClass}>PIV No</label>
             <input
-              id="intrhmt-exp-code"
+              id="cancel-refund-piv-no"
               type="text"
               maxLength={30}
-              value={expCode}
-              onChange={(e) => setExpCode(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="intrhmt-sub-ac" className={labelClass}>Sub Account</label>
-            <input
-              id="intrhmt-sub-ac"
-              type="text"
-              maxLength={30}
-              value={subAccount}
-              onChange={(e) => setSubAccount(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="intrhmt-exp-doc-no" className={labelClass}>Document No</label>
-            <input
-              id="intrhmt-exp-doc-no"
-              type="text"
-              maxLength={30}
-              value={documentNo}
-              onChange={(e) => setDocumentNo(e.target.value)}
+              value={pivNo}
+              onChange={(e) => setPivNo(e.target.value)}
               className={inputClass}
             />
           </div>
         </div>
+        <p className="mt-3 text-xs text-gray-600">
+          Sets the PIV back from status FR to P and deletes its refund request records.
+        </p>
 
         <div className="flex justify-end gap-2 mt-4">
           <button
@@ -157,14 +130,16 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
         <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
           <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
           <p>
-            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} in INTRHMT set exp code to {lastResult.ExpCode}{" "}
-            and sub account to {lastResult.SubAccount} ({lastResult.RowsUpdated} row
-            {lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
+            ASD No. {lastResult.AsdNo}: PIV {lastResult.PivNo} set back to status P ({rows(lastResult.DetailRowsUpdated)}) and
+            {" "}{rows(lastResult.RefundRowsDeleted)} deleted from PIV_REFUND, by EPF {lastResult.PfNo}.
           </p>
+          {lastResult.RefundRowsDeleted === 0 && (
+            <p className="mt-1 text-amber-800">No PIV_REFUND row was found for this PIV, so only PIV_DETAIL changed.</p>
+          )}
         </div>
       )}
     </div>
   );
 };
 
-export default UpdateIntrhmtExpSubAc;
+export default CancelRefundRequestPiv;
