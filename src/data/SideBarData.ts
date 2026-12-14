@@ -427,8 +427,8 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
   topics.sort((a, b) => {
     const aIsDashboard = a.name.toLowerCase() === "dashboard" || a.path.toLowerCase() === "/dashboard";
     const bIsDashboard = b.name.toLowerCase() === "dashboard" || b.path.toLowerCase() === "/dashboard";
-    const aIsPucslTesting = a.name.trim().toLowerCase() === "pucsl testing";
-    const bIsPucslTesting = b.name.trim().toLowerCase() === "pucsl testing";
+    
+    
     
     const aIsReportCatalog = a.name.toLowerCase() === "report catalog" || a.name.toLowerCase() === "all reports" || a.path.toLowerCase() === "/report/report-catalog";
     const bIsReportCatalog = b.name.toLowerCase() === "report catalog" || b.name.toLowerCase() === "all reports" || b.path.toLowerCase() === "/report/report-catalog";
