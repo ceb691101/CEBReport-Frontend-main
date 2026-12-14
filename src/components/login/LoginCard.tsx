@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { useUser } from "../../contexts/UserContext";
 import { useLogged } from "../../contexts/UserLoggedStateContext";
 import { postJSON } from "../../helpers/LoginHelper";
+import { API_AUTH_ENABLED } from "../../config/auth";
 import InputField from "../shared/InputField";
 import ceb from "../../assets/CEBLOGO.png";
 
@@ -32,9 +33,70 @@ const LoginCard = () => {
   const [loginType, setLoginType] = useState<"HR" | "AD">("HR");
   const [isAdmin, setIsAdmin] = useState(false);
 
+  // Login checked by the MIS API (VITE_API_AUTH=true): the API verifies the HR/AD password,
+  // checks the user's access and sets a secure session cookie.
+  const loginThroughApi = async (currentLoginType: "HR" | "AD") => {
+    const response = await fetch("/misapi/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        LoginType: currentLoginType,
+        Username: username,
+        Password: password,
+        IsAdmin: isAdmin,
+      }),
+    });
+
+    let payload: Record<string, unknown> | null = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+
+    if (!response.ok || !payload) {
+      const message =
+        typeof payload?.errorMessage === "string"
+          ? payload.errorMessage
+          : response.status === 429
+            ? "Too many login attempts. Wait a minute and try again."
+            : "Login failed. Try again later.";
+      setLogged({ Logged: false, Errormsg: message });
+      toast.error(message);
+      return;
+    }
+
+    const userData: Record<string, unknown> = { ...payload };
+    const scopeOverride = REPORT_SCOPE_OVERRIDES[username.trim()];
+    if (scopeOverride) {
+      Object.assign(userData, scopeOverride, {
+        AreaCode: "",
+        AreaName: "",
+        RegionCode: "",
+        RegionName: "",
+      });
+    }
+
+    setLogged({ Logged: true, Errormsg: "" });
+    setUser(userData as Parameters<typeof setUser>[0]);
+    toast.success("Login successful!", { autoClose: 2000 });
+    navigate(isAdmin ? "/adminhome" : "/dashboard/areaEngineer");
+  };
+
   const handleSubmit = async (e: any, selectedLoginType?: "HR" | "AD") => {
     e.preventDefault();
     localStorage.removeItem("userData");
+
+    if (API_AUTH_ENABLED) {
+      try {
+        await loginThroughApi(selectedLoginType ?? loginType);
+      } catch (error) {
+        console.error("Error during login:", error);
+        toast.error("Network or server error");
+      }
+      return;
+    }
 
     try {
       let isLoginSuccess = false;
