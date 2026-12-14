@@ -312,6 +312,7 @@ import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/UpdatePctrxRevision
 import CancelReturnChequePiv from "../mainTopics/ASDErrorFix/CancelReturnChequePiv.tsx";
 import CorrectChequeNoPiv from "../mainTopics/ASDErrorFix/CorrectChequeNoPiv.tsx";
 import CancelPiv from "../mainTopics/ASDErrorFix/CancelPiv.tsx";
+import CancelDeletedPiv from "../mainTopics/ASDErrorFix/CancelDeletedPiv.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -741,6 +742,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cancel return cheque in piv": CancelReturnChequePiv,
 	"correct cheque no in piv": CorrectChequeNoPiv,
 	"cancel piv": CancelPiv,
+	"cancel deleted piv": CancelDeletedPiv,
 };
 
 /**
@@ -768,6 +770,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"cancel return cheque in piv",
 	"correct cheque no in piv",
 	"cancel piv",
+	"cancel deleted piv",
 ]);
 
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
