@@ -299,7 +299,6 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     if (!categoryName || !reportName) {
       continue;
     }
-
     if (!grouped.has(categoryName)) {
       grouped.set(categoryName, []);
     }
@@ -399,26 +398,6 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       name: "Report Catalog",
       icon: CATEGORY_CONFIG["Report Catalog"]?.icon || TbReportAnalytics,
       path: "/report/report-catalog",
-      subtopics: [],
-    });
-  }
-
-  // PUCSL Testing has a standalone report page and is not guaranteed to be
-  // present in the role-report catalog returned by the API.
-  const hasPucslTesting = topics.some(
-    (topic) =>
-      topic.path.toLowerCase() === "/report/pucsl-testing" ||
-      topic.name.trim().toLowerCase() === "pucsl testing"
-  );
-  if (!hasPucslTesting) {
-    const usedIds = new Set(topics.map((topic) => topic.id));
-    let id = -52;
-    while (usedIds.has(id)) id -= 1;
-    topics.push({
-      id,
-      name: "PUCSL Testing",
-      icon: CATEGORY_CONFIG["pucsl testing"].icon,
-      path: "/report/pucsl-testing",
       subtopics: [],
     });
   }
@@ -525,7 +504,6 @@ const fetchJsonFromCandidates = async <T>(urls: string[]): Promise<ApiEnvelope<T
 
 export const loadRoleBasedSidebarData = async (epfNo: string): Promise<SidebarResult> => {
   const trimmedEpfNo = epfNo.trim();
-
   if (!trimmedEpfNo) {
     return {
       data: buildTopics([]),
