@@ -1,3 +1,4 @@
+import {useEffect, useState} from "react";
 import {Navigate, Route} from "react-router-dom";
 import Layout from "../Layout";
 import General from "../pages/General";
@@ -38,11 +39,36 @@ import GeneralLedger from "../pages/GeneralLedger";
 import Commercial from "../pages/Commercial";
 import ASDErrorFix from "../pages/ASDErrorFix";
 import { useUser } from "../contexts/UserContext";
-import { canAccessPucslTesting } from "../data/SideBarData";
+import { loadRoleBasedSidebarData } from "../data/SideBarData";
 
 const PucslTestingRoute = () => {
 	const { user } = useUser();
-	if (!canAccessPucslTesting(user?.Userno ?? "")) {
+	const epfNo = user?.Userno?.trim() ?? "";
+	const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+
+	useEffect(() => {
+		let active = true;
+		setHasAccess(null);
+		if (!epfNo) {
+			setHasAccess(false);
+			return () => { active = false; };
+		}
+
+		void loadRoleBasedSidebarData(epfNo).then(({ data }) => {
+			if (active) {
+				setHasAccess(data.some((topic) => topic.path.toLowerCase() === "/report/pucsl-testing"));
+			}
+		}).catch(() => {
+			if (active) setHasAccess(false);
+		});
+
+		return () => { active = false; };
+	}, [epfNo]);
+
+	if (hasAccess === null) {
+		return <div>Checking report access...</div>;
+	}
+	if (!hasAccess) {
 		return <Navigate to="/dashboard" replace />;
 	}
 
