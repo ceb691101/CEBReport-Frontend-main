@@ -449,7 +449,15 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return 1;
     }
 
-    // ASD Error Fix always comes last
+    // Keep PUCSL Testing at the bottom, after ASD Error Fix.
+    if (aIsPucslTesting && !bIsPucslTesting) {
+      return 1;
+    }
+    if (!aIsPucslTesting && bIsPucslTesting) {
+      return -1;
+    }
+
+    // Keep ASD Error Fix immediately before the PUCSL Testing entry.
     const aIsAsdErrorFix = a.path.toLowerCase() === "/report/asd-error-fix";
     const bIsAsdErrorFix = b.path.toLowerCase() === "/report/asd-error-fix";
     if (aIsAsdErrorFix !== bIsAsdErrorFix) {

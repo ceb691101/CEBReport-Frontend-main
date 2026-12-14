@@ -4,6 +4,11 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), "");
+	const pucslServerProxy = {
+		target: env.VITE_SERVER_API,
+		changeOrigin: true,
+		secure: false,
+	};
 	const misApiReportProxy = {
 		target: env.VITE_LOCAL_API || env.VITE_SERVER_API,
 		changeOrigin: true,
@@ -43,11 +48,12 @@ export default defineConfig(({ mode }) => {
 						? (path) => path.replace(/^\/misapi/, "")
 						: undefined,
 				},
-				"/misapi/api/pucsl/solarConnections": misApiReportProxy,
+				"/misapi/api/pucsl/solarConnections": pucslServerProxy,
+				"/misapi/api/pucsl-testing/solarConnections": pucslServerProxy,
 				"/misapi/api/customerdetails/customer-information": misApiReportProxy,
 				// Keep Format 2 on its own API proxy so the legacy Retail route cannot catch it.
 				"/misapi/api/pucsl/solarJournalsRetailFormat2": {
-					...misApiReportProxy,
+					...pucslServerProxy,
 					configure: (proxy) => {
 						proxy.on("error", (_error, _request, response) => {
 							if (!("writeHead" in response) || response.headersSent) return;
