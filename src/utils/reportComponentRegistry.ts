@@ -77,7 +77,7 @@ import ChequeCancellationDivisionReport from "../mainTopics/CashBook/ChequeCance
 import ChequeDetailsInquiryReport from "../mainTopics/CashBook/ChequeDetailsInquiryReport.tsx";
 import InquiryCashBookUnpostedCancelReport from "../mainTopics/CashBook/InquiryCashBookUnpostedCancelReport.tsx";
 import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCashBookInquiryReport.tsx";
-import CashBookCCReport from "../mainTopics copy/CashBook/CashBookCCReport.tsx";
+import CashBookCCReport from "../mainTopics/CashBook/CashBookCCReport.tsx";
 import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
 
 // General reports
