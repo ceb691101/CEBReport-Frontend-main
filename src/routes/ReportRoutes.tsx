@@ -37,6 +37,7 @@ import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
 import Commercial from "../pages/Commercial";
 import ASDErrorFix from "../pages/ASDErrorFix";
+import ASDErrorFixSMC from "../pages/ASDErrorFixSMC";
 
 
 const ReportRoutes = () => (
@@ -350,6 +351,15 @@ const ReportRoutes = () => (
 			element={
 				<Layout>
 					<ASDErrorFix />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/asd-error-fix-smc"
+			element={
+				<Layout>
+					<ASDErrorFixSMC />
 				</Layout>
 			}
 		/>

@@ -130,6 +130,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Solar Religious Purpose (SRP)": { icon: GiSolarPower, path: "/report/SRP" },
   "Physical Verification - FIFO": { icon: TbReportAnalytics, path: "/report/PhysicalVerification/FIFO" },
   "ASD Error Fix": { icon: MdBuild, path: "/report/asd-error-fix" },
+  "ASD Error Fix SMC": { icon: MdBuild, path: "/report/asd-error-fix-smc" },
 };
 
 export const normalizeCategoryKey = (value: string): string =>
@@ -449,11 +450,17 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return 1;
     }
 
-    // ASD Error Fix always comes last
-    const aIsAsdErrorFix = a.path.toLowerCase() === "/report/asd-error-fix";
-    const bIsAsdErrorFix = b.path.toLowerCase() === "/report/asd-error-fix";
-    if (aIsAsdErrorFix !== bIsAsdErrorFix) {
-      return aIsAsdErrorFix ? 1 : -1;
+    // The ASD Error Fix categories always come last: ASD Error Fix, then ASD Error Fix SMC.
+    const asdRank = (path: string): number => {
+      const p = path.toLowerCase();
+      if (p === "/report/asd-error-fix") return 1;
+      if (p === "/report/asd-error-fix-smc") return 2;
+      return 0;
+    };
+    const aAsdRank = asdRank(a.path);
+    const bAsdRank = asdRank(b.path);
+    if (aAsdRank !== bAsdRank) {
+      return aAsdRank - bAsdRank;
     }
 
     // If both are Dashboard or both are Report Catalog, maintain their relative order
