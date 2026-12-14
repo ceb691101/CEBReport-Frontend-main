@@ -79,6 +79,11 @@ export type SidebarResult = {
   levelNo: string | null;
 };
 
+const PUCSL_TESTING_ALLOWED_EPFS = new Set(["035837", "035838"]);
+
+export const canAccessPucslTesting = (epfNo: string): boolean =>
+  PUCSL_TESTING_ALLOWED_EPFS.has(String(epfNo ?? "").trim().padStart(6, "0"));
+
 const USER_ROLE_ENDPOINTS = [
   "/misapi/api/userrole",
   ...(import.meta.env.DEV ? ["http://localhost:44381/api/userrole"] : []),
@@ -290,13 +295,16 @@ const getCategoryConfig = (categoryName: string): CategoryConfig => {
   };
 };
 
-export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
+export const buildTopics = (roleReports: RoleReportApiItem[], allowPucslTesting = false): Topic[] => {
   const grouped = new Map<string, RoleReportApiItem[]>();
 
   for (const report of roleReports) {
     const categoryName = getReportCategoryName(report);
     const reportName = getReportName(report);
     if (!categoryName || !reportName) {
+      continue;
+    }
+    if (!allowPucslTesting && categoryName.trim().toLowerCase() === "pucsl testing") {
       continue;
     }
 
@@ -410,7 +418,7 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       topic.path.toLowerCase() === "/report/pucsl-testing" ||
       topic.name.trim().toLowerCase() === "pucsl testing"
   );
-  if (!hasPucslTesting) {
+  if (allowPucslTesting && !hasPucslTesting) {
     const usedIds = new Set(topics.map((topic) => topic.id));
     let id = -52;
     while (usedIds.has(id)) id -= 1;
@@ -525,10 +533,11 @@ const fetchJsonFromCandidates = async <T>(urls: string[]): Promise<ApiEnvelope<T
 
 export const loadRoleBasedSidebarData = async (epfNo: string): Promise<SidebarResult> => {
   const trimmedEpfNo = epfNo.trim();
+  const allowPucslTesting = canAccessPucslTesting(trimmedEpfNo);
 
   if (!trimmedEpfNo) {
     return {
-      data: buildTopics([]),
+      data: buildTopics([], allowPucslTesting),
       message: "Unable to load reports because user information is missing.",
       billMap: null,
       levelNo: null,
@@ -544,7 +553,7 @@ export const loadRoleBasedSidebarData = async (epfNo: string): Promise<SidebarRe
 
     if (roleResponse.errorMessage) {
       return {
-        data: buildTopics([]),
+        data: buildTopics([], allowPucslTesting),
         message: roleResponse.errorMessage,
         billMap: null,
         levelNo: null,
@@ -558,7 +567,7 @@ export const loadRoleBasedSidebarData = async (epfNo: string): Promise<SidebarRe
 
     if (roleIds.length === 0) {
       return {
-        data: buildTopics([]),
+        data: buildTopics([], allowPucslTesting),
         message: null,
         billMap: null,
         levelNo: null,
@@ -602,7 +611,7 @@ export const loadRoleBasedSidebarData = async (epfNo: string): Promise<SidebarRe
     }
 
     const reports = Array.from(reportsByKey.values());
-    const topics = buildTopics(reports);
+    const topics = buildTopics(reports, allowPucslTesting);
 
     return {
       data: topics,
@@ -612,7 +621,7 @@ export const loadRoleBasedSidebarData = async (epfNo: string): Promise<SidebarRe
     };
   } catch {
     return {
-      data: buildTopics([]),
+      data: buildTopics([], allowPucslTesting),
       message: null,
       billMap: null,
       levelNo: null,

@@ -1,4 +1,4 @@
-import {Route} from "react-router-dom";
+import {Navigate, Route} from "react-router-dom";
 import Layout from "../Layout";
 import General from "../pages/General";
 import Analysis from "../pages/Analysis";
@@ -37,7 +37,21 @@ import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
 import Commercial from "../pages/Commercial";
 import ASDErrorFix from "../pages/ASDErrorFix";
+import { useUser } from "../contexts/UserContext";
+import { canAccessPucslTesting } from "../data/SideBarData";
 
+const PucslTestingRoute = () => {
+	const { user } = useUser();
+	if (!canAccessPucslTesting(user?.Userno ?? "")) {
+		return <Navigate to="/dashboard" replace />;
+	}
+
+	return (
+		<Layout>
+			<PUCSLTesting />
+		</Layout>
+	);
+};
 
 const ReportRoutes = () => (
 	<>
@@ -115,11 +129,7 @@ const ReportRoutes = () => (
 		/>
 		<Route
 			path="/report/pucsl-testing"
-			element={
-				<Layout>
-					<PUCSLTesting />
-				</Layout>
-			}
+			element={<PucslTestingRoute />}
 		/>
 		<Route
 			path="/report/inventory"
