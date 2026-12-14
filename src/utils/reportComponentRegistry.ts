@@ -322,6 +322,7 @@ import EstimateStatusChange from "../mainTopics/ASDErrorFix/SMC/EstimateStatusCh
 import JobStatusChange from "../mainTopics/ASDErrorFix/SMC/JobStatusChange.tsx";
 import UpdateUserLevel from "../mainTopics/ASDErrorFix/SMC/UpdateUserLevel.tsx";
 import DeleteJobNo from "../mainTopics/ASDErrorFix/SMC/DeleteJobNo.tsx";
+import UpdateCategoryCode from "../mainTopics/ASDErrorFix/SMC/UpdateCategoryCode.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -761,6 +762,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"job status change": JobStatusChange,
 	"update user level": UpdateUserLevel,
 	"delete job no": DeleteJobNo,
+	"update category code": UpdateCategoryCode,
 };
 
 /**
@@ -794,6 +796,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"job status change",
 	"update user level",
 	"delete job no",
+	"update category code",
 ]);
 
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
