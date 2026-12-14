@@ -22,11 +22,6 @@ const REPORT_SCOPE_OVERRIDES: Record<string, {
   },
 };
 
-const NORTHERN_PROVINCE_TEST_LOGIN = {
-  username: "035837",
-  password: "~0035837",
-} as const;
-
 const LoginCard = () => {
   const { setLogged } = useLogged();
   const { setUser } = useUser();
@@ -45,15 +40,8 @@ const LoginCard = () => {
       let isLoginSuccess = false;
 
       const currentLoginType = selectedLoginType ?? loginType;
-      const isNorthernProvinceLogin =
-        !isAdmin &&
-        username.trim() === NORTHERN_PROVINCE_TEST_LOGIN.username &&
-        password.trim() === NORTHERN_PROVINCE_TEST_LOGIN.password;
 
-      if (isNorthernProvinceLogin) {
-        setLogged({ Logged: true, Errormsg: "" });
-        isLoginSuccess = true;
-      } else if (currentLoginType === "HR") {
+      if (currentLoginType === "HR") {
         const IsLogged = await postJSON("/CBRSAPI/CBRSUPERUserLogin", {
           Username: username,
           Password: password,
@@ -144,26 +132,10 @@ const LoginCard = () => {
 
         toast.success("Login successful!", { autoClose: 2000 });
 
-        const userData = isNorthernProvinceLogin
-          ? {
-              Userno: NORTHERN_PROVINCE_TEST_LOGIN.username,
-              Name: "Northern Province User",
-              Designation: "",
-              TelephoneNo: "",
-              NIC_no: "",
-              salary_scale: "",
-              Private_Addr: "",
-              Email: "",
-              Vip: "",
-              Status: null,
-              Common_exception: null,
-              Errormsg: null,
-              Logged: true,
-            }
-          : await postJSON("/CBRSAPI/CBRSEPFNOLogin", {
-              Username: username,
-              Password: password,
-            });
+        const userData = await postJSON("/CBRSAPI/CBRSEPFNOLogin", {
+          Username: username,
+          Password: password,
+        });
 
         if (userData && isAdmin) {
           userData.isAdmin = true;
@@ -171,9 +143,6 @@ const LoginCard = () => {
 
         // Fetch access-level info (Level + BillMap code) from the real BillMap API
         try {
-          if (isNorthernProvinceLogin) {
-            throw new Error("Using the fixed Northern Province test scope");
-          }
           const billMapRes = await fetch(`/misapi/api/billmap/${username.trim()}`);
           const billMapData = await billMapRes.json();
           const entry = Array.isArray(billMapData) ? billMapData[0] : null;
@@ -199,9 +168,7 @@ const LoginCard = () => {
             }
           }
         } catch (err) {
-          if (!isNorthernProvinceLogin) {
-            console.error("Could not load BillMap access profile:", err);
-          }
+          console.error("Could not load BillMap access profile:", err);
         }
 
         const scopeOverride = REPORT_SCOPE_OVERRIDES[username.trim()];
