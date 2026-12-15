@@ -11,6 +11,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type InwrhmtmStatusResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousStatus: string;
   MaterialCode: string;
   CostCenter: string;
   Warehouse: string;
@@ -200,7 +201,7 @@ const UpdateInwrhmtmStatus: React.FC = () => {
         <AsdFixSuccess
           className="mb-4"
           message={`The stock status of material ${lastResult.MaterialCode} (cost center ${lastResult.CostCenter}, warehouse ${lastResult.Warehouse}, grade ${lastResult.GradeCode}) has been changed.`}
-          changes={[{ label: "Status", value: lastResult.ChangeStatus }]}
+          changes={[{ label: "Status", previous: lastResult.PreviousStatus, value: lastResult.ChangeStatus }]}
           summary={[`${countOf(lastResult.RowsUpdated, "inventory record")} updated successfully.`]}
         />
       )}

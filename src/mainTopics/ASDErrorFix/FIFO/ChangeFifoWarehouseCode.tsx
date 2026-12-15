@@ -10,6 +10,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type FifoWarehouseResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousWarehouse: string;
   Warehouse: string;
   DocumentNo: string;
   RowsUpdated: number;
@@ -138,7 +139,7 @@ const ChangeFifoWarehouseCode: React.FC = () => {
         <AsdFixSuccess
           className="mb-4"
           message={`Document ${lastResult.DocumentNo} has been moved to warehouse ${lastResult.Warehouse}.`}
-          changes={[{ label: "Warehouse Code", value: lastResult.Warehouse }]}
+          changes={[{ label: "Warehouse Code", previous: lastResult.PreviousWarehouse, value: lastResult.Warehouse }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}

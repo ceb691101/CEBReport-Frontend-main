@@ -10,6 +10,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type GltrnsitGenResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousGen: string;
   Gen: string;
   DocumentNo: string;
   RowsUpdated: number;
@@ -138,7 +139,7 @@ const UpdateGltrnsitGen: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`Gen for document ${lastResult.DocumentNo} has been updated.`}
-          changes={[{ label: "Gen", value: lastResult.Gen }]}
+          changes={[{ label: "Gen", previous: lastResult.PreviousGen, value: lastResult.Gen }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}

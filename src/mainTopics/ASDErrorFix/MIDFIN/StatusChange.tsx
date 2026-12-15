@@ -13,6 +13,7 @@ const STATUSES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 type StatusChangeResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousStatus: string;
   TableName: string;
   DocumentNo: string;
   Status: number;
@@ -192,7 +193,7 @@ const StatusChange: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`The status of document ${lastResult.DocumentNo} in ${lastResult.TableName} has been changed.`}
-          changes={[{ label: "Status", value: lastResult.Status }]}
+          changes={[{ label: "Status", previous: lastResult.PreviousStatus, value: lastResult.Status }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}

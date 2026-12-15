@@ -13,6 +13,7 @@ const TABLES = ["PCTRXDTT", "PCTRXDMT"];
 type PctrxRevNoResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousRevisionNo: string;
   TableName: string;
   RevisionNo: string; // text: up to 20 digits
   DocumentNo: string;
@@ -179,7 +180,7 @@ const UpdatePctrxRevisionNo: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`The revision no. for document ${lastResult.DocumentNo}, sequence ${lastResult.SequenceNo} in ${lastResult.TableName} has been updated.`}
-          changes={[{ label: "Revision No", value: lastResult.RevisionNo }]}
+          changes={[{ label: "Revision No", previous: lastResult.PreviousRevisionNo, value: lastResult.RevisionNo }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}

@@ -12,6 +12,10 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type DeleteJobNoResult = {
   AsdFixId: number;
   AsdNo: number;
+  DeletedJobNo: string;
+  PreviousApplicationReferenceProjectNo: string;
+  PreviousPcesthttStatus: string;
+  PreviousPcesthttProjectNo: string;
   EstimateNo: string;
   PcesthmtRowsDeleted: number;
   PcestdmtRowsDeleted: number;
@@ -131,11 +135,11 @@ const DeleteJobNo: React.FC = () => {
         <AsdFixSuccess
           message={`The job no. of estimate ${lastResult.EstimateNo} has been deleted, and the estimate is back at status 33.`}
           changes={[
-            { label: "Job (status 22)", value: "Deleted" },
-            { label: "Job details", value: "Deleted" },
-            { label: "Project No in application reference", value: "Cleared" },
-            { label: "Estimate status", value: "33" },
-            { label: "Project No in estimate", value: "Cleared" },
+            { label: "Job No (status 22)", previous: lastResult.DeletedJobNo, value: "Deleted" },
+            { label: "Job details", previous: countOf(lastResult.PcestdmtRowsDeleted, "record"), value: "Deleted" },
+            { label: "Project No in application reference", previous: lastResult.PreviousApplicationReferenceProjectNo, value: "Cleared" },
+            { label: "Estimate Status", previous: lastResult.PreviousPcesthttStatus, value: "33" },
+            { label: "Project No in estimate", previous: lastResult.PreviousPcesthttProjectNo, value: "Cleared" },
           ]}
           summary={[
             `${countOf(lastResult.PcesthmtRowsDeleted, "job record")} and ${countOf(lastResult.PcestdmtRowsDeleted, "job detail record")} deleted.`,

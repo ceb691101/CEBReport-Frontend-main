@@ -10,6 +10,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type IntrhmtRcFromResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousRcFrom: string;
   RcFrom: number;
   DocumentNo: string;
   RowsUpdated: number;
@@ -139,7 +140,7 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`RC From for document ${lastResult.DocumentNo} has been updated.`}
-          changes={[{ label: "RC From", value: lastResult.RcFrom }]}
+          changes={[{ label: "RC From", previous: lastResult.PreviousRcFrom, value: lastResult.RcFrom }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}

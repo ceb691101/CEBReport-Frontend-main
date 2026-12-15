@@ -10,6 +10,8 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type IntrhmtExpSubAcResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousExpCode: string;
+  PreviousSubAccount: string;
   ExpCode: string;
   SubAccount: string;
   DocumentNo: string;
@@ -156,8 +158,8 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
         <AsdFixSuccess
           message={`The expense code and sub account for document ${lastResult.DocumentNo} have been updated.`}
           changes={[
-            { label: "Exp Code", value: lastResult.ExpCode },
-            { label: "Sub Account", value: lastResult.SubAccount },
+            { label: "Exp Code", previous: lastResult.PreviousExpCode, value: lastResult.ExpCode },
+            { label: "Sub Account", previous: lastResult.PreviousSubAccount, value: lastResult.SubAccount },
           ]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
