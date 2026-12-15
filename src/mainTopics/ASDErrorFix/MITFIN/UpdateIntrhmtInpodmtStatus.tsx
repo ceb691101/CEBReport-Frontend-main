@@ -1,6 +1,6 @@
-// UpdatePcestdmtReturnedZero.tsx
-// ASD Error Fix - MIDFIN: set PCESTDMT.RETURNED_QTY and RETURNED_COST to 0 for one material
-// (RES_CD) of one estimate, and log the change in ASD_FIX.
+// UpdateIntrhmtInpodmtStatus.tsx
+// ASD Error Fix - MITFIN: set STATUS to 1 in INTRHMT (by doc no) and INPODMT (by batch id = the
+// same document no), and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -8,32 +8,31 @@ import { useUser } from "../../../contexts/UserContext";
 import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
 import AsdFixSuccess from "../AsdFixSuccess";
 
-type PcestdmtReturnedZeroResult = {
+type IntrhmtInpodmtStatusResult = {
   AsdFixId: number;
   AsdNo: number;
-  PreviousReturnedQty: string;
-  PreviousReturnedCost: string;
-  MaterialCode: string;
-  EstimateNo: string;
-  RowsUpdated: number;
+  PreviousIntrhmtStatus: string;
+  PreviousInpodmtStatus: string;
+  DocumentNo: string;
+  Status: number;
+  IntrhmtRowsUpdated: number;
+  InpodmtRowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const UpdatePcestdmtReturnedZero: React.FC = () => {
+const UpdateIntrhmtInpodmtStatus: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [materialCode, setMaterialCode] = useState("");
-  const [estimateNo, setEstimateNo] = useState("");
+  const [documentNo, setDocumentNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<PcestdmtReturnedZeroResult | null>(null);
+  const [lastResult, setLastResult] = useState<IntrhmtInpodmtStatusResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!materialCode.trim()) return "Enter the material code.";
-    if (!estimateNo.trim()) return "Enter the estimate number.";
+    if (!documentNo.trim()) return "Enter the document number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -47,17 +46,16 @@ const UpdatePcestdmtReturnedZero: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<PcestdmtReturnedZeroResult>("pcestdmtreturnedzero", {
+      const result = await postAsdFix<IntrhmtInpodmtStatusResult>("intrhmtinpodmtstatus", {
         asdNo: asdNo.trim(),
-        materialCode: materialCode.trim(),
-        estimateNo: estimateNo.trim(),
+        documentNo: documentNo.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(SUCCESS_TOAST);
-      setMaterialCode("");
+      setDocumentNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "PCESTDMT could not be updated.");
+      toast.error(err instanceof Error ? err.message : "The INTRHMT/INPODMT status could not be updated.");
     } finally {
       setSaving(false);
     }
@@ -65,23 +63,22 @@ const UpdatePcestdmtReturnedZero: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setMaterialCode("");
-    setEstimateNo("");
+    setDocumentNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update PCESTDMT Table (Set Returned Qty = 0 &amp; Returned Cost = 0)</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT/INPODMT Status</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="pcestdmt-returned-asd-no" className={labelClass}>
+            <label htmlFor="intrhmt-inpodmt-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="pcestdmt-returned-asd-no"
+              id="intrhmt-inpodmt-asd-no"
               required
               aria-required="true"
               type="text"
@@ -93,30 +90,19 @@ const UpdatePcestdmtReturnedZero: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="pcestdmt-returned-mat-cd" className={labelClass}>Material Code</label>
+            <label htmlFor="intrhmt-inpodmt-doc-no" className={labelClass}>Document No</label>
             <input
-              id="pcestdmt-returned-mat-cd"
+              id="intrhmt-inpodmt-doc-no"
               type="text"
               maxLength={30}
-              value={materialCode}
-              onChange={(e) => setMaterialCode(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="pcestdmt-returned-estimate-no" className={labelClass}>Estimate No</label>
-            <input
-              id="pcestdmt-returned-estimate-no"
-              type="text"
-              maxLength={30}
-              value={estimateNo}
-              onChange={(e) => setEstimateNo(e.target.value)}
+              value={documentNo}
+              onChange={(e) => setDocumentNo(e.target.value)}
               className={inputClass}
             />
           </div>
         </div>
         <p className="mt-3 text-xs text-gray-600">
-          Sets the returned quantity and returned cost of this material on the estimate to 0 in PCESTDMT.
+          Sets the status to 1 for this document in INTRHMT and for its batch in INPODMT.
         </p>
 
         <div className="flex justify-end gap-2 mt-4">
@@ -142,16 +128,23 @@ const UpdatePcestdmtReturnedZero: React.FC = () => {
 
       {lastResult && (
         <AsdFixSuccess
-          message={`The returned quantity and cost of material ${lastResult.MaterialCode} on estimate ${lastResult.EstimateNo} have been set to 0.`}
+          message={`The status of document ${lastResult.DocumentNo} has been set to ${lastResult.Status}.`}
           changes={[
-            { label: "Returned Qty", previous: lastResult.PreviousReturnedQty, value: "0" },
-            { label: "Returned Cost", previous: lastResult.PreviousReturnedCost, value: "0" },
+            { label: "INTRHMT Status", previous: lastResult.PreviousIntrhmtStatus, value: lastResult.Status },
+            {
+              label: "INPODMT Status",
+              previous: lastResult.PreviousInpodmtStatus,
+              value: lastResult.InpodmtRowsUpdated > 0 ? lastResult.Status : "No record",
+            },
           ]}
-          summary={[`${countOf(lastResult.RowsUpdated, "estimate detail record")} updated successfully.`]}
+          summary={[
+            `${countOf(lastResult.IntrhmtRowsUpdated, "INTRHMT record")} and ${countOf(lastResult.InpodmtRowsUpdated, "INPODMT record")} updated successfully.`,
+          ]}
+          note={lastResult.InpodmtRowsUpdated === 0 ? "No INPODMT record was found for this document, so only INTRHMT was changed." : undefined}
         />
       )}
     </div>
   );
 };
 
-export default UpdatePcestdmtReturnedZero;
+export default UpdateIntrhmtInpodmtStatus;

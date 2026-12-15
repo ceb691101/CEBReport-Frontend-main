@@ -300,14 +300,15 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 //Commercial Reports
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
 
-//ASD Error Fix - MIDFIN
-import StatusChange from "../mainTopics/ASDErrorFix/MIDFIN/StatusChange.tsx";
-import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MIDFIN/UpdateInwrhmtmStatus.tsx";
-import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtRcFrom.tsx";
-import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MIDFIN/UpdateGltrnsitGen.tsx";
-import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtExpSubAc.tsx";
-import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MIDFIN/UpdatePctrxRevisionNo.tsx";
-import UpdatePcestdmtReturnedZero from "../mainTopics/ASDErrorFix/MIDFIN/UpdatePcestdmtReturnedZero.tsx";
+//ASD Error Fix - MITFIN
+import StatusChange from "../mainTopics/ASDErrorFix/MITFIN/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateInwrhmtmStatus.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtRcFrom.tsx";
+import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MITFIN/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtExpSubAc.tsx";
+import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MITFIN/UpdatePctrxRevisionNo.tsx";
+import UpdatePcestdmtReturnedZero from "../mainTopics/ASDErrorFix/MITFIN/UpdatePcestdmtReturnedZero.tsx";
+import UpdateIntrhmtInpodmtStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtInpodmtStatus.tsx";
 
 //ASD Error Fix - FIFO
 import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/FIFO/UpdateQtyOnHandInwrhmtm.tsx";
@@ -741,7 +742,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//Commercial Reports
 	"commercial estimate details": CommercialEstimateDetails,
 
-	//ASD Error Fix - MIDFIN
+	//ASD Error Fix - MITFIN
 	"status change": StatusChange,
 	"update inwrhmtm table status": UpdateInwrhmtmStatus,
 	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
@@ -749,6 +750,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
 	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
 	"update pcestdmt table (set requested qty  0  requested cost  0)": UpdatePcestdmtReturnedZero,
+	"update intrhmt/inpodmt status": UpdateIntrhmtInpodmtStatus,
 
 	//ASD Error Fix - FIFO
 	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
@@ -790,6 +792,8 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"update intrhmt table sub account and exp code",
 	"update table pctrxdtt / pctrxdmt revision no",
 	"update pcestdmt table (set requested qty  0  requested cost  0)",
+	"update intrhmzt/inpodmt status",
+	"update intrhmt/inpodmt status",
 	"cancel return cheque in piv",
 	"correct cheque no in piv",
 	"cancel piv",
