@@ -299,6 +299,7 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 
 //Commercial Reports
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
+import SPSStatusReport from "../mainTopics/Commercial/SPSStatusReport.tsx";
 
 //ASD Error Fix - MIDFIN
 import StatusChange from "../mainTopics/ASDErrorFix/MIDFIN/StatusChange.tsx";
@@ -739,6 +740,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	//Commercial Reports
 	"commercial estimate details": CommercialEstimateDetails,
+	"status report - sps": SPSStatusReport,
 
 	//ASD Error Fix - MIDFIN
 	"status change": StatusChange,
