@@ -120,6 +120,7 @@ import CcGrnNotGenReport from "../mainTopics/inventory/Ccgrnnotgenreport";
 import BranchGrnNotGenReport from "../mainTopics/inventory/BranchGrnNotGenReport";
 import MaterialFlowProvincialStore from "../mainTopics/inventory/MaterialFlowProvincialStore";
 import MaterialFlowReport from "../mainTopics/inventory/MaterialFlowReport.tsx";
+import MaterialFlowProvStoresReport from "../mainTopics/inventory/MaterialFlowProvStoresReport";
 import MaterialPriceByYear from "../mainTopics/inventory/MaterialPriceByYear";
 import QuantityOnHandLessThanReorderLevel from "../mainTopics/inventory/QuantityOnHandLessThanReorderLevel";
 import IssueSummaryProvinceReport from "../mainTopics/inventory/IssueSummaryProvinceReport";
@@ -302,13 +303,15 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
 import SPSStatusReport from "../mainTopics/Commercial/SPSStatusReport.tsx";
 
-//ASD Error Fix - MIDFIN
-import StatusChange from "../mainTopics/ASDErrorFix/MIDFIN/StatusChange.tsx";
-import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MIDFIN/UpdateInwrhmtmStatus.tsx";
-import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtRcFrom.tsx";
-import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MIDFIN/UpdateGltrnsitGen.tsx";
-import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtExpSubAc.tsx";
-import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MIDFIN/UpdatePctrxRevisionNo.tsx";
+//ASD Error Fix - MITFIN
+import StatusChange from "../mainTopics/ASDErrorFix/MITFIN/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateInwrhmtmStatus.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtRcFrom.tsx";
+import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MITFIN/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtExpSubAc.tsx";
+import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MITFIN/UpdatePctrxRevisionNo.tsx";
+import UpdatePcestdmtReturnedZero from "../mainTopics/ASDErrorFix/MITFIN/UpdatePcestdmtReturnedZero.tsx";
+import UpdateIntrhmtInpodmtStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtInpodmtStatus.tsx";
 
 //ASD Error Fix - FIFO
 import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/FIFO/UpdateQtyOnHandInwrhmtm.tsx";
@@ -511,6 +514,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"provincial quantity on hand cross tab": ProvincialQtyHand,
 	"quantity on hand all region material active online": QtyOnHandAllRegion,
 	"flow report": MaterialFlowReport,
+	"material flow province stores to selected cost center": MaterialFlowProvStoresReport,
 	"issue summary province usage": IssueSummaryProvinceReport,
 	"quantity on hand reorder level": QtyOnHandReorderReport,
 	"quantity on hand (all active/inactive) materials (grade code wise)": QuantityOnHandGradeCodewise,
@@ -744,13 +748,15 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"commercial estimate details": CommercialEstimateDetails,
 	"status report - sps": SPSStatusReport,
 
-	//ASD Error Fix - MIDFIN
+	//ASD Error Fix - MITFIN
 	"status change": StatusChange,
 	"update inwrhmtm table status": UpdateInwrhmtmStatus,
 	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
 	"update gltrnsit table gen": UpdateGltrnsitGen,
 	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
 	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
+	"update pcestdmt table (set requested qty  0  requested cost  0)": UpdatePcestdmtReturnedZero,
+	"update intrhmt/inpodmt status": UpdateIntrhmtInpodmtStatus,
 
 	//ASD Error Fix - FIFO
 	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
@@ -791,6 +797,9 @@ const EXACT_MATCH_ONLY = new Set<string>([
   "update quantity on hand in inwrhmtm",
 	"update intrhmt table sub account and exp code",
 	"update table pctrxdtt / pctrxdmt revision no",
+	"update pcestdmt table (set requested qty  0  requested cost  0)",
+	"update intrhmzt/inpodmt status",
+	"update intrhmt/inpodmt status",
 	"cancel return cheque in piv",
 	"correct cheque no in piv",
 	"cancel piv",

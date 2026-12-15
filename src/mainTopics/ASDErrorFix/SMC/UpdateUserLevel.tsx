@@ -10,6 +10,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type UpdateUserLevelResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousLevel: string;
   AccountUserId: string;
   Level: string;
   RowsUpdated: number;
@@ -141,7 +142,7 @@ const UpdateUserLevel: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`The level of user ${lastResult.AccountUserId} has been changed.`}
-          changes={[{ label: "User Level", value: lastResult.Level }]}
+          changes={[{ label: "User Level", previous: lastResult.PreviousLevel, value: lastResult.Level }]}
           summary={[`${countOf(lastResult.RowsUpdated, "user record")} updated successfully.`]}
         />
       )}

@@ -11,6 +11,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type CancelPivResult = {
   AsdFixId: number;
   AsdNo: number;
+  PivNos: string;
   ReferenceNo: string;
   RowsUpdated: number;
   PfNo: string;
@@ -124,7 +125,7 @@ const CancelPiv: React.FC = () => {
 
       {lastResult && (
         <AsdFixSuccess
-          message={`The PIV with reference no. ${lastResult.ReferenceNo} has been cancelled.`}
+          message={`The PIV with reference no. ${lastResult.ReferenceNo} has been cancelled (PIV ${lastResult.PivNos}).`}
           changes={[{ label: "PIV Status", previous: "P", value: "D" }]}
           summary={[`${countOf(lastResult.RowsUpdated, "PIV record")} updated successfully.`]}
         />

@@ -1,6 +1,5 @@
-// UpdatePctrxRevisionNo.tsx
-// ASD Error Fix: set REV_NO in PCTRXDTT or PCTRXDMT for one document line (doc_no + seq_no),
-// and log the change in ASD_FIX.
+// UpdateGltrnsitGen.tsx
+// ASD Error Fix: set GLTRNSIT.GEN (CHAR(1)) for one document, and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -8,38 +7,31 @@ import { useUser } from "../../../contexts/UserContext";
 import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
 import AsdFixSuccess from "../AsdFixSuccess";
 
-const TABLES = ["PCTRXDTT", "PCTRXDMT"];
-
-type PctrxRevNoResult = {
+type GltrnsitGenResult = {
   AsdFixId: number;
   AsdNo: number;
-  TableName: string;
-  RevisionNo: string; // text: up to 20 digits
+  PreviousGen: string;
+  Gen: string;
   DocumentNo: string;
-  SequenceNo: number;
   RowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const UpdatePctrxRevisionNo: React.FC = () => {
+const UpdateGltrnsitGen: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [tableName, setTableName] = useState("");
-  const [revisionNo, setRevisionNo] = useState("");
+  const [gen, setGen] = useState("");
   const [documentNo, setDocumentNo] = useState("");
-  const [sequenceNo, setSequenceNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<PctrxRevNoResult | null>(null);
+  const [lastResult, setLastResult] = useState<GltrnsitGenResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!tableName) return "Select a table.";
-    if (!/^\d{1,20}$/.test(revisionNo.trim())) return "Enter the Revision No (a whole number up to 20 digits).";
+    if (gen.trim().length !== 1) return "Enter Gen (one character).";
     if (!documentNo.trim()) return "Enter the document number.";
-    if (!/^\d{1,4}$/.test(sequenceNo.trim())) return "Enter the Sequence No (a whole number up to 4 digits).";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -53,21 +45,18 @@ const UpdatePctrxRevisionNo: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<PctrxRevNoResult>("pctrxrevno", {
+      const result = await postAsdFix<GltrnsitGenResult>("gltrnsitgen", {
         asdNo: asdNo.trim(),
-        tableName,
-        revisionNo: revisionNo.trim(),
+        gen: gen.trim(),
         documentNo: documentNo.trim(),
-        sequenceNo: sequenceNo.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(SUCCESS_TOAST);
-      setRevisionNo("");
+      setGen("");
       setDocumentNo("");
-      setSequenceNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Revision No could not be changed.");
+      toast.error(err instanceof Error ? err.message : "Gen could not be changed.");
     } finally {
       setSaving(false);
     }
@@ -75,25 +64,23 @@ const UpdatePctrxRevisionNo: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setTableName("");
-    setRevisionNo("");
+    setGen("");
     setDocumentNo("");
-    setSequenceNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update Table PCTRXDTT / PCTRXDMT Revision No.</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update GLTRNSIT Table Gen</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="pctrx-asd-no" className={labelClass}>
+            <label htmlFor="gltrnsit-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="pctrx-asd-no"
+              id="gltrnsit-asd-no"
               required
               aria-required="true"
               type="text"
@@ -105,51 +92,24 @@ const UpdatePctrxRevisionNo: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="pctrx-table" className={labelClass}>Table</label>
-            <select
-              id="pctrx-table"
-              value={tableName}
-              onChange={(e) => setTableName(e.target.value)}
-              className={inputClass}
-            >
-              <option value="">Select table</option>
-              {TABLES.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="pctrx-rev-no" className={labelClass}>Revision No</label>
+            <label htmlFor="gltrnsit-gen" className={labelClass}>Gen</label>
             <input
-              id="pctrx-rev-no"
+              id="gltrnsit-gen"
               type="text"
-              inputMode="numeric"
-              maxLength={20}
-              value={revisionNo}
-              onChange={(e) => setRevisionNo(e.target.value.replace(/\D/g, ""))}
+              maxLength={1}
+              value={gen}
+              onChange={(e) => setGen(e.target.value.trim())}
               className={inputClass}
             />
           </div>
           <div>
-            <label htmlFor="pctrx-doc-no" className={labelClass}>Document No</label>
+            <label htmlFor="gltrnsit-doc-no" className={labelClass}>Document No</label>
             <input
-              id="pctrx-doc-no"
+              id="gltrnsit-doc-no"
               type="text"
               maxLength={30}
               value={documentNo}
               onChange={(e) => setDocumentNo(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="pctrx-seq-no" className={labelClass}>Sequence No.</label>
-            <input
-              id="pctrx-seq-no"
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              value={sequenceNo}
-              onChange={(e) => setSequenceNo(e.target.value.replace(/\D/g, ""))}
               className={inputClass}
             />
           </div>
@@ -178,8 +138,8 @@ const UpdatePctrxRevisionNo: React.FC = () => {
 
       {lastResult && (
         <AsdFixSuccess
-          message={`The revision no. for document ${lastResult.DocumentNo}, sequence ${lastResult.SequenceNo} in ${lastResult.TableName} has been updated.`}
-          changes={[{ label: "Revision No", value: lastResult.RevisionNo }]}
+          message={`Gen for document ${lastResult.DocumentNo} has been updated.`}
+          changes={[{ label: "Gen", previous: lastResult.PreviousGen, value: lastResult.Gen }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}
@@ -187,4 +147,4 @@ const UpdatePctrxRevisionNo: React.FC = () => {
   );
 };
 
-export default UpdatePctrxRevisionNo;
+export default UpdateGltrnsitGen;

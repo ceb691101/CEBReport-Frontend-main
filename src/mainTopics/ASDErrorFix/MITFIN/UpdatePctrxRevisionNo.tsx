@@ -1,48 +1,46 @@
-// StatusChange.tsx
-// ASD Error Fix: change the STATUS of one document and log the change in ASD_FIX.
+// UpdatePctrxRevisionNo.tsx
+// ASD Error Fix: set REV_NO in PCTRXDTT or PCTRXDMT for one document line (doc_no + seq_no),
+// and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { SUCCESS_TOAST, countOf } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
 import AsdFixSuccess from "../AsdFixSuccess";
 
-const TABLES = ["CBPMTHTT", "CBPMTHMT", "GLVOCHMT", "GLVOCHTT", "INTRHMT"] as const;
-const STATUSES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+const TABLES = ["PCTRXDTT", "PCTRXDMT"];
 
-type StatusChangeResult = {
+type PctrxRevNoResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousRevisionNo: string;
   TableName: string;
+  RevisionNo: string; // text: up to 20 digits
   DocumentNo: string;
-  Status: number;
+  SequenceNo: number;
   RowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const maroon = "text-[#7A0000]";
-const maroonGrad = "bg-gradient-to-r from-[#7A0000] to-[#A52A2A]";
-const inputClass =
-  "px-3 py-1.5 w-full rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A0000] transition text-sm";
-const labelClass = `block text-xs font-bold ${maroon} mb-1`;
-
-const StatusChange: React.FC = () => {
+const UpdatePctrxRevisionNo: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
   const [tableName, setTableName] = useState("");
+  const [revisionNo, setRevisionNo] = useState("");
   const [documentNo, setDocumentNo] = useState("");
-  const [status, setStatus] = useState("");
+  const [sequenceNo, setSequenceNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<StatusChangeResult | null>(null);
+  const [lastResult, setLastResult] = useState<PctrxRevNoResult | null>(null);
 
   const validate = (): string | null => {
-    if (!/^\d{1,6}$/.test(asdNo.trim()) || Number(asdNo) < 1) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!tableName) return "Select a table name.";
+    if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
+    if (!tableName) return "Select a table.";
+    if (!/^\d{1,20}$/.test(revisionNo.trim())) return "Enter the Revision No (a whole number up to 20 digits).";
     if (!documentNo.trim()) return "Enter the document number.";
-    if (status === "") return "Select the new status (0 to 9).";
+    if (!/^\d{1,4}$/.test(sequenceNo.trim())) return "Enter the Sequence No (a whole number up to 4 digits).";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -56,39 +54,21 @@ const StatusChange: React.FC = () => {
 
     setSaving(true);
     try {
-      const res = await fetch("/misapi/api/asdfix/statuschange", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          asdNo: asdNo.trim(),
-          tableName,
-          documentNo: documentNo.trim(),
-          status,
-          epfNo,
-        }),
+      const result = await postAsdFix<PctrxRevNoResult>("pctrxrevno", {
+        asdNo: asdNo.trim(),
+        tableName,
+        revisionNo: revisionNo.trim(),
+        documentNo: documentNo.trim(),
+        sequenceNo: sequenceNo.trim(),
+        epfNo,
       });
-
-      let json: { data?: StatusChangeResult | null; errorMessage?: string | null; errorDetails?: string } | null = null;
-      try {
-        json = await res.json();
-      } catch {
-        // handled below
-      }
-
-      if (!res.ok || !json) {
-        throw new Error(json?.errorMessage || `The server returned an error (${res.status}). Nothing was changed.`);
-      }
-      if (json.errorMessage || !json.data) {
-        throw new Error(json.errorMessage || "The status could not be changed.");
-      }
-
-      setLastResult(json.data);
+      setLastResult(result);
       toast.success(SUCCESS_TOAST);
+      setRevisionNo("");
       setDocumentNo("");
-      setStatus("");
+      setSequenceNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "The status could not be changed.");
+      toast.error(err instanceof Error ? err.message : "Revision No could not be changed.");
     } finally {
       setSaving(false);
     }
@@ -97,23 +77,24 @@ const StatusChange: React.FC = () => {
   const handleClear = () => {
     setAsdNo("");
     setTableName("");
+    setRevisionNo("");
     setDocumentNo("");
-    setStatus("");
+    setSequenceNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Status Change</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update Table PCTRXDTT / PCTRXDMT Revision No.</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
           <div>
-            <label htmlFor="asd-no" className={labelClass}>
+            <label htmlFor="pctrx-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="asd-no"
+              id="pctrx-asd-no"
               required
               aria-required="true"
               type="text"
@@ -124,11 +105,10 @@ const StatusChange: React.FC = () => {
               className={inputClass}
             />
           </div>
-
           <div>
-            <label htmlFor="table-name" className={labelClass}>Table Name</label>
+            <label htmlFor="pctrx-table" className={labelClass}>Table</label>
             <select
-              id="table-name"
+              id="pctrx-table"
               value={tableName}
               onChange={(e) => setTableName(e.target.value)}
               className={inputClass}
@@ -139,11 +119,22 @@ const StatusChange: React.FC = () => {
               ))}
             </select>
           </div>
-
           <div>
-            <label htmlFor="document-no" className={labelClass}>Document No</label>
+            <label htmlFor="pctrx-rev-no" className={labelClass}>Revision No</label>
             <input
-              id="document-no"
+              id="pctrx-rev-no"
+              type="text"
+              inputMode="numeric"
+              maxLength={20}
+              value={revisionNo}
+              onChange={(e) => setRevisionNo(e.target.value.replace(/\D/g, ""))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="pctrx-doc-no" className={labelClass}>Document No</label>
+            <input
+              id="pctrx-doc-no"
               type="text"
               maxLength={30}
               value={documentNo}
@@ -151,20 +142,17 @@ const StatusChange: React.FC = () => {
               className={inputClass}
             />
           </div>
-
           <div>
-            <label htmlFor="change-status" className={labelClass}>Change Status</label>
-            <select
-              id="change-status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
+            <label htmlFor="pctrx-seq-no" className={labelClass}>Sequence No.</label>
+            <input
+              id="pctrx-seq-no"
+              type="text"
+              inputMode="numeric"
+              maxLength={4}
+              value={sequenceNo}
+              onChange={(e) => setSequenceNo(e.target.value.replace(/\D/g, ""))}
               className={inputClass}
-            >
-              <option value="">Select status</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
+            />
           </div>
         </div>
 
@@ -191,8 +179,8 @@ const StatusChange: React.FC = () => {
 
       {lastResult && (
         <AsdFixSuccess
-          message={`The status of document ${lastResult.DocumentNo} in ${lastResult.TableName} has been changed.`}
-          changes={[{ label: "Status", value: lastResult.Status }]}
+          message={`The revision no. for document ${lastResult.DocumentNo}, sequence ${lastResult.SequenceNo} in ${lastResult.TableName} has been updated.`}
+          changes={[{ label: "Revision No", previous: lastResult.PreviousRevisionNo, value: lastResult.RevisionNo }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}
@@ -200,4 +188,4 @@ const StatusChange: React.FC = () => {
   );
 };
 
-export default StatusChange;
+export default UpdatePctrxRevisionNo;

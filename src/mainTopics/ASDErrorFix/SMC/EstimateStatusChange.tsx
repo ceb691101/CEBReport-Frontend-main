@@ -11,6 +11,8 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type EstimateStatusChangeResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousPcesthttStatus: string;
+  PreviousDashboardStatus: string;
   EstimateNo: string;
   Status: string;
   DashboardRowsUpdated: number;
@@ -142,7 +144,10 @@ const EstimateStatusChange: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`The status of estimate ${lastResult.EstimateNo} has been changed.`}
-          changes={[{ label: "Status", value: lastResult.Status }]}
+          changes={[
+            { label: "Estimate Status", previous: lastResult.PreviousPcesthttStatus, value: lastResult.Status },
+            { label: "Dashboard Status", previous: lastResult.PreviousDashboardStatus, value: lastResult.DashboardRowsUpdated > 0 ? lastResult.Status : "No record" },
+          ]}
           summary={[`${countOf(lastResult.PcesthttRowsUpdated, "estimate record")} and ${countOf(lastResult.DashboardRowsUpdated, "dashboard record")} updated successfully.`]}
           note={lastResult.DashboardRowsUpdated === 0 ? "No dashboard record was found for this estimate, so only the estimate was changed." : undefined}
         />
