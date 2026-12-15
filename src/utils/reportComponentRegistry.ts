@@ -296,6 +296,7 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 
 //Commercial Reports
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
+import SPSStatusReport from "../mainTopics/Commercial/SPSStatusReport.tsx";
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
@@ -707,6 +708,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	//Commercial Reports
 	"commercial estimate details": CommercialEstimateDetails,
+	"status report - sps": SPSStatusReport,
 };
 
 /**
