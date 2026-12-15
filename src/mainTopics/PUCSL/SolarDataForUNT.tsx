@@ -64,30 +64,26 @@ const SolarDataForUNT = () => {
 
       try {
         // API SOURCE COMMENTS:
-        // - Bill Cycles are fetched from: /misapi/api/ordinary/areas/billcycle/min
+        // - Bill cycles are fetched from: /misapi/api/pucsl/solarDataUNT/billcycles
         // - Provinces are fetched from: /misapi/api/ordinary/province
         // - Regions/Divisions are fetched from: /misapi/api/ordinary/region
         const [cyclesRes, provinceRes, divisionRes] = await Promise.all([
-          fetchWithErrorHandling("/misapi/api/ordinary/areas/billcycle/min"),
+          fetchWithErrorHandling("/misapi/api/pucsl/solarDataUNT/billcycles"),
           fetchWithErrorHandling("/misapi/api/ordinary/province"),
           fetchWithErrorHandling("/misapi/api/ordinary/region"),
         ]) as [
-          { data?: { BillCycles?: string[]; MaxBillCycle?: string } },
+          { data?: BillCycleOption[] },
           { data?: Province[] },
           { data?: Division[] }
         ];
 
-        const billCycles = cyclesRes.data?.BillCycles ?? [];
-        const maxCycle = parseInt(cyclesRes.data?.MaxBillCycle ?? "0", 10);
-        const generatedOptions = billCycles.map((cycle: string, index: number) => ({
-          display: `${maxCycle - index} - ${cycle}`,
-          code: String(maxCycle - index),
-        }));
-
-        setBillCycleOptions(generatedOptions);
-        if (generatedOptions.length > 0) {
-          setBillCycle(generatedOptions[0].code);
+        const cycles = cyclesRes.data;
+        if (!Array.isArray(cycles) || cycles.length === 0) {
+          throw new Error("No bill cycles were returned by the UNT report API.");
         }
+
+        setBillCycleOptions(cycles);
+        setBillCycle(cycles[0].code);
 
         const sortedProvinces = [...(provinceRes.data ?? [])].sort((a, b) =>
           a.ProvinceName.localeCompare(b.ProvinceName)
