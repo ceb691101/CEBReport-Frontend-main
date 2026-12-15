@@ -4,13 +4,19 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), "");
-	
+	const untBillCyclesApi = env.UNT_BILL_CYCLES_API;
 
 	return {
 		plugins: [react(), tailwindcss()],
 		server: {
 			proxy: {
-				
+				...(untBillCyclesApi ? {
+					"/misapi/api/pucsl/solarDataUNT/billcycles": {
+						target: untBillCyclesApi,
+						changeOrigin: true,
+						rewrite: (path: string) => path.replace(/^\/misapi/, ""),
+					},
+				} : {}),
 				"/smsapi": {
 					target: env.VITE_SERVER_API,
 					changeOrigin: true,

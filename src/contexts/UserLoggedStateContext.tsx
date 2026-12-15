@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { API_AUTH_ENABLED } from "../config/auth";
 
 type UserLogged = {
   Errormsg: string;
@@ -26,6 +27,10 @@ export const LoggedProvider = ({ children }: { children: React.ReactNode }) => {
   }, [logged]);
 
   const logout = () => {
+    if (API_AUTH_ENABLED) {
+      // Ends the server session (removes the HttpOnly cookie). Local logout goes ahead either way.
+      void fetch("/misapi/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    }
     setLogged({ Errormsg: "", Logged: false });
     localStorage.removeItem("userLogged");
     localStorage.removeItem("userData"); // Add this line

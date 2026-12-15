@@ -6,6 +6,12 @@ import { UserProvider } from "./contexts/UserContext.tsx";
 import { LoggedProvider } from "./contexts/UserLoggedStateContext.tsx";
 import { Provider } from "react-redux";
 import { store } from "./redux/Store.ts";
+import { API_AUTH_ENABLED } from "./config/auth.ts";
+import { installSessionExpiryHandler } from "./helpers/sessionExpiry.ts";
+
+if (API_AUTH_ENABLED) {
+  installSessionExpiryHandler();
+}
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
