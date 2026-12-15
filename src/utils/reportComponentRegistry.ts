@@ -119,6 +119,7 @@ import GrnRaisedForPurchasingReport from "../mainTopics/inventory/Grnraisedforpu
 import CcGrnNotGenReport from "../mainTopics/inventory/Ccgrnnotgenreport";
 import BranchGrnNotGenReport from "../mainTopics/inventory/BranchGrnNotGenReport";
 import MaterialFlowReport from "../mainTopics/inventory/MaterialFlowReport.tsx";
+import MaterialFlowProvStoresReport from "../mainTopics/inventory/MaterialFlowProvStoresReport";
 import MaterialPriceByYear from "../mainTopics/inventory/MaterialPriceByYear";
 import QuantityOnHandLessThanReorderLevel from "../mainTopics/inventory/QuantityOnHandLessThanReorderLevel";
 import IssueSummaryProvinceReport from "../mainTopics/inventory/IssueSummaryProvinceReport";
@@ -510,6 +511,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"provincial quantity on hand cross tab": ProvincialQtyHand,
 	"quantity on hand all region material active online": QtyOnHandAllRegion,
 	"flow report": MaterialFlowReport,
+	"material flow province stores to selected cost center": MaterialFlowProvStoresReport,
 	"issue summary province usage": IssueSummaryProvinceReport,
 	"quantity on hand reorder level": QtyOnHandReorderReport,
 	"quantity on hand (all active/inactive) materials (grade code wise)": QuantityOnHandGradeCodewise,
