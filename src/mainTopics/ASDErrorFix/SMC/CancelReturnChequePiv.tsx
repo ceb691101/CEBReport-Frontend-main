@@ -5,7 +5,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type CancelReturnChequePivResult = {
   AsdFixId: number;
@@ -16,8 +17,6 @@ type CancelReturnChequePivResult = {
   PfNo: string;
   UserId: string;
 };
-
-const rows = (n: number) => `${n} row${n === 1 ? "" : "s"}`;
 
 const CancelReturnChequePiv: React.FC = () => {
   const { user } = useUser();
@@ -50,9 +49,7 @@ const CancelReturnChequePiv: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Return cheque cancelled for PIV ${result.PivNo}: PIV_DETAIL ${rows(result.DetailRowsUpdated)}, PIV_PAYMENT ${rows(result.PaymentRowsUpdated)}.`
-      );
+      toast.success(SUCCESS_TOAST);
       setPivNo("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The return cheque could not be cancelled.");
@@ -124,17 +121,15 @@ const CancelReturnChequePiv: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: PIV {lastResult.PivNo}, PIV_DETAIL status set to Q (
-            {rows(lastResult.DetailRowsUpdated)}) and PIV_PAYMENT status cleared ({rows(lastResult.PaymentRowsUpdated)}),
-            by EPF {lastResult.PfNo}.
-          </p>
-          {lastResult.PaymentRowsUpdated === 0 && (
-            <p className="mt-1 text-amber-800">No PIV_PAYMENT row was found for this PIV, so only PIV_DETAIL changed.</p>
-          )}
-        </div>
+        <AsdFixSuccess
+          message={`The return cheque on PIV ${lastResult.PivNo} has been cancelled.`}
+          changes={[
+            { label: "PIV Status", value: "Q" },
+            { label: "Payment Status", value: "Cleared" },
+          ]}
+          summary={[`${countOf(lastResult.DetailRowsUpdated, "PIV record")} and ${countOf(lastResult.PaymentRowsUpdated, "payment record")} updated successfully.`]}
+          note={lastResult.PaymentRowsUpdated === 0 ? "No payment record was found for this PIV, so only the PIV status was changed." : undefined}
+        />
       )}
     </div>
   );

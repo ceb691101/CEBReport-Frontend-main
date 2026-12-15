@@ -5,7 +5,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type CancelPivResult = {
   AsdFixId: number;
@@ -47,7 +48,7 @@ const CancelPiv: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(`PIV cancelled: reference no. ${result.ReferenceNo} (${result.RowsUpdated} row(s)).`);
+      toast.success(SUCCESS_TOAST);
       setReferenceNo("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The PIV could not be cancelled.");
@@ -122,13 +123,11 @@ const CancelPiv: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: PIVs with reference no. {lastResult.ReferenceNo} set to status D (
-            {lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
-          </p>
-        </div>
+        <AsdFixSuccess
+          message={`The PIV with reference no. ${lastResult.ReferenceNo} has been cancelled.`}
+          changes={[{ label: "PIV Status", previous: "P", value: "D" }]}
+          summary={[`${countOf(lastResult.RowsUpdated, "PIV record")} updated successfully.`]}
+        />
       )}
     </div>
   );

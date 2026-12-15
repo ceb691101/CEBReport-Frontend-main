@@ -6,7 +6,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type DeleteJobNoResult = {
   AsdFixId: number;
@@ -19,8 +20,6 @@ type DeleteJobNoResult = {
   PfNo: string;
   UserId: string;
 };
-
-const rows = (n: number) => `${n} row${n === 1 ? "" : "s"}`;
 
 const DeleteJobNo: React.FC = () => {
   const { user } = useUser();
@@ -53,7 +52,7 @@ const DeleteJobNo: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(`Job no. deleted for estimate ${result.EstimateNo}. The estimate is back at status 33.`);
+      toast.success(SUCCESS_TOAST);
       setEstimateNo("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The job no. could not be deleted.");
@@ -129,16 +128,20 @@ const DeleteJobNo: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p className="mb-1">ASD No. {lastResult.AsdNo}: estimate {lastResult.EstimateNo}, by EPF {lastResult.PfNo}.</p>
-          <ul className="list-disc ml-5">
-            <li>PCESTHMT: {rows(lastResult.PcesthmtRowsDeleted)} deleted</li>
-            <li>PCESTDMT: {rows(lastResult.PcestdmtRowsDeleted)} deleted</li>
-            <li>APPLICATION_REFERENCE: {rows(lastResult.ApplicationReferenceRowsUpdated)} with project no. cleared</li>
-            <li>PCESTHTT: {rows(lastResult.PcesthttRowsUpdated)} set to status 33</li>
-          </ul>
-        </div>
+        <AsdFixSuccess
+          message={`The job no. of estimate ${lastResult.EstimateNo} has been deleted, and the estimate is back at status 33.`}
+          changes={[
+            { label: "Job (status 22)", value: "Deleted" },
+            { label: "Job details", value: "Deleted" },
+            { label: "Project No in application reference", value: "Cleared" },
+            { label: "Estimate status", value: "33" },
+            { label: "Project No in estimate", value: "Cleared" },
+          ]}
+          summary={[
+            `${countOf(lastResult.PcesthmtRowsDeleted, "job record")} and ${countOf(lastResult.PcestdmtRowsDeleted, "job detail record")} deleted.`,
+            `${countOf(lastResult.ApplicationReferenceRowsUpdated, "application reference record")} and ${countOf(lastResult.PcesthttRowsUpdated, "estimate record")} updated successfully.`,
+          ]}
+        />
       )}
     </div>
   );

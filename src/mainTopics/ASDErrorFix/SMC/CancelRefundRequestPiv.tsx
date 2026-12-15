@@ -5,7 +5,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type CancelRefundRequestPivResult = {
   AsdFixId: number;
@@ -16,8 +17,6 @@ type CancelRefundRequestPivResult = {
   PfNo: string;
   UserId: string;
 };
-
-const rows = (n: number) => `${n} row${n === 1 ? "" : "s"}`;
 
 const CancelRefundRequestPiv: React.FC = () => {
   const { user } = useUser();
@@ -50,9 +49,7 @@ const CancelRefundRequestPiv: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Refund request cancelled for PIV ${result.PivNo}: PIV_DETAIL ${rows(result.DetailRowsUpdated)} set to P, PIV_REFUND ${rows(result.RefundRowsDeleted)} deleted.`
-      );
+      toast.success(SUCCESS_TOAST);
       setPivNo("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The refund request could not be cancelled.");
@@ -127,16 +124,18 @@ const CancelRefundRequestPiv: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: PIV {lastResult.PivNo} set back to status P ({rows(lastResult.DetailRowsUpdated)}) and
-            {" "}{rows(lastResult.RefundRowsDeleted)} deleted from PIV_REFUND, by EPF {lastResult.PfNo}.
-          </p>
-          {lastResult.RefundRowsDeleted === 0 && (
-            <p className="mt-1 text-amber-800">No PIV_REFUND row was found for this PIV, so only PIV_DETAIL changed.</p>
-          )}
-        </div>
+        <AsdFixSuccess
+          message={`The refund request on PIV ${lastResult.PivNo} has been cancelled.`}
+          changes={[
+            { label: "PIV Status", previous: "FR", value: "P" },
+            { label: "Refund Request", value: "Deleted" },
+          ]}
+          summary={[
+            `${countOf(lastResult.DetailRowsUpdated, "PIV record")} updated successfully.`,
+            `${countOf(lastResult.RefundRowsDeleted, "refund request record")} deleted.`,
+          ]}
+          note={lastResult.RefundRowsDeleted === 0 ? "No refund request record was found for this PIV, so only the PIV status was changed." : undefined}
+        />
       )}
     </div>
   );

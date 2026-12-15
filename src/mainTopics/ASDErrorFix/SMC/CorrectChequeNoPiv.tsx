@@ -5,7 +5,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type CorrectChequeNoPivResult = {
   AsdFixId: number;
@@ -56,9 +57,7 @@ const CorrectChequeNoPiv: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Cheque no. corrected on PIV ${result.PivNo}: ${result.OldChequeNo} → ${result.CorrectChequeNo} (${result.RowsUpdated} row(s)).`
-      );
+      toast.success(SUCCESS_TOAST);
       setPivNo("");
       setOldChequeNo("");
       setCorrectChequeNo("");
@@ -140,14 +139,11 @@ const CorrectChequeNoPiv: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: PIV {lastResult.PivNo} cheque no. changed from {lastResult.OldChequeNo} to{" "}
-            {lastResult.CorrectChequeNo} ({lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF{" "}
-            {lastResult.PfNo}.
-          </p>
-        </div>
+        <AsdFixSuccess
+          message={`The cheque number on PIV ${lastResult.PivNo} has been corrected.`}
+          changes={[{ label: "Cheque No", previous: lastResult.OldChequeNo, value: lastResult.CorrectChequeNo }]}
+          summary={[`${countOf(lastResult.RowsUpdated, "payment record")} updated successfully.`]}
+        />
       )}
     </div>
   );

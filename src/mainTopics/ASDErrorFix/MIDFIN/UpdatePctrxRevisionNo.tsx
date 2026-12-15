@@ -5,7 +5,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 const TABLES = ["PCTRXDTT", "PCTRXDMT"];
 
@@ -61,9 +62,7 @@ const UpdatePctrxRevisionNo: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Revision No updated: ${result.TableName} document ${result.DocumentNo}, sequence ${result.SequenceNo} set to ${result.RevisionNo} (${result.RowsUpdated} row(s)).`
-      );
+      toast.success(SUCCESS_TOAST);
       setRevisionNo("");
       setDocumentNo("");
       setSequenceNo("");
@@ -178,14 +177,11 @@ const UpdatePctrxRevisionNo: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo}, sequence {lastResult.SequenceNo} in{" "}
-            {lastResult.TableName} set Revision No to {lastResult.RevisionNo} ({lastResult.RowsUpdated} row
-            {lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
-          </p>
-        </div>
+        <AsdFixSuccess
+          message={`The revision no. for document ${lastResult.DocumentNo}, sequence ${lastResult.SequenceNo} in ${lastResult.TableName} has been updated.`}
+          changes={[{ label: "Revision No", value: lastResult.RevisionNo }]}
+          summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
+        />
       )}
     </div>
   );

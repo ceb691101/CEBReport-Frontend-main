@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type IntrhmtRcFromResult = {
   AsdFixId: number;
@@ -50,7 +51,7 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(`RC From updated: document ${result.DocumentNo} set to ${result.RcFrom}.`);
+      toast.success(SUCCESS_TOAST);
       setRcFrom("");
       setDocumentNo("");
     } catch (err) {
@@ -136,13 +137,11 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} in INTRHMT set RC From to {lastResult.RcFrom} (
-            {lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
-          </p>
-        </div>
+        <AsdFixSuccess
+          message={`RC From for document ${lastResult.DocumentNo} has been updated.`}
+          changes={[{ label: "RC From", value: lastResult.RcFrom }]}
+          summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
+        />
       )}
     </div>
   );

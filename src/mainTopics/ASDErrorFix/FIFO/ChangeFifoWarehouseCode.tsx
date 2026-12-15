@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type FifoWarehouseResult = {
   AsdFixId: number;
@@ -50,9 +51,7 @@ const ChangeFifoWarehouseCode: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Warehouse updated: ${result.RowsUpdated} row(s) of document ${result.DocumentNo} set to ${result.Warehouse}.`
-      );
+      toast.success(SUCCESS_TOAST);
       setDocumentNo("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The warehouse could not be changed.");
@@ -136,14 +135,12 @@ const ChangeFifoWarehouseCode: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mb-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} moved
-            to warehouse {lastResult.Warehouse} ({lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}),
-            by EPF {lastResult.PfNo}.
-          </p>
-        </div>
+        <AsdFixSuccess
+          className="mb-4"
+          message={`Document ${lastResult.DocumentNo} has been moved to warehouse ${lastResult.Warehouse}.`}
+          changes={[{ label: "Warehouse Code", value: lastResult.Warehouse }]}
+          summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
+        />
       )}
     </div>
   );

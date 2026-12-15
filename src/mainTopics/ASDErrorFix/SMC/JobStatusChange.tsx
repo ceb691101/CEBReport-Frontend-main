@@ -5,7 +5,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type JobStatusChangeResult = {
   AsdFixId: number;
@@ -17,8 +18,6 @@ type JobStatusChangeResult = {
   PfNo: string;
   UserId: string;
 };
-
-const rows = (n: number) => `${n} row${n === 1 ? "" : "s"}`;
 
 const JobStatusChange: React.FC = () => {
   const { user } = useUser();
@@ -51,9 +50,7 @@ const JobStatusChange: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Job ${result.ProjectNo} set to status ${result.Status}: PCESTHMT ${rows(result.PcesthmtRowsUpdated)}, DASHBOARD ${rows(result.DashboardRowsUpdated)}.`
-      );
+      toast.success(SUCCESS_TOAST);
       setProjectNo("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The job status could not be changed.");
@@ -128,16 +125,12 @@ const JobStatusChange: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: job {lastResult.ProjectNo} set to status {lastResult.Status} in PCESTHMT
-            ({rows(lastResult.PcesthmtRowsUpdated)}) and DASHBOARD ({rows(lastResult.DashboardRowsUpdated)}), by EPF {lastResult.PfNo}.
-          </p>
-          {lastResult.DashboardRowsUpdated === 0 && (
-            <p className="mt-1 text-amber-800">No DASHBOARD row was found for this job, so only PCESTHMT changed.</p>
-          )}
-        </div>
+        <AsdFixSuccess
+          message={`The status of job ${lastResult.ProjectNo} has been changed.`}
+          changes={[{ label: "Status", value: lastResult.Status }]}
+          summary={[`${countOf(lastResult.PcesthmtRowsUpdated, "job record")} and ${countOf(lastResult.DashboardRowsUpdated, "dashboard record")} updated successfully.`]}
+          note={lastResult.DashboardRowsUpdated === 0 ? "No dashboard record was found for this job, so only the job was changed." : undefined}
+        />
       )}
     </div>
   );

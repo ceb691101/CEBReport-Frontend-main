@@ -5,7 +5,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
-import { STATUSES, inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix } from "../asdFixShared";
+import { STATUSES, inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 type InwrhmtmStatusResult = {
   AsdFixId: number;
@@ -79,9 +80,7 @@ const UpdateInwrhmtmStatus: React.FC = () => {
         epfNo,
       });
       setLastResult(result);
-      toast.success(
-        `Status updated: ${result.RowsUpdated} row(s) in INWRHMTM set to status ${result.ChangeStatus}.`
-      );
+      toast.success(SUCCESS_TOAST);
       setForm((prev) => ({ ...prev, changeStatus: "" }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The status could not be changed.");
@@ -198,15 +197,12 @@ const UpdateInwrhmtmStatus: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mb-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: material {lastResult.MaterialCode}, cost center {lastResult.CostCenter},
-            warehouse {lastResult.Warehouse}, grade {lastResult.GradeCode} set to status{" "}
-            {lastResult.ChangeStatus} ({lastResult.RowsUpdated} row
-            {lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF {lastResult.PfNo}.
-          </p>
-        </div>
+        <AsdFixSuccess
+          className="mb-4"
+          message={`The stock status of material ${lastResult.MaterialCode} (cost center ${lastResult.CostCenter}, warehouse ${lastResult.Warehouse}, grade ${lastResult.GradeCode}) has been changed.`}
+          changes={[{ label: "Status", value: lastResult.ChangeStatus }]}
+          summary={[`${countOf(lastResult.RowsUpdated, "inventory record")} updated successfully.`]}
+        />
       )}
     </div>
   );

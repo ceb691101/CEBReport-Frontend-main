@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useUser } from "../../../contexts/UserContext";
+import { SUCCESS_TOAST, countOf } from "../asdFixShared";
+import AsdFixSuccess from "../AsdFixSuccess";
 
 const TABLES = ["CBPMTHTT", "CBPMTHMT", "GLVOCHMT", "GLVOCHTT", "INTRHMT"] as const;
 const STATUSES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -82,9 +84,7 @@ const StatusChange: React.FC = () => {
       }
 
       setLastResult(json.data);
-      toast.success(
-        `Status updated: ${json.data.RowsUpdated} row(s) in ${json.data.TableName} set to ${json.data.Status}.`
-      );
+      toast.success(SUCCESS_TOAST);
       setDocumentNo("");
       setStatus("");
     } catch (err) {
@@ -190,14 +190,11 @@ const StatusChange: React.FC = () => {
       </div>
 
       {lastResult && (
-        <div className="mt-4 p-4 rounded-lg border border-green-300 bg-green-50 text-green-900">
-          <p className="font-semibold mb-1">Last update saved (log ID {lastResult.AsdFixId})</p>
-          <p>
-            ASD No. {lastResult.AsdNo}: document {lastResult.DocumentNo} in {lastResult.TableName} set to status{" "}
-            {lastResult.Status} ({lastResult.RowsUpdated} row{lastResult.RowsUpdated === 1 ? "" : "s"}), by EPF{" "}
-            {lastResult.PfNo}.
-          </p>
-        </div>
+        <AsdFixSuccess
+          message={`The status of document ${lastResult.DocumentNo} in ${lastResult.TableName} has been changed.`}
+          changes={[{ label: "Status", value: lastResult.Status }]}
+          summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
+        />
       )}
     </div>
   );
