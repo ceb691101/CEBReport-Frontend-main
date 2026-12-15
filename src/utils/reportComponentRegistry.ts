@@ -307,6 +307,7 @@ import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtR
 import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MIDFIN/UpdateGltrnsitGen.tsx";
 import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtExpSubAc.tsx";
 import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MIDFIN/UpdatePctrxRevisionNo.tsx";
+import UpdatePcestdmtReturnedZero from "../mainTopics/ASDErrorFix/MIDFIN/UpdatePcestdmtReturnedZero.tsx";
 
 //ASD Error Fix - FIFO
 import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/FIFO/UpdateQtyOnHandInwrhmtm.tsx";
@@ -747,6 +748,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"update gltrnsit table gen": UpdateGltrnsitGen,
 	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
 	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
+	"update pcestdmt table (set requested qty  0  requested cost  0)": UpdatePcestdmtReturnedZero,
 
 	//ASD Error Fix - FIFO
 	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
@@ -787,6 +789,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
   "update quantity on hand in inwrhmtm",
 	"update intrhmt table sub account and exp code",
 	"update table pctrxdtt / pctrxdmt revision no",
+	"update pcestdmt table (set requested qty  0  requested cost  0)",
 	"cancel return cheque in piv",
 	"correct cheque no in piv",
 	"cancel piv",
