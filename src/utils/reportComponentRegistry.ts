@@ -264,6 +264,7 @@ import SmcLineDetailsRegionReport from "../mainTopics/SMC-ManagementInfo/SmcLine
 import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobProgress.tsx";
 import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
 import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
+import ProvinceWisePendingEstimationReport from "../mainTopics/SMC-ManagementInfo/ProvinceWisePendingEstimationReport.tsx";
 
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
@@ -709,6 +710,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost paid job progress": CostPaidJobProgress,
 	"smc connection summary": SMCConnectionSummaryReport,
 	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
+	"province wise pending estimation": ProvinceWisePendingEstimationReport,
 
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
