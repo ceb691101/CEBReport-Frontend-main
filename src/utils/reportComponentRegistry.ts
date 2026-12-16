@@ -299,6 +299,10 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 
 //Commercial Reports
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
+import SPSStatusReport from "../mainTopics/Commercial/SPSStatusReport.tsx";
+
+//Job Progress Reports
+import CCDocumnetInquirySPSCon from "../mainTopics/JobReportProgress/CCDocumnetInquirySPSCon.tsx";
 
 //ASD Error Fix
 import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
@@ -725,6 +729,10 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	//Commercial Reports
 	"commercial estimate details": CommercialEstimateDetails,
+	"status report - sps": SPSStatusReport,
+
+	//Job Progress Reports
+	"cc documnetinquirysps con": CCDocumnetInquirySPSCon,
 
 	//ASD Error Fix
 	"status change": StatusChange,

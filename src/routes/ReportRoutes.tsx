@@ -15,6 +15,7 @@ import BulkReporting from "../components/mainTopics/billing&payments/customerDet
 import OrdinaryReadingHistory from "../components/mainTopics/billing&payments/customerDetails/reports/OrdinaryReadingHistory";
 import TransactionHistoryReport from "../components/mainTopics/billing&payments/customerDetails/reports/TransactionHistoryReport";
 import JobCardDetails from "../pages/JobCardDetails";
+import JobProgressReports from "../pages/JobProgressReports";
 import LedgerCardDetails from "../pages/LedgerCardDetails";
 import CashBookDetails from "../pages/CashBookDetails";
 import PIVDetails from "../pages/PIVDetails";
@@ -175,6 +176,15 @@ const ReportRoutes = () => (
 			element={
 				<Layout>
 					<JobCardDetails />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/job-progress-reports"
+			element={
+				<Layout>
+					<JobProgressReports />
 				</Layout>
 			}
 		/>
