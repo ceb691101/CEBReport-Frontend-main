@@ -1,5 +1,5 @@
-// UpdateIntrhmtExpSubAc.tsx
-// ASD Error Fix: set INTRHMT.EXP_CD and INTRHMT.SUB_AC for one document, and log the change in ASD_FIX.
+// UpdateIntrhmtRcFrom.tsx
+// ASD Error Fix: set INTRHMT.RC_FROM for one document, and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -7,32 +7,30 @@ import { useUser } from "../../../contexts/UserContext";
 import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
 import AsdFixSuccess from "../AsdFixSuccess";
 
-type IntrhmtExpSubAcResult = {
+type IntrhmtRcFromResult = {
   AsdFixId: number;
   AsdNo: number;
-  ExpCode: string;
-  SubAccount: string;
+  PreviousRcFrom: string;
+  RcFrom: number;
   DocumentNo: string;
   RowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const UpdateIntrhmtExpSubAc: React.FC = () => {
+const UpdateIntrhmtRcFrom: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [expCode, setExpCode] = useState("");
-  const [subAccount, setSubAccount] = useState("");
+  const [rcFrom, setRcFrom] = useState("");
   const [documentNo, setDocumentNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<IntrhmtExpSubAcResult | null>(null);
+  const [lastResult, setLastResult] = useState<IntrhmtRcFromResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!expCode.trim()) return "Enter the exp code.";
-    if (!subAccount.trim()) return "Enter the sub account.";
+    if (!/^\d{1,15}$/.test(rcFrom.trim())) return "Enter RC From as a whole number.";
     if (!documentNo.trim()) return "Enter the document number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
@@ -47,20 +45,18 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<IntrhmtExpSubAcResult>("intrhmtexpsubac", {
+      const result = await postAsdFix<IntrhmtRcFromResult>("intrhmtrcfrom", {
         asdNo: asdNo.trim(),
-        expCode: expCode.trim(),
-        subAccount: subAccount.trim(),
+        rcFrom: rcFrom.trim(),
         documentNo: documentNo.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(SUCCESS_TOAST);
-      setExpCode("");
-      setSubAccount("");
+      setRcFrom("");
       setDocumentNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Exp code and sub account could not be changed.");
+      toast.error(err instanceof Error ? err.message : "RC From could not be changed.");
     } finally {
       setSaving(false);
     }
@@ -68,24 +64,23 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setExpCode("");
-    setSubAccount("");
+    setRcFrom("");
     setDocumentNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT Table Sub Account and Exp Code</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT RC From</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="intrhmt-exp-asd-no" className={labelClass}>
+            <label htmlFor="intrhmt-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="intrhmt-exp-asd-no"
+              id="intrhmt-asd-no"
               required
               aria-required="true"
               type="text"
@@ -97,31 +92,21 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="intrhmt-exp-code" className={labelClass}>Exp Code</label>
+            <label htmlFor="intrhmt-rc-from" className={labelClass}>RC From</label>
             <input
-              id="intrhmt-exp-code"
+              id="intrhmt-rc-from"
               type="text"
-              maxLength={30}
-              value={expCode}
-              onChange={(e) => setExpCode(e.target.value)}
+              inputMode="numeric"
+              maxLength={15}
+              value={rcFrom}
+              onChange={(e) => setRcFrom(e.target.value.replace(/\D/g, ""))}
               className={inputClass}
             />
           </div>
           <div>
-            <label htmlFor="intrhmt-sub-ac" className={labelClass}>Sub Account</label>
+            <label htmlFor="intrhmt-doc-no" className={labelClass}>Document No</label>
             <input
-              id="intrhmt-sub-ac"
-              type="text"
-              maxLength={30}
-              value={subAccount}
-              onChange={(e) => setSubAccount(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="intrhmt-exp-doc-no" className={labelClass}>Document No</label>
-            <input
-              id="intrhmt-exp-doc-no"
+              id="intrhmt-doc-no"
               type="text"
               maxLength={30}
               value={documentNo}
@@ -154,11 +139,8 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
 
       {lastResult && (
         <AsdFixSuccess
-          message={`The expense code and sub account for document ${lastResult.DocumentNo} have been updated.`}
-          changes={[
-            { label: "Exp Code", value: lastResult.ExpCode },
-            { label: "Sub Account", value: lastResult.SubAccount },
-          ]}
+          message={`RC From for document ${lastResult.DocumentNo} has been updated.`}
+          changes={[{ label: "RC From", previous: lastResult.PreviousRcFrom, value: lastResult.RcFrom }]}
           summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
         />
       )}
@@ -166,4 +148,4 @@ const UpdateIntrhmtExpSubAc: React.FC = () => {
   );
 };
 
-export default UpdateIntrhmtExpSubAc;
+export default UpdateIntrhmtRcFrom;

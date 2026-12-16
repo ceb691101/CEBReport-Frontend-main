@@ -10,6 +10,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type UpdateCategoryCodeResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousCategoryCode: string;
   EstimateNo: string;
   CategoryCode: string;
   RowsUpdated: number;
@@ -140,7 +141,7 @@ const UpdateCategoryCode: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`The category code of estimate ${lastResult.EstimateNo} has been updated.`}
-          changes={[{ label: "Category Code", value: lastResult.CategoryCode }]}
+          changes={[{ label: "Category Code", previous: lastResult.PreviousCategoryCode, value: lastResult.CategoryCode }]}
           summary={[`${countOf(lastResult.RowsUpdated, "estimate record")} updated successfully.`]}
         />
       )}

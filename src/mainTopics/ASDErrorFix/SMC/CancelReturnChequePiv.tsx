@@ -11,6 +11,8 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type CancelReturnChequePivResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousDetailStatus: string;
+  PreviousPaymentStatus: string;
   PivNo: string;
   DetailRowsUpdated: number;
   PaymentRowsUpdated: number;
@@ -124,8 +126,8 @@ const CancelReturnChequePiv: React.FC = () => {
         <AsdFixSuccess
           message={`The return cheque on PIV ${lastResult.PivNo} has been cancelled.`}
           changes={[
-            { label: "PIV Status", value: "Q" },
-            { label: "Payment Status", value: "Cleared" },
+            { label: "PIV Status", previous: lastResult.PreviousDetailStatus, value: "Q" },
+            { label: "Payment Status", previous: lastResult.PreviousPaymentStatus, value: lastResult.PaymentRowsUpdated > 0 ? "Cleared" : "No record" },
           ]}
           summary={[`${countOf(lastResult.DetailRowsUpdated, "PIV record")} and ${countOf(lastResult.PaymentRowsUpdated, "payment record")} updated successfully.`]}
           note={lastResult.PaymentRowsUpdated === 0 ? "No payment record was found for this PIV, so only the PIV status was changed." : undefined}

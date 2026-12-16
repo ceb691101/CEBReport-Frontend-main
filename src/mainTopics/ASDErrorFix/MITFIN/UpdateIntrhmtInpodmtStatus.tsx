@@ -1,5 +1,6 @@
-// UpdateIntrhmtRcFrom.tsx
-// ASD Error Fix: set INTRHMT.RC_FROM for one document, and log the change in ASD_FIX.
+// UpdateIntrhmtInpodmtStatus.tsx
+// ASD Error Fix - MITFIN: set STATUS to 1 in INTRHMT (by doc no) and INPODMT (by batch id = the
+// same document no), and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -7,29 +8,30 @@ import { useUser } from "../../../contexts/UserContext";
 import { inputClass, isValidAsdNo, labelClass, maroon, maroonGrad, postAsdFix, SUCCESS_TOAST, countOf } from "../asdFixShared";
 import AsdFixSuccess from "../AsdFixSuccess";
 
-type IntrhmtRcFromResult = {
+type IntrhmtInpodmtStatusResult = {
   AsdFixId: number;
   AsdNo: number;
-  RcFrom: number;
+  PreviousIntrhmtStatus: string;
+  PreviousInpodmtStatus: string;
   DocumentNo: string;
-  RowsUpdated: number;
+  Status: number;
+  IntrhmtRowsUpdated: number;
+  InpodmtRowsUpdated: number;
   PfNo: string;
   UserId: string;
 };
 
-const UpdateIntrhmtRcFrom: React.FC = () => {
+const UpdateIntrhmtInpodmtStatus: React.FC = () => {
   const { user } = useUser();
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [rcFrom, setRcFrom] = useState("");
   const [documentNo, setDocumentNo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lastResult, setLastResult] = useState<IntrhmtRcFromResult | null>(null);
+  const [lastResult, setLastResult] = useState<IntrhmtInpodmtStatusResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!/^\d{1,15}$/.test(rcFrom.trim())) return "Enter RC From as a whole number.";
     if (!documentNo.trim()) return "Enter the document number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
@@ -44,18 +46,16 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
 
     setSaving(true);
     try {
-      const result = await postAsdFix<IntrhmtRcFromResult>("intrhmtrcfrom", {
+      const result = await postAsdFix<IntrhmtInpodmtStatusResult>("intrhmtinpodmtstatus", {
         asdNo: asdNo.trim(),
-        rcFrom: rcFrom.trim(),
         documentNo: documentNo.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(SUCCESS_TOAST);
-      setRcFrom("");
       setDocumentNo("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "RC From could not be changed.");
+      toast.error(err instanceof Error ? err.message : "The INTRHMT/INPODMT status could not be updated.");
     } finally {
       setSaving(false);
     }
@@ -63,23 +63,22 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setRcFrom("");
     setDocumentNo("");
     setLastResult(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">
-      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT RC From</h2>
+      <h2 className={`text-xl font-bold mb-4 ${maroon}`}>Update INTRHMT/INPODMT Status</h2>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="intrhmt-asd-no" className={labelClass}>
+            <label htmlFor="intrhmt-inpodmt-asd-no" className={labelClass}>
               ASD No. <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
-              id="intrhmt-asd-no"
+              id="intrhmt-inpodmt-asd-no"
               required
               aria-required="true"
               type="text"
@@ -91,21 +90,9 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="intrhmt-rc-from" className={labelClass}>RC From</label>
+            <label htmlFor="intrhmt-inpodmt-doc-no" className={labelClass}>Document No</label>
             <input
-              id="intrhmt-rc-from"
-              type="text"
-              inputMode="numeric"
-              maxLength={15}
-              value={rcFrom}
-              onChange={(e) => setRcFrom(e.target.value.replace(/\D/g, ""))}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="intrhmt-doc-no" className={labelClass}>Document No</label>
-            <input
-              id="intrhmt-doc-no"
+              id="intrhmt-inpodmt-doc-no"
               type="text"
               maxLength={30}
               value={documentNo}
@@ -114,6 +101,9 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
             />
           </div>
         </div>
+        <p className="mt-3 text-xs text-gray-600">
+          Sets the status to 1 for this document in INTRHMT and for its batch in INPODMT.
+        </p>
 
         <div className="flex justify-end gap-2 mt-4">
           <button
@@ -138,13 +128,23 @@ const UpdateIntrhmtRcFrom: React.FC = () => {
 
       {lastResult && (
         <AsdFixSuccess
-          message={`RC From for document ${lastResult.DocumentNo} has been updated.`}
-          changes={[{ label: "RC From", value: lastResult.RcFrom }]}
-          summary={[`${countOf(lastResult.RowsUpdated, "record")} updated successfully.`]}
+          message={`The status of document ${lastResult.DocumentNo} has been set to ${lastResult.Status}.`}
+          changes={[
+            { label: "INTRHMT Status", previous: lastResult.PreviousIntrhmtStatus, value: lastResult.Status },
+            {
+              label: "INPODMT Status",
+              previous: lastResult.PreviousInpodmtStatus,
+              value: lastResult.InpodmtRowsUpdated > 0 ? lastResult.Status : "No record",
+            },
+          ]}
+          summary={[
+            `${countOf(lastResult.IntrhmtRowsUpdated, "INTRHMT record")} and ${countOf(lastResult.InpodmtRowsUpdated, "INPODMT record")} updated successfully.`,
+          ]}
+          note={lastResult.InpodmtRowsUpdated === 0 ? "No INPODMT record was found for this document, so only INTRHMT was changed." : undefined}
         />
       )}
     </div>
   );
 };
 
-export default UpdateIntrhmtRcFrom;
+export default UpdateIntrhmtInpodmtStatus;
