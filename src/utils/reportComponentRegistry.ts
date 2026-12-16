@@ -77,7 +77,8 @@ import ChequeCancellationDivisionReport from "../mainTopics/CashBook/ChequeCance
 import ChequeDetailsInquiryReport from "../mainTopics/CashBook/ChequeDetailsInquiryReport.tsx";
 import InquiryCashBookUnpostedCancelReport from "../mainTopics/CashBook/InquiryCashBookUnpostedCancelReport.tsx";
 import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCashBookInquiryReport.tsx";
-import CashBookCCReport from "../mainTopics copy/CashBook/CashBookCCReport.tsx";
+import CashBookCCReport from "../mainTopics/CashBook/CashBookCCReport.tsx";
+import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
 
 // General reports
 import ActiveCustomersSalesByTariff from "../mainTopics/general/ActiveCustomersSalesByTariff";
@@ -278,6 +279,8 @@ import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryR
 import BranchPendingDocInquiryReport from "../mainTopics/Common/BranchPendingDocInquiryReport.tsx";
 import MaterialRequisitionWithIssueDetailsReport from "../mainTopics/Common/MaterialRequisitionWithIssueDetailsReport .tsx";
 import CCDocInquiryPendingReport from "../mainTopics/Common/CCDocInquiryPendingReport.tsx";
+import PayslipInquiry from "../mainTopics/Common/PayslipInquiry.tsx";
+import DocInquiryUnpost from "../mainTopics/Common/DocInquiryUnpost.tsx";
 import InquiryCashBookReport from "../mainTopics/Common/InquiryCashBookReport.tsx";
 import InquiryChequeRunReport from "../mainTopics/Common/InquiryCheckRunReport.tsx";
 import InquiryGeneralLedgerReport from "../mainTopics/Common/InquiryGeneralLedgerReport.tsx";
@@ -298,6 +301,32 @@ import GlInquiryByDocReport from "../mainTopics/GeneralLedger/GlInquiryByDocRepo
 //Commercial Reports
 import CommercialEstimateDetails from "../mainTopics/Commercial/CommercialEstimateDetails.tsx";
 import SPSStatusReport from "../mainTopics/Commercial/SPSStatusReport.tsx";
+
+//ASD Error Fix - MIDFIN
+import StatusChange from "../mainTopics/ASDErrorFix/MIDFIN/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MIDFIN/UpdateInwrhmtmStatus.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtRcFrom.tsx";
+import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MIDFIN/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MIDFIN/UpdateIntrhmtExpSubAc.tsx";
+import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MIDFIN/UpdatePctrxRevisionNo.tsx";
+
+//ASD Error Fix - FIFO
+import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/FIFO/UpdateQtyOnHandInwrhmtm.tsx";
+import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/FIFO/ChangeFifoWarehouseCode.tsx";
+
+//ASD Error Fix - SMC
+import CancelReturnChequePiv from "../mainTopics/ASDErrorFix/SMC/CancelReturnChequePiv.tsx";
+import CorrectChequeNoPiv from "../mainTopics/ASDErrorFix/SMC/CorrectChequeNoPiv.tsx";
+import CancelPiv from "../mainTopics/ASDErrorFix/SMC/CancelPiv.tsx";
+import CancelDeletedPiv from "../mainTopics/ASDErrorFix/SMC/CancelDeletedPiv.tsx";
+import CancelRefundRequestPiv from "../mainTopics/ASDErrorFix/SMC/CancelRefundRequestPiv.tsx";
+import EstimateStatusChange from "../mainTopics/ASDErrorFix/SMC/EstimateStatusChange.tsx";
+import JobStatusChange from "../mainTopics/ASDErrorFix/SMC/JobStatusChange.tsx";
+import UpdateUserLevel from "../mainTopics/ASDErrorFix/SMC/UpdateUserLevel.tsx";
+import DeleteJobNo from "../mainTopics/ASDErrorFix/SMC/DeleteJobNo.tsx";
+import UpdateCategoryCode from "../mainTopics/ASDErrorFix/SMC/UpdateCategoryCode.tsx";
+
+//Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
@@ -431,6 +460,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"inquiry cash book unpost and cancellation": InquiryCashBookUnpostedCancelReport,
 	"province wise cash book details inquiry": ProvinceWiseCashBookInquiryReport,
 	"cost center wise selected payee within date range": CashBookCCReport,
+	"cost center wise bank slip": CostCenterBankSlip,
 	"cost center wise supplier master": CCSupplierMaster,
 
 	// General reports
@@ -691,6 +721,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"branch province pending document inquiry": BranchPendingDocInquiryReport,
 	"material requisition with issue details": MaterialRequisitionWithIssueDetailsReport,
 	"cost center document inquiry pending": CCDocInquiryPendingReport,
+	"payslip inquiry": PayslipInquiry,
+	"cost center wise document inquiry not post": DocInquiryUnpost,
 	"inquiry cash book pending cancellation": InquiryCashBookReport,
 	"inquiry cheque run": InquiryChequeRunReport,
 	"inquiry general ledger": InquiryGeneralLedgerReport,
@@ -711,6 +743,30 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//Commercial Reports
 	"commercial estimate details": CommercialEstimateDetails,
 	"status report - sps": SPSStatusReport,
+
+	//ASD Error Fix - MIDFIN
+	"status change": StatusChange,
+	"update inwrhmtm table status": UpdateInwrhmtmStatus,
+	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
+	"update gltrnsit table gen": UpdateGltrnsitGen,
+	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
+	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
+
+	//ASD Error Fix - FIFO
+	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
+	"change fifo warehouse code": ChangeFifoWarehouseCode,
+
+	//ASD Error Fix - SMC
+	"cancel return cheque in piv": CancelReturnChequePiv,
+	"correct cheque no in piv": CorrectChequeNoPiv,
+	"cancel piv": CancelPiv,
+	"cancel deleted piv": CancelDeletedPiv,
+	"cancel refund request piv": CancelRefundRequestPiv,
+	"estimate status change": EstimateStatusChange,
+	"job status change": JobStatusChange,
+	"update user level": UpdateUserLevel,
+	"delete job no": DeleteJobNo,
+	"update category code": UpdateCategoryCode,
 };
 
 /**
@@ -724,6 +780,29 @@ export const getReportComponent = (normalizedReportName: string): ComponentType 
 const normalizeForLooseLookup = (value: string): string =>
 	value.replace(/[^a-z0-9]+/g, "").toLowerCase();
 
+// Screens that change data must only open for their exact report name,
+// never through the partial matching below.
+const EXACT_MATCH_ONLY = new Set<string>([
+	"status change",
+	"update inwrhmtm table status",
+	"change fifo warehouse code",
+	"update intrhmt rc-from",
+	"update gltrnsit table gen",
+  "update quantity on hand in inwrhmtm",
+	"update intrhmt table sub account and exp code",
+	"update table pctrxdtt / pctrxdmt revision no",
+	"cancel return cheque in piv",
+	"correct cheque no in piv",
+	"cancel piv",
+	"cancel deleted piv",
+	"cancel refund request piv",
+	"estimate status change",
+	"job status change",
+	"update user level",
+	"delete job no",
+	"update category code",
+]);
+
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {
 	const query = normalizeForLooseLookup(normalizedReportName);
 	if (!query) {
@@ -736,6 +815,7 @@ export const getReportComponentLoose = (normalizedReportName: string): Component
 	let bestLength = -1;
 
 	for (const [key, component] of Object.entries(reportComponentRegistry)) {
+		if (EXACT_MATCH_ONLY.has(key)) continue;
 		const normalizedKey = normalizeForLooseLookup(key);
 		if (!normalizedKey) continue;
 		if (normalizedKey === query) {

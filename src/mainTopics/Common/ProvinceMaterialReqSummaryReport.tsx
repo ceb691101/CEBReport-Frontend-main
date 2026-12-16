@@ -550,7 +550,7 @@ const ProvinceMaterialReqSummaryReport: React.FC = () => {
 			{/* ────── REPORT MODAL ────── */}
 			{showReport && selectedProvince && (
 				<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/90 print:static print:inset-auto print:p-0 print:bg-white">
-					<div className="relative bg-white w-[95vw] sm:w-[85vw] md:w-[75vw] lg:w-[65vw] xl:w-[55vw] max-w-4xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden mt-20 md:mt-32 lg:mt-40 lg:ml-64 mx-auto print:relative print:w-full print:max-w-none print:rounded-none print:shadow-none print:border-none print:overflow-visible">
+					<div className={`relative bg-white w-[95vw] sm:w-[90vw] md:w-[85vw] lg:w-[80vw] xl:w-[75vw] max-w-7xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden mt-20 lg:ml-64 mx-auto print:relative print:w-full print:max-w-none print:rounded-none print:shadow-none print:border-none print:overflow-visible ${reportLoading ? "min-h-[300px]" : ""}`}>
 						{reportLoading && (
 							<div className="absolute inset-0 bg-white/95 z-50 flex flex-col items-center justify-center gap-4">
 								<div className="animate-spin rounded-full h-16 w-16 border-b-4 border-[#7A0000]"></div>
@@ -563,7 +563,7 @@ const ProvinceMaterialReqSummaryReport: React.FC = () => {
 							</div>
 						)}
 						{!reportLoading && reportData.length > 0 && (
-							<div className="p-2 md:p-2 max-h-[80vh] overflow-y-auto print:p-0 print:max-h-none print:overflow-visible print:mt-10 print:ml-12">
+							<div className="p-2 md:p-2 max-h-[calc(100vh-7.5rem)] overflow-y-auto print:p-0 print:max-h-none print:overflow-visible print:mt-10 print:ml-12">
 								<div className="flex justify-end gap-3 mb-6 md:mb-8 print:hidden">
 									<button
 										onClick={downloadCSV}
