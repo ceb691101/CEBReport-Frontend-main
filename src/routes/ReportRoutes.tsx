@@ -37,7 +37,7 @@ import Common from "../pages/Common";
 import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
 import Commercial from "../pages/Commercial";
-import ASDErrorFixMIDFIN from "../pages/ASDErrorFixMIDFIN";
+import ASDErrorFixMITFIN from "../pages/ASDErrorFixMITFIN";
 import ASDErrorFixFIFO from "../pages/ASDErrorFixFIFO";
 import ASDErrorFixSMC from "../pages/ASDErrorFixSMC";
 import { useUser } from "../contexts/UserContext";
@@ -384,10 +384,10 @@ const ReportRoutes = () => (
 		/>
 
 		<Route
-			path="/report/asd-error-fix-midfin"
+			path="/report/asd-error-fix-mitfin"
 			element={
 				<Layout>
-					<ASDErrorFixMIDFIN />
+					<ASDErrorFixMITFIN />
 				</Layout>
 			}
 		/>

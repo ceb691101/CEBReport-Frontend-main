@@ -11,6 +11,8 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type JobStatusChangeResult = {
   AsdFixId: number;
   AsdNo: number;
+  PreviousPcesthmtStatus: string;
+  PreviousDashboardStatus: string;
   ProjectNo: string;
   Status: number;
   PcesthmtRowsUpdated: number;
@@ -127,7 +129,10 @@ const JobStatusChange: React.FC = () => {
       {lastResult && (
         <AsdFixSuccess
           message={`The status of job ${lastResult.ProjectNo} has been changed.`}
-          changes={[{ label: "Status", value: lastResult.Status }]}
+          changes={[
+            { label: "Job Status", previous: lastResult.PreviousPcesthmtStatus, value: lastResult.Status },
+            { label: "Dashboard Status", previous: lastResult.PreviousDashboardStatus, value: lastResult.DashboardRowsUpdated > 0 ? lastResult.Status : "No record" },
+          ]}
           summary={[`${countOf(lastResult.PcesthmtRowsUpdated, "job record")} and ${countOf(lastResult.DashboardRowsUpdated, "dashboard record")} updated successfully.`]}
           note={lastResult.DashboardRowsUpdated === 0 ? "No dashboard record was found for this job, so only the job was changed." : undefined}
         />
