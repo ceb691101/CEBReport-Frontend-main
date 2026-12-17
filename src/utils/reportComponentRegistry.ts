@@ -132,6 +132,7 @@ import QuantityOnHandGradeCodewise from "../mainTopics/inventory/QuantityOnHandG
 import JobCardInfo from "../mainTopics/JobCards/JobCardInfo";
 import JobCardMaterials from "../mainTopics/JobCards/JobCardMaterials";
 import JobSearchOrdinary from "../mainTopics/JobCards/JobSearchOrdinary";
+import JobDetailsReport from "../mainTopics/JobCards/JobDetailsReport.tsx";
 
 // Ledger Card reports
 import LedgerCardReport from "../mainTopics/LedgerCard/LedgerCardReport";
@@ -265,6 +266,7 @@ import SmcLineDetailsRegionReport from "../mainTopics/SMC-ManagementInfo/SmcLine
 import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobProgress.tsx";
 import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
 import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
+import ProvinceWisePendingEstimationReport from "../mainTopics/SMC-ManagementInfo/ProvinceWisePendingEstimationReport.tsx";
 
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
@@ -539,6 +541,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"job card details": JobCardInfo,
 	"job card material details": JobCardMaterials,
 	"job search ordinary": JobSearchOrdinary,
+	"job details": JobDetailsReport,
 
 	// Ledger Card reports
 	"ledger card with subaccounts": LedgerCardReport,
@@ -711,6 +714,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost paid job progress": CostPaidJobProgress,
 	"smc connection summary": SMCConnectionSummaryReport,
 	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
+	"province wise pending estimation": ProvinceWisePendingEstimationReport,
 
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
@@ -796,7 +800,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"change fifo warehouse code",
 	"update intrhmt rc-from",
 	"update gltrnsit table gen",
-  "update quantity on hand in inwrhmtm",
+	"update quantity on hand in inwrhmtm",
 	"update intrhmt table sub account and exp code",
 	"update table pctrxdtt / pctrxdmt revision no",
 	"update pcestdmt table (set requested qty  0  requested cost  0)",
