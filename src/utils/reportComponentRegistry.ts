@@ -131,6 +131,7 @@ import QuantityOnHandGradeCodewise from "../mainTopics/inventory/QuantityOnHandG
 import JobCardInfo from "../mainTopics/JobCards/JobCardInfo";
 import JobCardMaterials from "../mainTopics/JobCards/JobCardMaterials";
 import JobSearchOrdinary from "../mainTopics/JobCards/JobSearchOrdinary";
+import JobDetailsReport from "../mainTopics/JobCards/JobDetailsReport.tsx";
 
 // Ledger Card reports
 import LedgerCardReport from "../mainTopics/LedgerCard/LedgerCardReport";
@@ -538,6 +539,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"job card details": JobCardInfo,
 	"job card material details": JobCardMaterials,
 	"job search ordinary": JobSearchOrdinary,
+	"job details": JobDetailsReport,
 
 	// Ledger Card reports
 	"ledger card with subaccounts": LedgerCardReport,
@@ -796,7 +798,7 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"change fifo warehouse code",
 	"update intrhmt rc-from",
 	"update gltrnsit table gen",
-  "update quantity on hand in inwrhmtm",
+	"update quantity on hand in inwrhmtm",
 	"update intrhmt table sub account and exp code",
 	"update table pctrxdtt / pctrxdmt revision no",
 	"update pcestdmt table (set requested qty  0  requested cost  0)",
