@@ -1,9 +1,10 @@
 import React from "react";
 import { VariableSolarDataModel } from "./pucslTypes.ts";
-import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
+import { formatNumber } from "./pucslUtils.ts";
 
 interface Props {
     data: VariableSolarDataModel[];
+    showNetType?: boolean;
 }
 
 const CAPACITY_GROUPS = [
@@ -14,7 +15,7 @@ const CAPACITY_GROUPS = [
     "Aggregator Scheme",
 ];
 
-const VariableSolarTable: React.FC<Props> = ({ data }) => {
+const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
     if (!data.length) {
         return <div className="text-center py-8 text-gray-500">No data available</div>;
     }
@@ -42,21 +43,17 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
     const totalCustAggregator = data.reduce((sum, item) => sum + (item.NoOfCustomersAggregator || 0), 0);
     const totalKwhAggregator = data.reduce((sum, item) => sum + (item.KwhUnitsAggregator || 0), 0);
     const totalPaidAggregator = data.reduce((sum, item) => sum + (item.PaidAmountAggregator || 0), 0);
-    const journalTotals = sumJournalColumns(data);
-
     return (
         <table className="w-full border-collapse text-xs">
             <thead className="bg-gray-200 sticky top-0">
                 {/* Row 1 — capacity range group headers */}
                 <tr>
+                    {showNetType && <th className={th} rowSpan={2}>Net Type</th>}
                     <th className={th} rowSpan={2}>Tariff Category</th>
                     <th className={th} rowSpan={2}>Year</th>
                     <th className={th} rowSpan={2}>Month</th>
                     {CAPACITY_GROUPS.map((label) => (
                         <th key={label} className={th} colSpan={3}>{label}</th>
-                    ))}
-                    {journalTotalColumns.map((label) => (
-                        <th key={label} scope="col" className={th} rowSpan={2}>{label}</th>
                     ))}
                 </tr>
                 {/* Row 2 — sub-headers per group */}
@@ -73,6 +70,11 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
             <tbody>
                 {data.map((item, index) => (
                     <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                        {showNetType && (
+                            <td className="border border-gray-300 px-2 py-1 font-medium whitespace-nowrap">
+                                {item.NetType || "-"}
+                            </td>
+                        )}
                         <td className="border border-gray-300 px-2 py-1 font-medium">{item.Category}</td>
                         <td className={`${td} whitespace-nowrap`}>{item.Year}</td>
                         <td className={`${td} whitespace-nowrap`}>{item.Month}</td>
@@ -96,14 +98,12 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
                         <td className={td}>{item.NoOfCustomersAggregator.toLocaleString("en-US")}</td>
                         <td className={td}>{formatNumber(item.KwhUnitsAggregator)}</td>
                         <td className={td}>{formatNumber(item.PaidAmountAggregator)}</td>
-                        <td className={td}>{formatNumber(item.JournalAmount)}</td>
-                        <td className={td}>{formatJournalUnits(item.JournalUnits)}</td>
                     </tr>
                 ))}
             </tbody>
             <tfoot className="bg-gray-200 font-bold sticky bottom-0">
                 <tr>
-                    <td className="border border-gray-300 px-2 py-1 text-center font-bold" colSpan={3}>Total</td>
+                    <td className="border border-gray-300 px-2 py-1 text-center font-bold" colSpan={showNetType ? 4 : 3}>Total</td>
                     {/* 0–20 kW */}
                     <td className={td}>{totalCust0To20.toLocaleString("en-US")}</td>
                     <td className={td}>{formatNumber(totalKwh0To20)}</td>
@@ -124,8 +124,6 @@ const VariableSolarTable: React.FC<Props> = ({ data }) => {
                     <td className={td}>{totalCustAggregator.toLocaleString("en-US")}</td>
                     <td className={td}>{formatNumber(totalKwhAggregator)}</td>
                     <td className={`${td} text-red-900`}>{formatNumber(totalPaidAggregator)}</td>
-                    <td className={td}>{formatNumber(journalTotals.amount)}</td>
-                    <td className={td}>{formatJournalUnits(journalTotals.units)}</td>
                 </tr>
             </tfoot>
         </table>

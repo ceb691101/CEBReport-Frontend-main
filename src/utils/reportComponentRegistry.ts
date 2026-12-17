@@ -77,7 +77,7 @@ import ChequeCancellationDivisionReport from "../mainTopics/CashBook/ChequeCance
 import ChequeDetailsInquiryReport from "../mainTopics/CashBook/ChequeDetailsInquiryReport.tsx";
 import InquiryCashBookUnpostedCancelReport from "../mainTopics/CashBook/InquiryCashBookUnpostedCancelReport.tsx";
 import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCashBookInquiryReport.tsx";
-import CashBookCCReport from "../mainTopics copy/CashBook/CashBookCCReport.tsx";
+import CashBookCCReport from "../mainTopics/CashBook/CashBookCCReport.tsx";
 import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
 
 // General reports
@@ -118,7 +118,10 @@ import IssuesRaisedForJobsReport from "../mainTopics/inventory/Issuesraisedforjo
 import GrnRaisedForPurchasingReport from "../mainTopics/inventory/Grnraisedforpurchasingreport";
 import CcGrnNotGenReport from "../mainTopics/inventory/Ccgrnnotgenreport";
 import BranchGrnNotGenReport from "../mainTopics/inventory/BranchGrnNotGenReport";
+import MaterialFlowProvincialStore from "../mainTopics/inventory/MaterialFlowProvincialStore";
 import MaterialFlowReport from "../mainTopics/inventory/MaterialFlowReport.tsx";
+import MaterialFlowProvStoresReport from "../mainTopics/inventory/MaterialFlowProvStoresReport";
+import IssueJobsMaintEdlReport from "../mainTopics/inventory/IssueJobsMaintEdlReport";
 import MaterialPriceByYear from "../mainTopics/inventory/MaterialPriceByYear";
 import QuantityOnHandLessThanReorderLevel from "../mainTopics/inventory/QuantityOnHandLessThanReorderLevel";
 import IssueSummaryProvinceReport from "../mainTopics/inventory/IssueSummaryProvinceReport";
@@ -129,6 +132,7 @@ import QuantityOnHandGradeCodewise from "../mainTopics/inventory/QuantityOnHandG
 import JobCardInfo from "../mainTopics/JobCards/JobCardInfo";
 import JobCardMaterials from "../mainTopics/JobCards/JobCardMaterials";
 import JobSearchOrdinary from "../mainTopics/JobCards/JobSearchOrdinary";
+import JobDetailsReport from "../mainTopics/JobCards/JobDetailsReport.tsx";
 
 // Ledger Card reports
 import LedgerCardReport from "../mainTopics/LedgerCard/LedgerCardReport";
@@ -262,6 +266,7 @@ import SmcLineDetailsRegionReport from "../mainTopics/SMC-ManagementInfo/SmcLine
 import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobProgress.tsx";
 import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
 import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
+import ProvinceWisePendingEstimationReport from "../mainTopics/SMC-ManagementInfo/ProvinceWisePendingEstimationReport.tsx";
 
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
@@ -272,6 +277,7 @@ import QuantityInactiveFIFO from "../mainTopics/fifo/QuantityInactiveFIFO";
 import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnectionDetailsReport";
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
+import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -313,6 +319,31 @@ import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.t
 import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
 import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/UpdateIntrhmtExpSubAc.tsx";
 import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/UpdatePctrxRevisionNo.tsx";
+//ASD Error Fix - MITFIN
+import StatusChange from "../mainTopics/ASDErrorFix/MITFIN/StatusChange.tsx";
+import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateInwrhmtmStatus.tsx";
+import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtRcFrom.tsx";
+import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/MITFIN/UpdateGltrnsitGen.tsx";
+import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtExpSubAc.tsx";
+import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/MITFIN/UpdatePctrxRevisionNo.tsx";
+import UpdatePcestdmtReturnedZero from "../mainTopics/ASDErrorFix/MITFIN/UpdatePcestdmtReturnedZero.tsx";
+import UpdateIntrhmtInpodmtStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateIntrhmtInpodmtStatus.tsx";
+
+//ASD Error Fix - FIFO
+import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/FIFO/UpdateQtyOnHandInwrhmtm.tsx";
+import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/FIFO/ChangeFifoWarehouseCode.tsx";
+
+//ASD Error Fix - SMC
+import CancelReturnChequePiv from "../mainTopics/ASDErrorFix/SMC/CancelReturnChequePiv.tsx";
+import CorrectChequeNoPiv from "../mainTopics/ASDErrorFix/SMC/CorrectChequeNoPiv.tsx";
+import CancelPiv from "../mainTopics/ASDErrorFix/SMC/CancelPiv.tsx";
+import CancelDeletedPiv from "../mainTopics/ASDErrorFix/SMC/CancelDeletedPiv.tsx";
+import CancelRefundRequestPiv from "../mainTopics/ASDErrorFix/SMC/CancelRefundRequestPiv.tsx";
+import EstimateStatusChange from "../mainTopics/ASDErrorFix/SMC/EstimateStatusChange.tsx";
+import JobStatusChange from "../mainTopics/ASDErrorFix/SMC/JobStatusChange.tsx";
+import UpdateUserLevel from "../mainTopics/ASDErrorFix/SMC/UpdateUserLevel.tsx";
+import DeleteJobNo from "../mainTopics/ASDErrorFix/SMC/DeleteJobNo.tsx";
+import UpdateCategoryCode from "../mainTopics/ASDErrorFix/SMC/UpdateCategoryCode.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -492,12 +523,15 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"grn raised by edl for purchasing": GrnRaisedForPurchasingReport,
 	"c/c grn value tv not generated by own cost center": CcGrnNotGenReport,
 	"branch wise grn not generated issues": BranchGrnNotGenReport,
+	"material flow provincial store to all cscs": MaterialFlowProvincialStore,
 	"material price for given year": MaterialPriceByYear,
 	"quantity on hand less than reorder level": QuantityOnHandLessThanReorderLevel,
 	"province wise quantity on hand": ProvinceWiseQuantityOnHand,
 	"provincial quantity on hand cross tab": ProvincialQtyHand,
 	"quantity on hand all region material active online": QtyOnHandAllRegion,
 	"flow report": MaterialFlowReport,
+	"material flow province stores to selected cost center": MaterialFlowProvStoresReport,
+	"issue and issue cancellation jobs maintenance for edl within period": IssueJobsMaintEdlReport,
 	"issue summary province usage": IssueSummaryProvinceReport,
 	"quantity on hand reorder level": QtyOnHandReorderReport,
 	"quantity on hand (all active/inactive) materials (grade code wise)": QuantityOnHandGradeCodewise,
@@ -520,6 +554,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"job card details": JobCardInfo,
 	"job card material details": JobCardMaterials,
 	"job search ordinary": JobSearchOrdinary,
+	"job details": JobDetailsReport,
 
 	// Ledger Card reports
 	"ledger card with subaccounts": LedgerCardReport,
@@ -692,6 +727,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost paid job progress": CostPaidJobProgress,
 	"smc connection summary": SMCConnectionSummaryReport,
 	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
+	"province wise pending estimation": ProvinceWisePendingEstimationReport,
 
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
@@ -702,6 +738,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"bulk connection details": BulkConnectionDetailsReport,
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
+	"construction completed detail report": ConstructionCompletedDetailReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
@@ -719,6 +756,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"material requisition jobwise": MaterialReqJobwiseReport,
 	"no of transactions per cost center": TransactionsPerCostCenterReport,
 	"province wise material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
+	"province material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
 	"province wise material requisition details inquiry": ProvinceMaterialReqDetailReport,
 	"tender document inquiry": TenderDocInquiryReport,
 
@@ -734,15 +772,31 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	//Job Progress Reports
 	"cc documnetinquirysps con": CCDocumnetInquirySPSCon,
 
-	//ASD Error Fix
+	//ASD Error Fix - MITFIN
 	"status change": StatusChange,
 	"update inwrhmtm table status": UpdateInwrhmtmStatus,
-	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
-	"change fifo warehouse code": ChangeFifoWarehouseCode,
 	"update intrhmt rc-from": UpdateIntrhmtRcFrom,
 	"update gltrnsit table gen": UpdateGltrnsitGen,
 	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
 	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
+	"update pcestdmt table (set requested qty  0  requested cost  0)": UpdatePcestdmtReturnedZero,
+	"update intrhmt/inpodmt status": UpdateIntrhmtInpodmtStatus,
+
+	//ASD Error Fix - FIFO
+	"update quantity on hand in inwrhmtm": UpdateQtyOnHandInwrhmtm,
+	"change fifo warehouse code": ChangeFifoWarehouseCode,
+
+	//ASD Error Fix - SMC
+	"cancel return cheque in piv": CancelReturnChequePiv,
+	"correct cheque no in piv": CorrectChequeNoPiv,
+	"cancel piv": CancelPiv,
+	"cancel deleted piv": CancelDeletedPiv,
+	"cancel refund request piv": CancelRefundRequestPiv,
+	"estimate status change": EstimateStatusChange,
+	"job status change": JobStatusChange,
+	"update user level": UpdateUserLevel,
+	"delete job no": DeleteJobNo,
+	"update category code": UpdateCategoryCode,
 };
 
 /**
@@ -764,9 +818,22 @@ const EXACT_MATCH_ONLY = new Set<string>([
 	"change fifo warehouse code",
 	"update intrhmt rc-from",
 	"update gltrnsit table gen",
-  "update quantity on hand in inwrhmtm",
+	"update quantity on hand in inwrhmtm",
 	"update intrhmt table sub account and exp code",
 	"update table pctrxdtt / pctrxdmt revision no",
+	"update pcestdmt table (set requested qty  0  requested cost  0)",
+	"update intrhmzt/inpodmt status",
+	"update intrhmt/inpodmt status",
+	"cancel return cheque in piv",
+	"correct cheque no in piv",
+	"cancel piv",
+	"cancel deleted piv",
+	"cancel refund request piv",
+	"estimate status change",
+	"job status change",
+	"update user level",
+	"delete job no",
+	"update category code",
 ]);
 
 export const getReportComponentLoose = (normalizedReportName: string): ComponentType | null => {

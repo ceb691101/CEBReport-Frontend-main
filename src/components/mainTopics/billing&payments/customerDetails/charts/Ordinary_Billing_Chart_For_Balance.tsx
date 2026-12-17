@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import CustomAreaChart from "../../../../shared/CustomAreaChart";
 import CustomBarChart from "../../../../shared/CustomBarChart";
 import type { OrdinaryCustomerTransDetail } from "../../../../../interfaces/chartTypes";
@@ -8,6 +9,7 @@ type Props = {
 };
 
 const BillingChart3 = ({ data }: Props) => {
+  const navigate = useNavigate();
   const [chartType, setChartType] = useState<"bar" | "area">("bar");
 
   const renderChart = () => {
@@ -141,7 +143,7 @@ const BillingChart3 = ({ data }: Props) => {
                 {data.length} records
               </span>
             </div>
-            <button className="px-4 py-1.5 bg-gradient-to-r from-orange-600 to-orange-700 text-white text-xs font-medium rounded hover:from-orange-700 hover:to-orange-800 focus:ring-1 focus:ring-orange-500/20 focus:outline-none transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-sm hover:shadow flex items-center gap-1 group">
+            <button onClick={() => navigate("/report/billing-payment/transaction-history")} className="px-4 py-1.5 bg-gradient-to-r from-orange-600 to-orange-700 text-white text-xs font-medium rounded hover:from-orange-700 hover:to-orange-800 focus:ring-1 focus:ring-orange-500/20 focus:outline-none transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-sm hover:shadow flex items-center gap-1 group">
               <svg
                 className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                 fill="none"

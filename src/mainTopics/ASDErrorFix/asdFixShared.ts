@@ -8,6 +8,12 @@ export const inputClass =
   "px-3 py-1.5 w-full rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A0000] transition text-sm disabled:bg-gray-100 disabled:text-gray-500";
 export const labelClass = `block text-xs font-bold ${maroon} mb-1`;
 
+/** "1 record" / "3 records": a count with its noun, for the success messages. */
+export const countOf = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+/** Message shown in the toast after any ASD fix is saved. */
+export const SUCCESS_TOAST = "Update completed successfully!";
+
 /** True for a whole number from 1 to 999999 (ASD_FIX.ASD_NO is NUMBER(6)). */
 export const isValidAsdNo = (value: string): boolean => /^\d{1,6}$/.test(value.trim()) && Number(value) >= 1;
 

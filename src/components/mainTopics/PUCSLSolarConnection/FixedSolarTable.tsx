@@ -1,12 +1,13 @@
 import React from "react";
 import { FixedSolarDataModel } from "./pucslTypes.ts";
-import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
+import { formatNumber } from "./pucslUtils.ts";
 
 interface Props {
     data: FixedSolarDataModel[];
+    showNetType?: boolean;
 }
 
-const FixedSolarTable: React.FC<Props> = ({ data }) => {
+const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
     if (!data.length) {
         return <div className="text-center py-8 text-gray-500">No data available</div>;
     }
@@ -23,12 +24,11 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
     const totalKwhAt2706 = data.reduce((sum, item) => sum + (item.KwhAt2706 || 0), 0);
     const totalKwhOthers = data.reduce((sum, item) => sum + (item.KwhOthers || 0), 0);
     const totalPaidAmount = data.reduce((sum, item) => sum + (item.PaidAmount || 0), 0);
-    const journalTotals = sumJournalColumns(data);
-
     return (
         <table className="w-full border-collapse text-xs">
             <thead className="bg-gray-200 sticky top-0">
                 <tr>
+                    {showNetType && <th className={th}>Net Type</th>}
                     <th className={th}>Tariff Category</th>
                     <th className={th}>Year</th>
                     <th className={th}>Month</th>
@@ -41,12 +41,12 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
                     <th className={th}>kWh Purchased at 27.06</th>
                     <th className={th}>kWh Others</th>
                     <th className={th}>Paid Amount (Rs.)</th>
-                    {journalTotalColumns.map((label) => <th key={label} scope="col" className={th}>{label}</th>)}
                 </tr>
             </thead>
             <tbody>
                 {data.map((item, index) => (
                     <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                        {showNetType && <td className={`${td} font-medium whitespace-nowrap`}>{item.NetType || "-"}</td>}
                         <td className={`${td} font-medium`}>{item.Category}</td>
                         <td className={`${td} text-right whitespace-nowrap`}>{item.Year}</td>
                         <td className={`${td} text-right whitespace-nowrap`}>{item.Month}</td>
@@ -59,14 +59,12 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
                         <td className={`${td} text-right`}>{formatNumber(item.KwhAt2706)}</td>
                         <td className={`${td} text-right`}>{formatNumber(item.KwhOthers)}</td>
                         <td className={`${td} text-right font-medium`}>{formatNumber(item.PaidAmount)}</td>
-                        <td className={`${td} text-right`}>{formatNumber(item.JournalAmount)}</td>
-                        <td className={`${td} text-right`}>{formatJournalUnits(item.JournalUnits)}</td>
                     </tr>
                 ))}
             </tbody>
             <tfoot className="bg-gray-200 font-bold sticky bottom-0">
                 <tr>
-                    <td className={`${td} text-center`} colSpan={3}>Total</td>
+                    <td className={`${td} text-center`} colSpan={showNetType ? 4 : 3}>Total</td>
                     <td className={`${td} text-right`}>{totalNoOfCustomers.toLocaleString("en-US")}</td>
                     <td className={`${td} text-right`}>{formatNumber(totalKwhAt1550)}</td>
                     <td className={`${td} text-right`}>{formatNumber(totalKwhAt22)}</td>
@@ -76,8 +74,6 @@ const FixedSolarTable: React.FC<Props> = ({ data }) => {
                     <td className={`${td} text-right`}>{formatNumber(totalKwhAt2706)}</td>
                     <td className={`${td} text-right`}>{formatNumber(totalKwhOthers)}</td>
                     <td className={`${td} text-right text-red-900 font-bold`}>{formatNumber(totalPaidAmount)}</td>
-                    <td className={`${td} text-right`}>{formatNumber(journalTotals.amount)}</td>
-                    <td className={`${td} text-right`}>{formatJournalUnits(journalTotals.units)}</td>
                 </tr>
             </tfoot>
         </table>

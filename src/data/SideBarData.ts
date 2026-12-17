@@ -81,17 +81,13 @@ export type SidebarResult = {
 
 const USER_ROLE_ENDPOINTS = [
   "/misapi/api/userrole",
-  "http://localhost:44381/api/userrole"
+  ...(import.meta.env.DEV ? ["http://localhost:44381/api/userrole"] : []),
 ];
 
 const ROLE_REPORTS_ENDPOINTS = [
   "/misapi/api/reprolereports/get",
-  "http://localhost:44381/api/reprolereports/get"
+  ...(import.meta.env.DEV ? ["http://localhost:44381/api/reprolereports/get"] : []),
 ];
-
-// const ROLE_REPORTS_ENDPOINTS = [
-//   "http://localhost:44381/api/reprolereports/get",
-// ];
 
 export const DEFAULT_CATEGORY_CONFIG: CategoryConfig = {
   icon: TbReportAnalytics,
@@ -118,6 +114,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Solar Information Billing": { icon: GiSolarPower, path: "/report/solar-information" },
   "Solar Information - Jobs": { icon: GiSolarPower, path: "/report/SolarInformationJobs" },
   "PUCSL/LISS": { icon: GiSolarPower, path: "/report/pucsl-liss" },
+  "pucsl testing": { icon: GiSolarPower, path: "/report/pucsl-testing" },
   Inventory: { icon: MdInventory2, path: "/report/inventory" },
   "Trial Balance": { icon: FaBalanceScale, path: "/report/trialBalance" },
   "Income & Expenditure": { icon: FaArrowDownShortWide, path: "/report/IncomeExpenditure" },
@@ -133,7 +130,10 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Transmission Billing": { icon: MdPower, path: "/report/transmission-billing" },
   "Solar Religious Purpose (SRP)": { icon: GiSolarPower, path: "/report/SRP" },
   "Physical Verification - FIFO": { icon: TbReportAnalytics, path: "/report/PhysicalVerification/FIFO" },
-  "ASD Error Fix": { icon: MdBuild, path: "/report/asd-error-fix" },
+  "Construction New": { icon: MdBuild, path: "/report/construction-new" },
+  "ASD Error Fix - MITFIN": { icon: MdBuild, path: "/report/asd-error-fix-mitfin" },
+  "ASD Error Fix - FIFO": { icon: MdBuild, path: "/report/asd-error-fix-fifo" },
+  "ASD Error Fix - SMC": { icon: MdBuild, path: "/report/asd-error-fix-smc" },
 };
 
 export const normalizeCategoryKey = (value: string): string =>
@@ -303,7 +303,6 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     if (!categoryName || !reportName) {
       continue;
     }
-
     if (!grouped.has(categoryName)) {
       grouped.set(categoryName, []);
     }
@@ -411,7 +410,9 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
   topics.sort((a, b) => {
     const aIsDashboard = a.name.toLowerCase() === "dashboard" || a.path.toLowerCase() === "/dashboard";
     const bIsDashboard = b.name.toLowerCase() === "dashboard" || b.path.toLowerCase() === "/dashboard";
-    
+    const aIsPucslTesting = a.name.trim().toLowerCase() === "pucsl testing";
+    const bIsPucslTesting = b.name.trim().toLowerCase() === "pucsl testing";
+
     const aIsReportCatalog = a.name.toLowerCase() === "report catalog" || a.name.toLowerCase() === "all reports" || a.path.toLowerCase() === "/report/report-catalog";
     const bIsReportCatalog = b.name.toLowerCase() === "report catalog" || b.name.toLowerCase() === "all reports" || b.path.toLowerCase() === "/report/report-catalog";
 
@@ -431,11 +432,34 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return 1;
     }
 
-    // ASD Error Fix always comes last
+    // Keep PUCSL Testing at the bottom, after ASD Error Fix.
+    if (aIsPucslTesting && !bIsPucslTesting) {
+      return 1;
+    }
+    if (!aIsPucslTesting && bIsPucslTesting) {
+      return -1;
+    }
+
+    // Keep ASD Error Fix immediately before PUCSL Testing.
     const aIsAsdErrorFix = a.path.toLowerCase() === "/report/asd-error-fix";
     const bIsAsdErrorFix = b.path.toLowerCase() === "/report/asd-error-fix";
     if (aIsAsdErrorFix !== bIsAsdErrorFix) {
       return aIsAsdErrorFix ? 1 : -1;
+    }
+
+    // The ASD Error Fix categories always come last: MITFIN, FIFO, then SMC.
+    const asdRank = (path: string): number => {
+      const p = path.toLowerCase();
+      if (p === "/report/asd-error-fix-mitfin") return 1;
+      if (p === "/report/asd-error-fix-fifo") return 2;
+      if (p === "/report/asd-error-fix-smc") return 3;
+      return 0;
+    };
+
+    const aAsdRank = asdRank(a.path);
+    const bAsdRank = asdRank(b.path);
+    if (aAsdRank !== bAsdRank) {
+      return aAsdRank - bAsdRank;
     }
 
     // If both are Dashboard or both are Report Catalog, maintain their relative order
@@ -499,7 +523,6 @@ const fetchJsonFromCandidates = async <T>(urls: string[]): Promise<ApiEnvelope<T
 
 export const loadRoleBasedSidebarData = async (epfNo: string): Promise<SidebarResult> => {
   const trimmedEpfNo = epfNo.trim();
-
   if (!trimmedEpfNo) {
     return {
       data: buildTopics([]),

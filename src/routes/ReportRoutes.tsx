@@ -1,8 +1,10 @@
-import {Route} from "react-router-dom";
+import {useEffect, useState} from "react";
+import {Navigate, Route} from "react-router-dom";
 import Layout from "../Layout";
 import General from "../pages/General";
 import Analysis from "../pages/Analysis";
 import PucslLiss from "../pages/PucslLiss";
+import PUCSLTesting from "../mainTopics/PUCSL/PUCSLTesting";
 import Inventory from "../pages/Inventory";
 import Collections from "../pages/Collections";
 import TrialBalance from "../pages/TrialBalance";
@@ -32,12 +34,54 @@ import ReportCatalog from "../pages/ReportCatalog";
 import SMCManagementInfo from "../pages/SMCManagementInfo";
 import FIFO from "../pages/FIFO";
 import Construction from "../pages/Construction";
+import ConstructionNew from "../pages/ConstructionNew";
 import Common from "../pages/Common";
 import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
 import Commercial from "../pages/Commercial";
-import ASDErrorFix from "../pages/ASDErrorFix";
+import ASDErrorFixMITFIN from "../pages/ASDErrorFixMITFIN";
+import ASDErrorFixFIFO from "../pages/ASDErrorFixFIFO";
+import ASDErrorFixSMC from "../pages/ASDErrorFixSMC";
+import { useUser } from "../contexts/UserContext";
+import { loadRoleBasedSidebarData } from "../data/SideBarData";
 
+const PucslTestingRoute = () => {
+	const { user } = useUser();
+	const epfNo = user?.Userno?.trim() ?? "";
+	const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+
+	useEffect(() => {
+		let active = true;
+		setHasAccess(null);
+		if (!epfNo) {
+			setHasAccess(false);
+			return () => { active = false; };
+		}
+
+		void loadRoleBasedSidebarData(epfNo).then(({ data }) => {
+			if (active) {
+				setHasAccess(data.some((topic) => topic.path.toLowerCase() === "/report/pucsl-testing"));
+			}
+		}).catch(() => {
+			if (active) setHasAccess(false);
+		});
+
+		return () => { active = false; };
+	}, [epfNo]);
+
+	if (hasAccess === null) {
+		return <div>Checking report access...</div>;
+	}
+	if (!hasAccess) {
+		return <Navigate to="/dashboard" replace />;
+	}
+
+	return (
+		<Layout>
+			<PUCSLTesting />
+		</Layout>
+	);
+};
 
 const ReportRoutes = () => (
 	<>
@@ -112,6 +156,10 @@ const ReportRoutes = () => (
 					<PucslLiss />
 				</Layout>
 			}
+		/>
+		<Route
+			path="/report/pucsl-testing"
+			element={<PucslTestingRoute />}
 		/>
 		<Route
 			path="/report/inventory"
@@ -320,6 +368,15 @@ const ReportRoutes = () => (
 		/>
 
 		<Route
+			path="/report/construction-new"
+			element={
+				<Layout>
+					<ConstructionNew />
+				</Layout>
+			}
+		/>
+
+		<Route
 			path="/report/common"
 			element={
 				<Layout>
@@ -347,10 +404,28 @@ const ReportRoutes = () => (
 		/>
 
 		<Route
-			path="/report/asd-error-fix"
+			path="/report/asd-error-fix-mitfin"
 			element={
 				<Layout>
-					<ASDErrorFix />
+					<ASDErrorFixMITFIN />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/asd-error-fix-fifo"
+			element={
+				<Layout>
+					<ASDErrorFixFIFO />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/asd-error-fix-smc"
+			element={
+				<Layout>
+					<ASDErrorFixSMC />
 				</Layout>
 			}
 		/>

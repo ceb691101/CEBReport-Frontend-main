@@ -1,10 +1,5 @@
-import { postJSON } from "../../../../../helpers/LoginHelper";
-import { Ordinary_CusTransaction_API } from "../../../../../services/BackendServices";
-import {
-  Transaction,
-  CustomerTransactionHistory,
-  RawTransaction,
-} from "../../../../../data/DataTypes";
+import { getCustomerInformationReport } from "../../../../../services/customerInformation";
+import type { CustomerTransactionHistory } from "../../../../../data/DataTypes";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/Store";
 import { useEffect, useState, useRef } from "react";
@@ -34,63 +29,51 @@ const TransactionHistoryReport = () => {
   );
 
   useEffect(() => {
-    if (!acctNo || FbillCycle === undefined || TbillCycle === undefined) {
+    if (!acctNo || !FbillCycle || !TbillCycle) {
       setLoading(false);
       return;
     }
+    const request = new AbortController();
 
     const fetchData = async () => {
       setLoading(true);
       setError(null);
 
       try {
-        const payload = {
-          acctNo: acctNo,
-          FbillCycle: FbillCycle,
-          TbillCycle: TbillCycle,
-        };
-
-        const result = await postJSON(Ordinary_CusTransaction_API, payload);
-
-        const customer = result.customerMasDetail;
-        let transactions = (result.customerTransDetail || []).map(
-          (t: RawTransaction) => ({
-            billMonth: t.yrMnth || t.billCycle || "",
+        const result = await getCustomerInformationReport({ acctNo, FbillCycle, TbillCycle }, request.signal);
+        if (request.signal.aborted) return;
+        const customer = result.ordinaryCustomer;
+        const transactions = result.ordinaryTransactions
+          .filter((t) => Number(t.billCycle) >= FbillCycle && Number(t.billCycle) <= TbillCycle)
+          .map((t) => ({
             billCycle: t.billCycle,
             yrMnth: t.yrMnth || "",
             Days: t.days || "",
             Units: t.units || "",
-            acctNumber: t.acctNumber || "",
             transactionDate: t.transDate || "",
             description: t.transType || "",
             transactionAmount:
               t.transAmt !== undefined && t.transAmt !== null
-                ? t.transAmt.toFixed(2) + (t.balDrCr ? " " + t.balDrCr : "")
+                ? t.transAmt.toFixed(2) + (t.transDrCr ? " " + t.transDrCr : "")
                 : "",
             balance:
               t.balance !== undefined && t.balance !== null
                 ? t.balance.toFixed(2) + (t.balDrCr ? " " + t.balDrCr : "")
                 : "",
-          })
-        );
-
-        transactions = transactions.filter((t: Transaction) => {
-          const cycle = Number(t.billCycle);
-          return !isNaN(cycle) && cycle >= FbillCycle && cycle <= TbillCycle;
-        });
+          }));
 
         setData({
-          accountNumber: customer.acctNumber || "",
-          name: customer.name || "",
-          address: customer.address || "",
-          tariff: customer.tariff || "",
-          area: customer.areaName || "",
-          wlkOdr: customer.wlkOdr || "",
-          met1: customer.met1 || "",
-          met2: customer.met2 || "",
-          met3: customer.met3 || "",
-          province: customer.province || "",
-          netType: customer.netType || "",
+          accountNumber: customer?.acctNumber || acctNo,
+          name: customer?.name || "",
+          address: customer?.address || "",
+          tariff: customer?.tariff || "",
+          area: customer?.areaName || "",
+          wlkOdr: customer?.wlkOdr || "",
+          met1: customer?.met1 || "",
+          met2: customer?.met2 || "",
+          met3: customer?.met3 || "",
+          province: customer?.province || "",
+          netType: customer?.netType || "",
           date: new Date().toLocaleString(), // <-- real-time date here
           balance:
             transactions.length > 0
@@ -98,15 +81,18 @@ const TransactionHistoryReport = () => {
               : "",
           transactions,
         });
-      } catch (error: any) {
-        setError(error.message || "Failed to fetch report data");
-        setData(null);
+      } catch (error) {
+        if (!request.signal.aborted) {
+          setError(error instanceof Error ? error.message : "Failed to fetch report data");
+          setData(null);
+        }
       } finally {
-        setLoading(false);
+        if (!request.signal.aborted) setLoading(false);
       }
     };
 
     fetchData();
+    return () => request.abort();
   }, [acctNo, FbillCycle, TbillCycle]);
 
   // Download as Excel (CSV)
