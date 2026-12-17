@@ -277,6 +277,7 @@ import QuantityInactiveFIFO from "../mainTopics/fifo/QuantityInactiveFIFO";
 import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnectionDetailsReport";
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
+import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -725,6 +726,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"bulk connection details": BulkConnectionDetailsReport,
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
+	"construction completed detail report": ConstructionCompletedDetailReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
@@ -742,6 +744,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"material requisition jobwise": MaterialReqJobwiseReport,
 	"no of transactions per cost center": TransactionsPerCostCenterReport,
 	"province wise material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
+	"province material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
 	"province wise material requisition details inquiry": ProvinceMaterialReqDetailReport,
 	"tender document inquiry": TenderDocInquiryReport,
 
