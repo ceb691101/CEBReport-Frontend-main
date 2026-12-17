@@ -310,15 +310,6 @@ import SPSStatusReport from "../mainTopics/Commercial/SPSStatusReport.tsx";
 //Job Progress Reports
 import CCDocumnetInquirySPSCon from "../mainTopics/JobReportProgress/CCDocumnetInquirySPSCon.tsx";
 
-//ASD Error Fix
-import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
-import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
-import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/UpdateQtyOnHandInwrhmtm.tsx";
-import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
-import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
-import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
-import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/UpdateIntrhmtExpSubAc.tsx";
-import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/UpdatePctrxRevisionNo.tsx";
 //ASD Error Fix - MITFIN
 import StatusChange from "../mainTopics/ASDErrorFix/MITFIN/StatusChange.tsx";
 import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateInwrhmtmStatus.tsx";
