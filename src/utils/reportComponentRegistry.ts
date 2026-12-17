@@ -278,6 +278,7 @@ import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnecti
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
 import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
+import ProgressJobsFundWiseReport from "../mainTopics/Construction/ProgressJobsFundWiseReport.tsx";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -727,6 +728,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
 	"construction completed detail report": ConstructionCompletedDetailReport,
+	"progress jobs fund wise": ProgressJobsFundWiseReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
