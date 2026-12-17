@@ -121,6 +121,7 @@ import BranchGrnNotGenReport from "../mainTopics/inventory/BranchGrnNotGenReport
 import MaterialFlowProvincialStore from "../mainTopics/inventory/MaterialFlowProvincialStore";
 import MaterialFlowReport from "../mainTopics/inventory/MaterialFlowReport.tsx";
 import MaterialFlowProvStoresReport from "../mainTopics/inventory/MaterialFlowProvStoresReport";
+import IssueJobsMaintEdlReport from "../mainTopics/inventory/IssueJobsMaintEdlReport";
 import MaterialPriceByYear from "../mainTopics/inventory/MaterialPriceByYear";
 import QuantityOnHandLessThanReorderLevel from "../mainTopics/inventory/QuantityOnHandLessThanReorderLevel";
 import IssueSummaryProvinceReport from "../mainTopics/inventory/IssueSummaryProvinceReport";
@@ -515,6 +516,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"quantity on hand all region material active online": QtyOnHandAllRegion,
 	"flow report": MaterialFlowReport,
 	"material flow province stores to selected cost center": MaterialFlowProvStoresReport,
+	"issue and issue cancellation jobs maintenance for edl within period": IssueJobsMaintEdlReport,
 	"issue summary province usage": IssueSummaryProvinceReport,
 	"quantity on hand reorder level": QtyOnHandReorderReport,
 	"quantity on hand (all active/inactive) materials (grade code wise)": QuantityOnHandGradeCodewise,

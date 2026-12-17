@@ -129,7 +129,6 @@ const MaterialFlowProvStoresReport: React.FC = () => {
 	}, [searchId, searchName, departments]);
 
 	const validateInputs = (): boolean => {
-		if (!selectedDept) return toast.error("Please select a cost center."), false;
 		if (!materialCode.trim()) return toast.error("Please enter a material code."), false;
 		if (!toCostCenter.trim()) return toast.error("Please enter the 'To Cost Center'."), false;
 		if (!fromDate) return toast.error("Please select 'From Date'"), false;
@@ -139,12 +138,13 @@ const MaterialFlowProvStoresReport: React.FC = () => {
 		return true;
 	};
 
-	const fetchReport = async () => {
+	const fetchReport = async (dept: Department) => {
 		if (!validateInputs()) return;
 
 		const controller = new AbortController();
 		const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
+		setSelectedDept(dept);
 		setReportLoading(true);
 		setReportData([]);
 		setShowReport(true);
@@ -153,7 +153,7 @@ const MaterialFlowProvStoresReport: React.FC = () => {
 			const qs = new URLSearchParams({
 				fromDate,
 				toDate,
-				costCtr: selectedDept!.DeptId,
+				costCtr: dept.DeptId,
 				subAc: toCostCenter.trim(),
 				matCode: materialCode.trim(),
 			});
@@ -175,6 +175,7 @@ const MaterialFlowProvStoresReport: React.FC = () => {
 			if (items.length === 0) {
 				toast.warn("No transactions found for the selected criteria.");
 				setShowReport(false);
+				setSelectedDept(null);
 				return;
 			}
 
@@ -190,6 +191,7 @@ const MaterialFlowProvStoresReport: React.FC = () => {
 				);
 			setReportData([]);
 			setShowReport(false);
+			setSelectedDept(null);
 		} finally {
 			clearTimeout(timeoutId);
 			setReportLoading(false);
@@ -212,6 +214,7 @@ const MaterialFlowProvStoresReport: React.FC = () => {
 	const closeReport = () => {
 		setShowReport(false);
 		setReportData([]);
+		setSelectedDept(null);
 		setReportLoading(false);
 	};
 
@@ -333,19 +336,6 @@ th{background:linear-gradient(to right,#7A0000,#A52A2A);color:#fff;border:1px so
 						<label className={`text-xs font-bold ${maroon} mb-1`}>To Cost Center</label>
 						<input type="text" value={toCostCenter} onChange={(e) => setToCostCenter(e.target.value)} placeholder="e.g. 520.10" className={`${inputCls} w-full md:w-40`} />
 					</div>
-					<div className="flex flex-col">
-						<label className={`text-xs font-bold ${maroon} mb-1`}>Selected Cost Center</label>
-						<div className={`${inputCls} w-full md:w-64 bg-gray-100 truncate`}>
-							{selectedDept ? `${selectedDept.DeptId} / ${selectedDept.DeptName}` : "— select from table below —"}
-						</div>
-					</div>
-					<button
-						onClick={fetchReport}
-						disabled={!selectedDept || !materialCode.trim() || !toCostCenter.trim() || !fromDate || !toDate || reportLoading}
-						className={`px-3 py-1.5 ${maroonGrad} text-white rounded-md text-sm font-medium hover:brightness-110 transition shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1`}
-					>
-						<Eye className="w-3 h-3" /> View
-					</button>
 				</div>
 
 				<div className="flex justify-end mt-4">
@@ -383,31 +373,34 @@ th{background:linear-gradient(to right,#7A0000,#A52A2A);color:#fff;border:1px so
 
 			{!deptLoading && !deptError && filtered.length > 0 && (
 				<>
-					<p className="text-xs text-gray-500 mb-2">Select the cost center (province stores) from the table below.</p>
+					<p className="text-xs text-gray-500 mb-2">Fill in the fields above, then click View next to the cost center (province stores).</p>
 					<div className="overflow-x-auto rounded-lg border border-gray-200">
 						<div className="max-h-[50vh] overflow-y-auto">
 							<table className="w-full table-fixed text-left text-xs md:text-sm">
 								<thead className={`${maroonGrad} text-white sticky top-0`}>
 									<tr>
-										<th className="px-4 py-2 w-1/2">Cost Center Code</th>
+										<th className="px-4 py-2 w-1/4">Cost Center Code</th>
 										<th className="px-4 py-2 w-1/2">Cost Center Name</th>
+										<th className="px-4 py-2 w-1/4 text-center">Action</th>
 									</tr>
 								</thead>
 								<tbody>
 									{paginated.map((dept, i) => (
-										<tr
-											key={dept.DeptId}
-											onClick={() => setSelectedDept(dept)}
-											className={`cursor-pointer ${
-												selectedDept?.DeptId === dept.DeptId
-													? "bg-[#7A0000] text-white"
-													: i % 2
-													? "bg-white hover:bg-gray-100"
-													: "bg-gray-50 hover:bg-gray-100"
-											}`}
-										>
+										<tr key={dept.DeptId} className={i % 2 ? "bg-white" : "bg-gray-50"}>
 											<td className="px-4 py-2 truncate">{dept.DeptId}</td>
 											<td className="px-4 py-2 truncate">{dept.DeptName}</td>
+											<td className="px-4 py-2 text-center">
+												<button
+													onClick={() => fetchReport(dept)}
+													disabled={reportLoading}
+													className={`px-3 py-1 rounded text-xs font-medium hover:brightness-110 transition shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 mx-auto text-white ${
+														selectedDept?.DeptId === dept.DeptId ? "bg-green-600" : maroonGrad
+													}`}
+												>
+													<Eye className="w-3 h-3" />
+													{selectedDept?.DeptId === dept.DeptId ? "Viewing" : "View"}
+												</button>
+											</td>
 										</tr>
 									))}
 								</tbody>
