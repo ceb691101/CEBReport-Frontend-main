@@ -120,6 +120,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Income & Expenditure": { icon: FaArrowDownShortWide, path: "/report/IncomeExpenditure" },
   "Work In Progress": { icon: MdBuild, path: "/report/WorkInProgress" },
   Jobs: { icon: FiBriefcase, path: "/report/jobs" },
+  "Job Progress Reports": { icon: FiBriefcase, path: "/report/job-progress-reports" },
   "Ledger Cards": { icon: FaBookOpen, path: "/report/LedgerCards" },
   "Cash Book": { icon: FaMoneyCheckAlt, path: "/report/CashBook" },
   PIV: { icon: TbReportAnalytics, path: "/report/PIV" },
