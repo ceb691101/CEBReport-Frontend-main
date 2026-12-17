@@ -33,6 +33,7 @@ import ReportCatalog from "../pages/ReportCatalog";
 import SMCManagementInfo from "../pages/SMCManagementInfo";
 import FIFO from "../pages/FIFO";
 import Construction from "../pages/Construction";
+import ConstructionNew from "../pages/ConstructionNew";
 import Common from "../pages/Common";
 import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
@@ -352,6 +353,15 @@ const ReportRoutes = () => (
 			element={
 				<Layout>
 					<Construction />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/construction-new"
+			element={
+				<Layout>
+					<ConstructionNew />
 				</Layout>
 			}
 		/>

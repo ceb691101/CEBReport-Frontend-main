@@ -121,6 +121,7 @@ import BranchGrnNotGenReport from "../mainTopics/inventory/BranchGrnNotGenReport
 import MaterialFlowProvincialStore from "../mainTopics/inventory/MaterialFlowProvincialStore";
 import MaterialFlowReport from "../mainTopics/inventory/MaterialFlowReport.tsx";
 import MaterialFlowProvStoresReport from "../mainTopics/inventory/MaterialFlowProvStoresReport";
+import IssueJobsMaintEdlReport from "../mainTopics/inventory/IssueJobsMaintEdlReport";
 import MaterialPriceByYear from "../mainTopics/inventory/MaterialPriceByYear";
 import QuantityOnHandLessThanReorderLevel from "../mainTopics/inventory/QuantityOnHandLessThanReorderLevel";
 import IssueSummaryProvinceReport from "../mainTopics/inventory/IssueSummaryProvinceReport";
@@ -276,6 +277,7 @@ import QuantityInactiveFIFO from "../mainTopics/fifo/QuantityInactiveFIFO";
 import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnectionDetailsReport";
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
+import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -517,6 +519,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"quantity on hand all region material active online": QtyOnHandAllRegion,
 	"flow report": MaterialFlowReport,
 	"material flow province stores to selected cost center": MaterialFlowProvStoresReport,
+	"issue and issue cancellation jobs maintenance for edl within period": IssueJobsMaintEdlReport,
 	"issue summary province usage": IssueSummaryProvinceReport,
 	"quantity on hand reorder level": QtyOnHandReorderReport,
 	"quantity on hand (all active/inactive) materials (grade code wise)": QuantityOnHandGradeCodewise,
@@ -723,6 +726,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"bulk connection details": BulkConnectionDetailsReport,
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
+	"construction completed detail report": ConstructionCompletedDetailReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
@@ -740,6 +744,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"material requisition jobwise": MaterialReqJobwiseReport,
 	"no of transactions per cost center": TransactionsPerCostCenterReport,
 	"province wise material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
+	"province material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
 	"province wise material requisition details inquiry": ProvinceMaterialReqDetailReport,
 	"tender document inquiry": TenderDocInquiryReport,
 
