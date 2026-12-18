@@ -282,6 +282,7 @@ import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllRep
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
 import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
 import InProgressJobsContractorsJobWiseReport from "../mainTopics/ConstructionNew/InProgressJobs(Contractors_CEB Sites)_JobWise";
+import ProgressJobsFundWiseReport from "../mainTopics/Construction/ProgressJobsFundWiseReport.tsx";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -740,6 +741,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"construction completed": ConstructionCompletedReport,
 	"construction completed detail report": ConstructionCompletedDetailReport,
 	"inprogressjobs(contractor/ceb sites)-jobwise": InProgressJobsContractorsJobWiseReport,
+	"progress jobs fund wise": ProgressJobsFundWiseReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
