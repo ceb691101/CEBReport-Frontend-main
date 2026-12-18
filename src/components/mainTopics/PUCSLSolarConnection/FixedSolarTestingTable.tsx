@@ -5,9 +5,11 @@ import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumn
 interface Props {
     data: FixedSolarTestingModel[];
     showNetType?: boolean;
+    /** Show the Journal Amount / Journal Units columns. Defaults to true (Report 244). */
+    showJournal?: boolean;
 }
 
-const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
+const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false, showJournal = true }) => {
     if (!data.length) {
         return <div className="text-center py-8 text-gray-500">No data available</div>;
     }
@@ -43,7 +45,7 @@ const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
                     <th className={th}>kWh Purchased at 27.06</th>
                     <th className={th}>kWh Others</th>
                     <th className={th}>Paid Amount (Rs.)</th>
-                    {journalTotalColumns.map((label) => <th key={label} scope="col" className={th}>{label}</th>)}
+                    {showJournal && journalTotalColumns.map((label) => <th key={label} scope="col" className={th}>{label}</th>)}
                 </tr>
             </thead>
             <tbody>
@@ -62,8 +64,12 @@ const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
                         <td className={`${td} text-right`}>{formatNumber(item.KwhAt2706)}</td>
                         <td className={`${td} text-right`}>{formatNumber(item.KwhOthers)}</td>
                         <td className={`${td} text-right font-medium`}>{formatNumber(item.PaidAmount)}</td>
-                        <td className={`${td} text-right`}>{formatNumber(item.JournalAmount)}</td>
-                        <td className={`${td} text-right`}>{formatJournalUnits(item.JournalUnits)}</td>
+                        {showJournal && (
+                            <>
+                                <td className={`${td} text-right`}>{formatNumber(item.JournalAmount)}</td>
+                                <td className={`${td} text-right`}>{formatJournalUnits(item.JournalUnits)}</td>
+                            </>
+                        )}
                     </tr>
                 ))}
             </tbody>
@@ -79,8 +85,12 @@ const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
                     <td className={`${td} text-right`}>{formatNumber(totalKwhAt2706)}</td>
                     <td className={`${td} text-right`}>{formatNumber(totalKwhOthers)}</td>
                     <td className={`${td} text-right text-red-900 font-bold`}>{formatNumber(totalPaidAmount)}</td>
-                    <td className={`${td} text-right`}>{formatNumber(journalTotals.amount)}</td>
-                    <td className={`${td} text-right`}>{formatJournalUnits(journalTotals.units)}</td>
+                    {showJournal && (
+                        <>
+                            <td className={`${td} text-right`}>{formatNumber(journalTotals.amount)}</td>
+                            <td className={`${td} text-right`}>{formatJournalUnits(journalTotals.units)}</td>
+                        </>
+                    )}
                 </tr>
             </tfoot>
         </table>
