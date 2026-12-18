@@ -1,3 +1,4 @@
+import { createReportCsvBlob, drawReportPdfTimestamp } from "../../../../utils/reportExport";
 import { useState, type ComponentProps } from "react";
 import { FaFileCsv, FaFilePdf } from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -103,7 +104,7 @@ function TableExportButtons({ title, columns, rows }: TableData) {
     const csv = [headers, ...exportRows()]
       .map((row) => row.map((value) => `"${value.replace(/"/g, '""')}"`).join(","))
       .join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `${fileName}.csv`;
@@ -121,6 +122,7 @@ function TableExportButtons({ title, columns, rows }: TableData) {
         import("jspdf"), import("jspdf-autotable"),
       ]);
       const pdf = new jsPDF({ orientation: "landscape" });
+      drawReportPdfTimestamp(pdf);
       pdf.setProperties({ title });
       pdf.setTextColor(122, 0, 0);
       pdf.text(title, 14, 14);
@@ -218,14 +220,37 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
 
   if (report.reportFormat === "reading-history") return readingTable;
   if (report.reportFormat) {
+    const customer = report.ordinaryCustomer;
     return (
-      <TableSection title={formatTitle(report) ?? "Transaction Details"} allowExport rows={balanceRows} columns={[
+      <>
+        {customer && (
+          <section aria-label="Customer Details" className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <h3 className="mb-3 text-sm font-semibold text-[#7A0000]">Customer Details</h3>
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                ["Account Number", customer.acctNumber],
+                ["Customer Name", customer.name],
+                ["Tariff", customer.tariff],
+                ["Address", customer.address],
+                ["Area", customer.areaName],
+                ["Province", customer.province],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-xs font-medium text-gray-600">{label}</dt>
+                  <dd className="mt-0.5 wrap-break-word text-sm text-gray-900">{display(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+        <TableSection title={formatTitle(report) ?? "Transaction Details"} allowExport rows={balanceRows} columns={[
           ...activityColumns,
           { label: "Days", accessor: "days", align: "right" },
           { label: "Units (kWh)", accessor: "units", align: "right" },
           ...creditDebitColumns,
           { label: "Balance (Rs.)", accessor: "balance", align: "right" },
         ]} />
+      </>
     );
   }
 

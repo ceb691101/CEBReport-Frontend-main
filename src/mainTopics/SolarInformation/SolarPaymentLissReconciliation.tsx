@@ -1,3 +1,4 @@
+import { printReportWindow, reportCsvDataUrl } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 
@@ -255,7 +256,7 @@ const SolarPaymentLissReconciliation: React.FC = () => {
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 300);
   };
@@ -267,8 +268,8 @@ const SolarPaymentLissReconciliation: React.FC = () => {
       "Net Type",
       "Ordinary",
       "Bulk",
-      "Ordinary Liss",
-      "Bulk Liss",
+      "Ordinary LISS",
+      "Bulk LISS",
     ];
 
     const rows = reportData.Rows.map((item) => [
@@ -281,7 +282,7 @@ const SolarPaymentLissReconciliation: React.FC = () => {
 
     const csvContent =
 
-      "data:text/csv;charset=utf-8," +
+      reportCsvDataUrl("data:text/csv;charset=utf-8,") +
       [`Solar Payment & LISS Reconciliation Report`]
         .concat([`${reportCategory}: ${selectedCategoryName}, Bill Cycle: ${selectedBillCycleDisplay}`])
         .concat([""])
@@ -488,7 +489,6 @@ const SolarPaymentLissReconciliation: React.FC = () => {
             </div>
           </div>
 
-          {/* Exact table structure requested: Net Type | Ordinary | buLK | o Liss | B liss */}
           <div className="overflow-x-auto max-h-[calc(100vh-250px)] border border-gray-300 rounded-lg">
             <div ref={printRef} className="min-w-full py-4 px-2">
               <table className="w-full border-collapse text-xs">
@@ -497,8 +497,8 @@ const SolarPaymentLissReconciliation: React.FC = () => {
                     <th className={`${th} text-left w-1/3`}>Net Type</th>
                     <th className={th}>Ordinary</th>
                     <th className={th}>Bulk</th>
-                    <th className={th}>Ordinary Liss</th>
-                    <th className={th}>Bulk Liss</th>
+                    <th className={th}>Ordinary LISS</th>
+                    <th className={th}>Bulk LISS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -568,7 +568,7 @@ const SolarPaymentLissReconciliation: React.FC = () => {
             <div className="flex items-center gap-2 mt-3 p-2.5 bg-amber-50 border border-amber-200 rounded-md text-amber-900 text-xs">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 flex-shrink-0"></span>
               <span>
-                <strong>Note:</strong> Highlighted cells indicate reconciliation discrepancies between Billing and LISS (Ordinary ≠ Ordinary Liss or Bulk ≠ Bulk Liss).
+                <strong>Note:</strong> Highlighted cells indicate reconciliation discrepancies between Billing and LISS (Ordinary ≠ Ordinary LISS or Bulk ≠ Bulk LISS).
               </span>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, useMemo, useRef} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {toast} from "react-toastify";
@@ -197,7 +198,7 @@ const QtyOnHandAllRegion: React.FC = () => {
 		});
 
 		const csvContent = "\uFEFF" + csvRows.join("\n");
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -276,7 +277,7 @@ const QtyOnHandAllRegion: React.FC = () => {
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
 	};
 
 	const escapeHtml = (text: string) => {

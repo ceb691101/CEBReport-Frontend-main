@@ -1,4 +1,5 @@
 // ProvinceMaterialReqDetailReport.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState} from "react";
 import {Download, Printer, X, RotateCcw, Eye, Search} from "lucide-react";
 import {toast} from "react-toastify";
@@ -315,7 +316,7 @@ const ProvinceMaterialReqDetailReport: React.FC = () => {
 		});
 
 		const csv = [...titleRows, ...rows].join("\n");
-		const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csv], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
@@ -417,7 +418,7 @@ const ProvinceMaterialReqDetailReport: React.FC = () => {
 		}
 		win.document.write(html);
 		win.document.close();
-		win.onload = () => win.print();
+		win.onload = () => printReportWindow(win);
 		win.onafterprint = () => win.close();
 	};
 

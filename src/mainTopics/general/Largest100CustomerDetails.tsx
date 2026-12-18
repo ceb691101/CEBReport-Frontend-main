@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useCallback } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { useReportScope } from "../../hooks/useReportScope";
@@ -71,7 +72,7 @@ const escapeCsv = (v: unknown) => {
 };
 
 const downloadTextFile = (filename: string, content: string, mime = "text/plain;charset=utf-8") => {
-  const blob = new Blob([content], { type: mime });
+  const blob = createReportCsvBlob([content], { type: mime });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement("a");
   a.href     = url;
@@ -297,7 +298,7 @@ const TopCustomers: React.FC = () => {
     const w = window.open("", "_blank");
     if (!w) { setReportError("Popup blocked. Please allow popups to export PDF."); return; }
     w.document.open(); w.document.write(html); w.document.close(); w.focus();
-    setTimeout(() => { w.print(); setTimeout(() => w.close(), 500); }, 250);
+    setTimeout(() => { printReportWindow(w); setTimeout(() => w.close(), 500); }, 250);
   };
 
   // ── Render ────────────────────────────────────────────────────────────────────

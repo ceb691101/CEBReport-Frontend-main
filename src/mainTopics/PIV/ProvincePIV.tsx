@@ -1,6 +1,7 @@
 //01.Branch/Province wise PIV Collections Paid to Bank
 
 // File: ProvincePIV.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, useRef} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -327,7 +328,7 @@ const ProvincePIV: React.FC = () => {
 			].join(",")
 		);
 
-		const blob = new Blob([rows.join("\n")], {
+		const blob = createReportCsvBlob([rows.join("\n")], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -525,7 +526,7 @@ const ProvincePIV: React.FC = () => {
 		doc.write(html);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
 	};
 
 	// Render (updated table to use groupedData)

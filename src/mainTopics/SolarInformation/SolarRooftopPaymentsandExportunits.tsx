@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import { useEffect, useRef, useState } from "react";
 import { Download, Printer } from "lucide-react";
 
@@ -229,7 +230,7 @@ const SolarRooftopPaymentsandExportunits = () => {
       const safe = /^[=+@\-\t\r]/.test(text) ? `'${text}` : text;
       return `"${safe.replace(/"/g, '""')}"`;
     }).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "Solar_Rooftop_Payments_and_Export_Units.csv";
@@ -268,7 +269,7 @@ const SolarRooftopPaymentsandExportunits = () => {
     summary.textContent = reportSummary;
     doc.body.append(heading, summary, printRef.current.cloneNode(true));
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   return (

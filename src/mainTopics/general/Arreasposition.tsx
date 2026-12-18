@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useCallback } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { useReportScope } from "../../hooks/useReportScope";
@@ -322,7 +323,7 @@ const AreasPosition: React.FC = () => {
       .join("\r\n");
 
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    link.href = URL.createObjectURL(createReportCsvBlob([csv], { type: "text/csv;charset=utf-8;" }));
     link.download = `ArrearsPosition_${selectedArea}_${resolvedBillCycleShort || resolvedBillCycle}.csv`;
     link.style.visibility = "hidden";
     document.body.appendChild(link);
@@ -376,7 +377,7 @@ const AreasPosition: React.FC = () => {
     const w = window.open("", "_blank");
     if (!w) { setReportError("Popup blocked. Please allow popups to export PDF."); return; }
     w.document.open(); w.document.write(html); w.document.close(); w.focus();
-    setTimeout(() => { w.print(); setTimeout(() => w.close(), 500); }, 250);
+    setTimeout(() => { printReportWindow(w); setTimeout(() => w.close(), 500); }, 250);
   };
 
   // ── Render ─────────────────────────────────────────────────────────────────

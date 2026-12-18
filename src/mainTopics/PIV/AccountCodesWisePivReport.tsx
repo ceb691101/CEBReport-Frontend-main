@@ -1,5 +1,6 @@
 //20. PIV Details (Issued and Paid Cost Centers AFMHQ Only)
 // File: AccountCodesWisePivReport.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef, useCallback, JSX} from "react";
 import {useUser} from "../../contexts/UserContext";
 import {toast} from "react-toastify";
@@ -217,7 +218,7 @@ const handleDownloadCSV = () => {
 	);
 
 	const csvContent = csvRows.join("\n");
-	const blob = new Blob(["\uFEFF" + csvContent], {
+	const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 		type: "text/csv;charset=utf-8;",
 	});
 	const url = URL.createObjectURL(blob);
@@ -367,7 +368,7 @@ const handleDownloadCSV = () => {
 		doc.close();
 
 		setTimeout(() => {
-			iframeRef.current?.contentWindow?.print();
+			printReportWindow(iframeRef.current?.contentWindow);
 		}, 800);
 	};
 

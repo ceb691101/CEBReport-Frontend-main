@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useCallback } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { useReportScope } from "../../hooks/useReportScope";
@@ -364,7 +365,7 @@ const ListOfGovernmentAccounts: React.FC = () => {
     ]);
     const csv = [header, ...rows].map(row => row.map(escapeCsv).join(",")).join("\r\n");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.href = URL.createObjectURL(createReportCsvBlob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = `government-accounts_${selectedArea}_${activeReportMode}_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
   };
@@ -405,7 +406,7 @@ const ListOfGovernmentAccounts: React.FC = () => {
     const w = window.open("", "_blank");
     if (!w) { setReportError("Popup blocked — allow popups to export PDF."); return; }
     w.document.open(); w.document.write(html); w.document.close(); w.focus();
-    setTimeout(() => { w.print(); setTimeout(() => w.close(), 500); }, 250);
+    setTimeout(() => { printReportWindow(w); setTimeout(() => w.close(), 500); }, 250);
   };
 
   const handleBackToForm = () => {

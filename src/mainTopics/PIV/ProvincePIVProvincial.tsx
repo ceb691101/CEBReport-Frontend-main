@@ -1,5 +1,6 @@
 //02.PIV Collections by Provincial POS
 // File: ProvincePIVProvincial.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, useRef} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -379,7 +380,7 @@ const ProvincePIVProvincial: React.FC = () => {
 			].join(","),
 		);
 
-		const blob = new Blob([rows.join("\n")], {
+		const blob = createReportCsvBlob([rows.join("\n")], {
 			type: "text/csv;charset=utf-8;",
 		});
 
@@ -736,7 +737,7 @@ const ProvincePIVProvincial: React.FC = () => {
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 1000);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 1000);
 	};
 
 	return (

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useEffect, useState } from "react";
 import {
 	FaSearch,
@@ -605,7 +606,7 @@ const ProvintionalWiseTrial: React.FC = () => {
 
 		// Download CSV
 		const csvContent = rows.join("\n");
-		const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+		const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -871,7 +872,7 @@ const ProvintionalWiseTrial: React.FC = () => {
 		printWindow.document.close();
 
 		printWindow.onload = () => {
-			printWindow.print();
+			printReportWindow(printWindow);
 			printWindow.close();
 		};
 	};

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useEffect } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { toast } from "react-toastify";
@@ -317,7 +318,7 @@ const PHVObsoleteIdleWHwise: React.FC = () => {
   );
 
   const csvContent = csvRows.join("\n");
-  const blob = new Blob(["\uFEFF" + csvContent], {
+  const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
     type: "text/csv;charset=utf-8;",
   });
   const url = URL.createObjectURL(blob);
@@ -617,7 +618,7 @@ const signatureHTML = `
   doc.open();
   doc.write(html);
   doc.close();
-  setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+  setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
 };
   return (
     <div className="max-w-[95%] mx-auto p-2 md:p-4 bg-white rounded-xl shadow border border-gray-200 text-sm md:text-base font-sans">
