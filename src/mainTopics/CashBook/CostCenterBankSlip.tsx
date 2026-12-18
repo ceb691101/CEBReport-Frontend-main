@@ -2,6 +2,7 @@
 // Report: Cost Center Wise Bank Slip
 // The Excel download is built by the API in the bank's upload layout
 // (fixed column widths 4,3,3,12,20,2,1,12,15,15,6,6 and row height 15).
+import { printReportWindow } from "../../utils/reportExport";
 import React, { useState, useCallback } from "react";
 import { FileSpreadsheet, Printer, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -252,7 +253,7 @@ const CostCenterBankSlip: React.FC = () => {
     }
     win.document.write(html);
     win.document.close();
-    win.onload = () => win.print();
+    win.onload = () => printReportWindow(win);
     win.onafterprint = () => win.close();
   };
 

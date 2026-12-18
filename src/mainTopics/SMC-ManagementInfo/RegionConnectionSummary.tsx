@@ -1,4 +1,5 @@
 // RegionConnectionSummary.tsx - Region Wise SMC Connection Summary Report
+import { createReportCsvBlob, reportPrintTimestampHtml } from "../../utils/reportExport";
 import React, {useEffect, useMemo, useState} from "react";
 import {Download, Printer, X, RotateCcw, Eye, Search} from "lucide-react";
 import {toast} from "react-toastify";
@@ -266,7 +267,7 @@ const RegionConnectionSummary: React.FC = () => {
 			),
 			["Total", "", "", ...columns.map((c) => colTotals[c.key] || 0), grandTotal].map(q).join(","),
 		];
-		const blob = new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([lines.join("\r\n")], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
@@ -318,7 +319,7 @@ const RegionConnectionSummary: React.FC = () => {
   tr { page-break-inside: avoid; }
   th { background: #7A0000; color: #fff; border: 1px solid #5a0000; padding: 3px 4px; text-align: center; }
   td { border: 1px solid #d1d5db; padding: 3px 4px; }
-</style></head><body>
+</style></head><body>${reportPrintTimestampHtml()}
 <h2>${REPORT_TITLE}</h2>
 <div class="info"><div><strong>Division/Region :</strong> ${esc(regionDisplay)}/${esc(regionName)}</div>
 <div><strong>From:</strong> ${period.from} <strong>To:</strong> ${period.to}</div></div>

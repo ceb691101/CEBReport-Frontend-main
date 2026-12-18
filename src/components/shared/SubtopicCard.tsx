@@ -1,5 +1,6 @@
 import React from "react";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { capitalizeReportName } from "../../utils/reportNameMatch";
 
 interface AccordionCardProps {
   id: number;
@@ -31,7 +32,7 @@ const AccordionCard: React.FC<AccordionCardProps> = ({
 						}`}
 					/>
 				</div>
-				<div className="text-sm text-[#800000] tracking-wide">{title}</div>
+				<div className="text-sm text-[#800000] tracking-wide">{capitalizeReportName(title)}</div>
 			</div>
 			<div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#800000]/20 rounded-l-full" />
 		</div>

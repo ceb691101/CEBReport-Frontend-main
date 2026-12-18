@@ -1,3 +1,4 @@
+import { createReportCsvBlob } from "../../utils/reportExport";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
@@ -239,7 +240,7 @@ const SolarJournalsRetail = () => {
       ["", "", "", "", "Total:", report.TotalCredit.toFixed(2), report.TotalDebit.toFixed(2)],
     ];
     const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `Solar_Journals_Retail_${billCycle}.csv`;

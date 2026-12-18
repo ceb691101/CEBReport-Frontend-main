@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useEffect, useState, useRef } from "react";
 import { Search, RotateCcw, Eye } from "lucide-react";
 import { useUser } from "../../contexts/UserContext";
@@ -226,7 +227,7 @@ const SolarPendingJobsReport: React.FC = () => {
     });
 
     const csvContent = csvRows.join("\n");
-    const blob = new Blob(["\uFEFF" + csvContent], {
+    const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
@@ -289,7 +290,7 @@ const SolarPendingJobsReport: React.FC = () => {
 
       setTimeout(() => {
         iframeRef.current?.contentWindow?.focus();
-        iframeRef.current?.contentWindow?.print();
+        printReportWindow(iframeRef.current?.contentWindow);
       }, 500);
     }
   };

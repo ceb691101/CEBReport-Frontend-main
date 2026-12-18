@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useEffect } from "react";
 import { MdPermIdentity, MdDateRange } from "react-icons/md";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
@@ -787,7 +788,7 @@ useEffect(() => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   const handlePosPrint = () => {
@@ -917,7 +918,7 @@ useEffect(() => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   const handleLatestUpdateTimesPrint = () => {
@@ -1002,7 +1003,7 @@ useEffect(() => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   const downloadLatestUpdateTimesCSV = () => {
@@ -1020,7 +1021,7 @@ useEffect(() => {
     });
 
     const csv = rows.join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const blob = createReportCsvBlob([csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1049,7 +1050,7 @@ useEffect(() => {
     });
 
     const csv = rows.join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const blob = createReportCsvBlob([csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1080,7 +1081,7 @@ useEffect(() => {
     });
 
     const csv = rows.join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const blob = createReportCsvBlob([csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

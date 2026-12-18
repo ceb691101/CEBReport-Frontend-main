@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import {
@@ -232,6 +233,8 @@ const SolarDataForUNT = () => {
     return val.toLocaleString("en-US", { maximumFractionDigits: 0 });
   };
 
+  const formatPaidAmount = (amount: number, useGrouping = true) =>
+    amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping });
 
 
   // ── Download CSV ──────────────────────────────────────────────────────────
@@ -259,7 +262,7 @@ const SolarDataForUNT = () => {
         row.Accts,
         row.UnitsExpP,
         row.UnitsExpD,
-        row.UnitsExpOffP
+        formatPaidAmount(row.UnitsExpOffP, false)
       ].join(","));
     } else if (netType === "Net Plus") {
       headers = [
@@ -280,7 +283,7 @@ const SolarDataForUNT = () => {
         row.Accts,
         row.UnitsExpP,
         row.UnitsExpD,
-        row.UnitsExpOffP,
+        formatPaidAmount(row.UnitsExpOffP, false),
         row.UnitsImpD
       ].join(","));
     } else if (netType === "Net Accounting") {
@@ -303,7 +306,7 @@ const SolarDataForUNT = () => {
         row.UnitsExpP,
         row.UnitsExpD,
         row.UnitsImpD,
-        row.UnitsExpOffP
+        formatPaidAmount(row.UnitsExpOffP, false)
       ].join(","));
     } else {
       headers = [
@@ -345,7 +348,7 @@ const SolarDataForUNT = () => {
       ...rows
     ].join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `Solar_Data_UNT_${netType.replace(/\s+/g, "_")}_${Date.now()}.csv`;
@@ -405,7 +408,7 @@ const SolarDataForUNT = () => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   return (
@@ -557,18 +560,18 @@ const SolarDataForUNT = () => {
 
           <div className="overflow-x-auto max-h-[calc(100vh-250px)] border border-gray-300 rounded-lg">
             <div ref={printRef} className="min-w-full p-4 bg-white">
-              <table className="w-full border-collapse border border-gray-300 text-xs text-gray-700 font-sans">
+              <table className="w-full border-collapse border border-gray-300 text-xs text-gray-700 font-sans [&_th]:py-1 [&_td]:py-1">
                 {netType === "Net Plus Plus" ? (
                   <>
                     <thead className="bg-gray-100">
                       <tr>
-                        <th className="border border-gray-300 px-3 py-2 text-left font-bold">cust_cat</th>
+                        <th className="border border-gray-300 px-3 py-2 text-left font-bold">cust cat</th>
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">year</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">submit_month</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">no_cus</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter_export_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter_import_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">paid_amount</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">submit month</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">no cus</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter export kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter import kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">paid amount</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -580,7 +583,7 @@ const SolarDataForUNT = () => {
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.Accts)}</td>
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpP)}</td>
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpD)}</td>
-                          <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpOffP)}</td>
+                          <td className="border border-gray-300 px-3 py-2 text-right">{formatPaidAmount(row.UnitsExpOffP)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -589,13 +592,13 @@ const SolarDataForUNT = () => {
                   <>
                     <thead className="bg-gray-100">
                       <tr>
-                        <th className="border border-gray-300 px-3 py-2 text-left font-bold">cust_cat</th>
+                        <th className="border border-gray-300 px-3 py-2 text-left font-bold">cust cat</th>
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">year</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">submit_month</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">no_cus</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter_export_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter_import_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">paid_amount</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">submit month</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">no cus</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter export kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">Solar meter import kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">paid amount</th>
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">Import units</th>
                       </tr>
                     </thead>
@@ -608,7 +611,7 @@ const SolarDataForUNT = () => {
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.Accts)}</td>
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpP)}</td>
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpD)}</td>
-                          <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpOffP)}</td>
+                          <td className="border border-gray-300 px-3 py-2 text-right">{formatPaidAmount(row.UnitsExpOffP)}</td>
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsImpD)}</td>
                         </tr>
                       ))}
@@ -622,10 +625,10 @@ const SolarDataForUNT = () => {
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">Year</th>
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">Month</th>
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">No of Accounts</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">kWh_purchased</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_exprt_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_imprt_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">paid_amount</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">kWh purchased</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units exprt kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units imprt kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">paid amount</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -638,7 +641,7 @@ const SolarDataForUNT = () => {
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpP)}</td>
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpD)}</td>
                           <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsImpD)}</td>
-                          <td className="border border-gray-300 px-3 py-2 text-right">{fmtVal(row.UnitsExpOffP)}</td>
+                          <td className="border border-gray-300 px-3 py-2 text-right">{formatPaidAmount(row.UnitsExpOffP)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -651,12 +654,12 @@ const SolarDataForUNT = () => {
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">Year</th>
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">Month</th>
                         <th className="border border-gray-300 px-3 py-2 text-right font-bold">No of Accounts</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_exprt_DAY_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_exprt_PEAK_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_exprt_OFFPEAK_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_imprt_DAY_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_imprt_PEAK_kWh</th>
-                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units_imprt_OFFPEAK_kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units exprt DAY kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units exprt PEAK kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units exprt OFFPEAK kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units imprt DAY kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units imprt PEAK kWh</th>
+                        <th className="border border-gray-300 px-3 py-2 text-right font-bold">units imprt OFFPEAK kWh</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">

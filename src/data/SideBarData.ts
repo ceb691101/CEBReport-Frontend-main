@@ -8,6 +8,7 @@ import { FiBriefcase } from "react-icons/fi";
 import { FaArrowDownShortWide } from "react-icons/fa6";
 import { TbReportAnalytics } from "react-icons/tb";
 import { withTotalCustomerBase } from "../utils/generalSubtopics";
+import { capitalizeReportName } from "../utils/reportNameMatch";
 
 type ApiEnvelope<T> = {
   data: T;
@@ -41,9 +42,12 @@ type UserRoleInfo = {
 
 type RoleReportApiItem = {
   RepIdNo?: unknown;
+  RepId?: unknown;
   CategoryName?: unknown;
   ReportName?: unknown;
   repIdNo?: unknown;
+  repId?: unknown;
+  repName?: unknown;
   categoryName?: unknown;
   reportName?: unknown;
   repid_no?: unknown;
@@ -172,6 +176,8 @@ const toIdNumber = (repIdNo: string, fallback: number): number => {
   return fallback;
 };
 
+const PUCSL_DIFFERENT_REPORT_NAME = "Solar Connection Summary (Different)";
+
 const normalizeId = (value: string): string => value.trim().toLowerCase();
 
 const readUserIdFromObject = (value: RoleLikeObject): string | null => {
@@ -275,7 +281,14 @@ const getReportCategoryName = (report: RoleReportApiItem): string =>
   );
 
 const getReportName = (report: RoleReportApiItem): string =>
-  normalizeText(report.ReportName ?? report.reportName ?? report.repname);
+  normalizeText(report.ReportName ?? report.reportName ?? report.repName ?? report.repname);
+
+const isDifferentSolarSummary = (report: RoleReportApiItem): boolean => {
+  const reportId = String(report.RepId ?? report.repId ?? "").trim().toLowerCase();
+  return reportId === "pucsl_solar_conn_different" ||
+    getReportRepId(report) === "257" ||
+    getReportName(report).toLowerCase() === PUCSL_DIFFERENT_REPORT_NAME.toLowerCase();
+};
 
 const getCategoryConfig = (categoryName: string): CategoryConfig => {
   const normalized = normalizeCategoryKey(categoryName);
@@ -298,20 +311,19 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
   const grouped = new Map<string, RoleReportApiItem[]>();
 
   for (const report of roleReports) {
-    const categoryName = getReportCategoryName(report);
+    const categoryName = isDifferentSolarSummary(report)
+      ? "PUCSL Testing"
+      : getReportCategoryName(report);
     const reportName = getReportName(report);
     if (!categoryName || !reportName) {
       continue;
     }
+
     if (!grouped.has(categoryName)) {
       grouped.set(categoryName, []);
     }
 
-    grouped.get(categoryName)?.push({
-      RepIdNo: report.RepIdNo,
-      CategoryName: categoryName,
-      ReportName: reportName,
-    });
+    grouped.get(categoryName)?.push({ ...report, CategoryName: categoryName });
   }
 
   const topics: Topic[] = [];
@@ -320,8 +332,21 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
   for (const [categoryName, reports] of grouped.entries()) {
     const { icon, path } = getCategoryConfig(categoryName);
     const usedSubtopicIds = new Set<number>();
+    const orderedReports = [...reports];
+    const differentReportIndex = orderedReports.findIndex(isDifferentSolarSummary);
 
-    const subtopics: Subtopic[] = reports.map((report, index) => {
+    if (differentReportIndex >= 0) {
+      const [differentReport] = orderedReports.splice(differentReportIndex, 1);
+      orderedReports.splice(Math.min(2, orderedReports.length), 0, differentReport);
+    } else if (path.toLowerCase() === "/report/pucsl-testing") {
+      orderedReports.splice(Math.min(2, orderedReports.length), 0, {
+        RepIdNo: "257",
+        CategoryName: categoryName,
+        ReportName: PUCSL_DIFFERENT_REPORT_NAME,
+      });
+    }
+
+    const subtopics: Subtopic[] = orderedReports.map((report, index) => {
       const repIdNo = getReportRepId(report);
       const fallbackId = topicIndex * 1000 + index + 1;
       let id = toIdNumber(repIdNo, fallbackId);
@@ -335,7 +360,7 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return {
         id,
         repIdNo,
-        name: getReportName(report),
+        name: capitalizeReportName(getReportName(report)),
       };
     });
 
@@ -402,6 +427,26 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       name: "Report Catalog",
       icon: CATEGORY_CONFIG["Report Catalog"]?.icon || TbReportAnalytics,
       path: "/report/report-catalog",
+      subtopics: [],
+    });
+  }
+
+  // Keep the PUCSL Testing category available even when the role-report API
+  // does not return any reports for it. Its position is set by the sidebar sort below.
+  const hasPucslTesting = topics.some(
+    (topic) =>
+      topic.path.toLowerCase() === "/report/pucsl-testing" ||
+      topic.name.trim().toLowerCase() === "pucsl testing"
+  );
+  if (!hasPucslTesting) {
+    const usedIds = new Set(topics.map((topic) => topic.id));
+    let id = -52;
+    while (usedIds.has(id)) id -= 1;
+    topics.push({
+      id,
+      name: "PUCSL Testing",
+      icon: CATEGORY_CONFIG["pucsl testing"].icon,
+      path: CATEGORY_CONFIG["pucsl testing"].path,
       subtopics: [],
     });
   }

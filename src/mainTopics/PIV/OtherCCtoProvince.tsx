@@ -1,6 +1,7 @@
 //05.Branch wise PIV Collections by Other Cost Centers relevant to the Province
 
 // File: OtherCCtoProvince.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, useRef, useMemo} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -353,7 +354,7 @@ const OtherCCtoProvince: React.FC = () => {
 		csvRows.push(grandRow.map((v) => `"${v}"`).join(","));
 
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -606,7 +607,7 @@ size: A3 landscape;
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 1000);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 1000);
 	};
 
 	const escapeHtml = (text: string) => {

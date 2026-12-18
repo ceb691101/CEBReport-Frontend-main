@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 
@@ -200,7 +201,7 @@ const BillCalculation: React.FC = () => {
       });
       rows.push(``);
     });
-    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -386,7 +387,7 @@ const BillCalculation: React.FC = () => {
     `);
     printWindow.document.close();
     printWindow.focus();
-    setTimeout(() => { printWindow.print(); printWindow.close(); }, 500);
+    setTimeout(() => { printReportWindow(printWindow); printWindow.close(); }, 500);
   };
   const renderSummaryTable = () => {
     if (!result) return null;

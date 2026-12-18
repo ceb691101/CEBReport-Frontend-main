@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Download, Printer, X, RotateCcw, Eye, Search } from "lucide-react";
 import { toast } from "react-toastify";
@@ -389,7 +390,7 @@ const SMCLineDetailsByProvince: React.FC = () => {
 
       const csvContent = [...titleRows, ...csvRows].join("\r\n");
 
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -592,7 +593,7 @@ const SMCLineDetailsByProvince: React.FC = () => {
         doc.close();
         setTimeout(() => {
           iframeRef.current?.contentWindow?.focus();
-          iframeRef.current?.contentWindow?.print();
+          printReportWindow(iframeRef.current?.contentWindow);
         }, 500);
       }
     } catch (err: any) {

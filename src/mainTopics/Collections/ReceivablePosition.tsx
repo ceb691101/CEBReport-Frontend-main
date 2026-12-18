@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useCallback } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import { useUser } from "../../contexts/UserContext";
@@ -595,7 +596,7 @@ const ReceivablePosition: React.FC = () => {
 
     const csv = [...metaRows, header, ...rows, totalRow].map((row) => row.map(escapeCsv).join(",")).join("\r\n");
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    link.href = URL.createObjectURL(createReportCsvBlob([csv], { type: "text/csv;charset=utf-8;" }));
     link.download = `ReceivablePosition_${scopeValue || "EntireCEB"}_${resolvedBillCycle || selectedBillCycle}.csv`;
     link.style.visibility = "hidden";
     document.body.appendChild(link);
@@ -680,7 +681,7 @@ const ReceivablePosition: React.FC = () => {
     w.document.close();
     w.focus();
     setTimeout(() => {
-      w.print();
+      printReportWindow(w);
       setTimeout(() => w.close(), 500);
     }, 250);
   };

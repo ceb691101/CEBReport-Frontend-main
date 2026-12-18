@@ -1,3 +1,4 @@
+import { printReportWindow, reportCsvDataUrl } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from "react";
 import { FaFileDownload, FaPrint, FaSyncAlt } from "react-icons/fa";
 
@@ -113,7 +114,7 @@ const MeteringReadingCompletionStatusReport: React.FC = () => {
     ]);
 
     const csvContent =
-      "data:text/csv;charset=utf-8," +
+      reportCsvDataUrl("data:text/csv;charset=utf-8,") +
       [`Metering Reading Completion Status Report`]
         .concat([`Bill Cycle : ${metaInfo.currentLabel}`])
         .concat([""])
@@ -161,7 +162,7 @@ const MeteringReadingCompletionStatusReport: React.FC = () => {
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 300);
   };

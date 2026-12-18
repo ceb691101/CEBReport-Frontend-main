@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useEffect, useState, useRef } from "react";
 import {
 	Eye,
@@ -421,7 +422,7 @@ const CurrAcctReconInt: React.FC = () => {
 			doc.open();
 			doc.write(html);
 			doc.close();
-			setTimeout(() => iframeRef.current?.contentWindow?.print(), 600);
+			setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 600);
 		}
 	};
 
@@ -483,7 +484,7 @@ const CurrAcctReconInt: React.FC = () => {
 			...rows.map((r) => r.join(",")),
 		].join("\n");
 
-		const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+		const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;

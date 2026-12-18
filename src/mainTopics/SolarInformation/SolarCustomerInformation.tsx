@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef } from "react";
 import { FaFileDownload, FaPrint, FaTimes } from "react-icons/fa";
 import { useUser } from "../../contexts/UserContext";
@@ -324,7 +325,7 @@ const SolarCustomerInformation: React.FC = () => {
             .map((row) => row.join(","))
             .join("\n");
 
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
         const link = document.createElement("a");
         const url = URL.createObjectURL(blob);
         link.setAttribute("href", url);
@@ -470,7 +471,7 @@ const SolarCustomerInformation: React.FC = () => {
                 windowPrint.document.close();
                 windowPrint.focus();
                 setTimeout(() => {
-                    windowPrint.print();
+                    printReportWindow(windowPrint);
                     windowPrint.close();
                 }, 250);
             }

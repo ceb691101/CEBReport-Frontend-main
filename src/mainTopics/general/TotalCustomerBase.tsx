@@ -1,3 +1,4 @@
+import { createReportCsvBlob, drawReportPdfTimestamp } from "../../utils/reportExport";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaFileCsv, FaFilePdf } from "react-icons/fa";
 import { TOTAL_CUSTOMER_BASE_NAME } from "../../utils/generalSubtopics";
@@ -89,7 +90,7 @@ const TotalCustomerBase = () => {
       ["Total", "", "", totals.ag, totals.f],
     ];
     const csv = csvRows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `Total_Customer_Base_${report.CurrentCycle}.csv`;
@@ -108,6 +109,7 @@ const TotalCustomerBase = () => {
         import("jspdf"), import("jspdf-autotable"),
       ]);
       const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      drawReportPdfTimestamp(pdf);
       pdf.setProperties({ title: TOTAL_CUSTOMER_BASE_NAME });
       autoTable(pdf, {
         head: [reportColumns],

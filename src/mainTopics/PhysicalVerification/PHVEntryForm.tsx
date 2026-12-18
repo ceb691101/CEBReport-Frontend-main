@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useCallback } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { toast } from "react-toastify";
@@ -260,7 +261,7 @@ const PHVEntryForm: React.FC = () => {
     doc.open();
     doc.write(fullHTML);
     doc.close();
-    setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+    setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
   };
   const handleDownloadCSV = () => {
     if (reportData.length === 0 || !selectedDept) return;
@@ -310,7 +311,7 @@ const PHVEntryForm: React.FC = () => {
       ...rows.map(r => r.join(",")),
     ].join("\n");
 
-    const blob = new Blob(
+    const blob = createReportCsvBlob(
       ["\uFEFF" + csvContent],
       { type: "text/csv;charset=utf-8;" }
     );

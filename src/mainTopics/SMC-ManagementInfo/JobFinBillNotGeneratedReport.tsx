@@ -1,4 +1,5 @@
 // JobFinBillNotGeneratedReport.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useEffect, useState } from "react";
 import { Search, RotateCcw, Eye, X, Download, Printer } from "lucide-react";
 import { useUser } from "../../contexts/UserContext";
@@ -101,7 +102,7 @@ const JobFinBillNotGeneratedTable: React.FC<{
             ].join(",")
         );
         const csv = [...titleRows, headers.join(","), ...rows].join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const blob = createReportCsvBlob([csv], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -180,7 +181,7 @@ const JobFinBillNotGeneratedTable: React.FC<{
         }
         win.document.write(html);
         win.document.close();
-        win.onload = () => win.print();
+        win.onload = () => printReportWindow(win);
         win.onafterprint = () => win.close();
     };
 

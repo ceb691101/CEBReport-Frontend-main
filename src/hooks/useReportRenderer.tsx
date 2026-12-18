@@ -3,7 +3,7 @@ import {
 	getReportComponent,
 	getReportComponentLoose,
 } from "../utils/reportComponentRegistry";
-import { normalizeReportName } from "../utils/reportNameMatch";
+import { capitalizeReportName, normalizeReportName } from "../utils/reportNameMatch";
 import DynamicReportByRepId from "../components/shared/DynamicReportByRepId";
 // import CcApplicationProgress from "../mainTopics/SolarJobs/CcApplicationProgress";
 // import PHVObsoleteIdleFIFO from "../mainTopics/fifo/PHVObsoleteIdleFIFO";
@@ -37,7 +37,7 @@ export const useReportRenderer = () => {
 			getReportComponentLoose(withoutLeadingNumber);
 
 		if (!Component) {
-			return <DynamicReportByRepId repIdNo={repIdNo ?? ""} reportName={subtopicName} />;
+			return <DynamicReportByRepId repIdNo={repIdNo ?? ""} reportName={capitalizeReportName(subtopicName)} />;
 		}
 
 		return <Component />;

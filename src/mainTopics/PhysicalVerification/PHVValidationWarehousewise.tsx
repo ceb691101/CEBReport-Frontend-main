@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from "react";
 import { Search, RotateCcw, Eye } from "lucide-react";
 import { useUser } from "../../contexts/UserContext";
@@ -347,7 +348,7 @@ const PHVValidationWarehousewise: React.FC = () => {
     });
 
     const csvContent = csvRows.join("\n");
-    const blob = new Blob(["\uFEFF" + csvContent], {
+    const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
@@ -445,7 +446,7 @@ h2 { text-align: center; color: #7A0000; margin: 5px 0; }
   setTimeout(() => {
     if (iframeRef.current?.contentWindow) {
       iframeRef.current.contentWindow.focus();
-      iframeRef.current.contentWindow.print();
+      printReportWindow(iframeRef.current.contentWindow);
     } else {
       toast.error("Print window not available");
     }

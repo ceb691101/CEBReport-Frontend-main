@@ -1,4 +1,5 @@
 // File: ConsolidatedOutputVAT.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef} from "react";
 import {Eye} from "lucide-react";
 import {toast} from "react-toastify";
@@ -179,7 +180,7 @@ const csvRows: string[] = [
 		);
 
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -301,7 +302,7 @@ My Ref No ....................................</div>
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 1000);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 1000);
 	};
 
 	const closeReport = () => {

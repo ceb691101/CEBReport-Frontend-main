@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 
@@ -232,7 +233,7 @@ const GovernmentCustomerAgeAnalysis = () => {
       columns.map((column) => column.label),
       ...rows.map((row) => columns.map((column) => row[column.key as keyof typeof row])),
     ].map((line) => line.map(quote).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
     const locationFilePart = generatedAreaType === "Entire CEB" ? "EntireCEB"
@@ -263,7 +264,7 @@ const GovernmentCustomerAgeAnalysis = () => {
       <table><thead><tr>${columns.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("")}</tr></thead>
       <tbody>${tableRows}</tbody></table></body></html>`);
     printWindow.document.close();
-    const openPrint = () => { printWindow.focus(); printWindow.print(); };
+    const openPrint = () => { printWindow.focus(); printReportWindow(printWindow); };
     if (printWindow.document.readyState === "complete") setTimeout(openPrint, 250);
     else printWindow.addEventListener("load", openPrint, { once: true });
   };

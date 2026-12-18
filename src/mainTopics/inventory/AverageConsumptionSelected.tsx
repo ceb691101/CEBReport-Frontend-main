@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -550,7 +551,7 @@ const AverageConsumptionSelected: React.FC = () => {
 
 		printWindow.onload = () => {
 			printWindow.focus();
-			printWindow.print();
+			printReportWindow(printWindow);
 		};
 
 		const closeAfterPrint = () => {
@@ -606,7 +607,7 @@ const AverageConsumptionSelected: React.FC = () => {
 			}),
 		].join("\n");
 
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;

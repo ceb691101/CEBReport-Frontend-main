@@ -1,4 +1,5 @@
 // CCT1T2T3Report.tsx
+import { printReportWindow } from "../../utils/reportExport";
 import React, { useEffect, useState } from "react";
 import { Search, RotateCcw, Eye, X, Printer } from "lucide-react";
 import { useUser } from "../../contexts/UserContext";
@@ -226,7 +227,7 @@ const CCT1T2T3ReportTable: React.FC<{
         }
         win.document.write(html);
         win.document.close();
-        win.onload = () => win.print();
+        win.onload = () => printReportWindow(win);
         win.onafterprint = () => win.close();
     };
 
