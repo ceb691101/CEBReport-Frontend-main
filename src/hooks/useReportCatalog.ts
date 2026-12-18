@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useUser } from "../contexts/UserContext";
+import { capitalizeReportName } from "../utils/reportNameMatch";
 
 export type CatalogReportItem = {
   path: string;
@@ -34,7 +35,7 @@ const getCatalogDisplayName = (item: any): string => {
 
   for (const candidate of candidates) {
     if (typeof candidate === "string" && candidate.trim()) {
-      return candidate.trim();
+      return capitalizeReportName(candidate.trim());
     }
   }
 

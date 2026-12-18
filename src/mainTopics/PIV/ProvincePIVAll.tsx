@@ -1,6 +1,7 @@
 //03. Branch/Province wise PIV Collections Paid to Provincial POS
 
 // File: ProvincePIVAll.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, useRef} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -366,7 +367,7 @@ const ProvincePIVAll: React.FC = () => {
 			].join(",")
 		);
 
-		const blob = new Blob([rows.join("\n")], {
+		const blob = createReportCsvBlob([rows.join("\n")], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -662,7 +663,7 @@ const ProvincePIVAll: React.FC = () => {
 		doc.write(html);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 1000);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 1000);
 	};
 	return (
 		<div className="max-w-7xl mx-auto p-6 bg-white rounded-xl shadow border border-gray-200 text-sm font-sans">

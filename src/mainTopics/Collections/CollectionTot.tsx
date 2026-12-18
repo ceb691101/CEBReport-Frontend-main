@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import axios from 'axios';
+import { stampDownloadedReportPdf } from '../../utils/reportExport';
 
 const HeadOfficeCollectionTotal: React.FC = () => {
   const maroon = "text-[#7A0000]";
@@ -43,7 +44,7 @@ const HeadOfficeCollectionTotal: React.FC = () => {
         }
       );
 
-      return response.data;
+      return await stampDownloadedReportPdf(response.data);
     } catch (err: any) {
       const msg = err.message || 'Failed to fetch PDF';
       console.error("Error downloading PDF:", err);

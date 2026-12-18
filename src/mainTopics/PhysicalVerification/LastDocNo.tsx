@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useEffect } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { toast } from "react-toastify";
@@ -203,7 +204,7 @@ const yearOptions = Array.from(
       rows.push(row.map((v) => `"${v}"`).join(","));
     });
 
-    const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv" });
+    const blob = createReportCsvBlob(["\uFEFF" + rows.join("\n")], { type: "text/csv" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `LastDocNumbers_${selectedDept.DeptId}_${selectedYear}.csv`;
@@ -407,7 +408,7 @@ const yearOptions = Array.from(
     doc.write(html);
     doc.close();
 
-    setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+    setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
   };
 
   // ── Render ────────────────────────────────────────────────────────────────────

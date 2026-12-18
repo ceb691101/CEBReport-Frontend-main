@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import { useRef, useState } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import tariffStructure from "../../data/tariffStructure.json";
@@ -35,7 +36,7 @@ const TariffStructure = () => {
       rows.push([], [table.title], ...toCsvRows(table.rows));
     });
     const csv = rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `TariffStructure_${tariffStructure.effectiveFrom.replace(/\//g, "-")}.csv`;
@@ -90,7 +91,7 @@ const TariffStructure = () => {
     // Chromium, especially when the report contains several long tables.
     const openPrintDialog = () => {
       printWindow.focus();
-      printWindow.print();
+      printReportWindow(printWindow);
     };
     if (printWindow.document.readyState === "complete") {
       window.setTimeout(openPrintDialog, 250);

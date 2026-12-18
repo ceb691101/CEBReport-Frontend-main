@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useEffect } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { toast } from "react-toastify";
@@ -346,7 +347,7 @@ const handleDownloadCSV = () => {
     rowOf(["3. ........................", "..................."])
   );
 
-  const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const blob = createReportCsvBlob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -594,7 +595,7 @@ const printPDF = () => {
   doc.write(html);
   doc.close();
 
-  setTimeout(() => iframeRef.current?.contentWindow?.print(), 600);
+  setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 600);
 };
 
   return (

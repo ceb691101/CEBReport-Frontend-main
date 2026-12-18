@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../../../../utils/reportExport";
 import { useEffect, useState, useRef } from "react";
 import { postJSON } from "../../../../../helpers/LoginHelper";
 import { useSelector } from "react-redux";
@@ -127,7 +128,7 @@ const ReadingHistoryReport = () => {
       
     ].join("\n");
     
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -144,7 +145,7 @@ const ReadingHistoryReport = () => {
     const printContents = printRef.current.innerHTML;
     const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
-    window.print();
+    printReportWindow(window);
     document.body.innerHTML = originalContents;
     window.location.reload();
   };

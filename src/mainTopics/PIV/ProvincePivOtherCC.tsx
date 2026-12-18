@@ -2,6 +2,7 @@
 
 
 // File: ProvincePivOtherCC.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, useRef, useMemo} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -348,7 +349,7 @@ const ProvincePivOtherCC: React.FC = () => {
 
 		// === Download ===
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -663,7 +664,7 @@ const ProvincePivOtherCC: React.FC = () => {
 
 		setTimeout(() => {
 			iframeRef.current?.contentWindow?.focus();
-			iframeRef.current?.contentWindow?.print();
+			printReportWindow(iframeRef.current?.contentWindow);
 		}, 1000);
 	};
 

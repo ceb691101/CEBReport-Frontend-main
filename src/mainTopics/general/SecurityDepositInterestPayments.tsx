@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 
@@ -284,7 +285,7 @@ const SecurityDepositInterestPayments: React.FC = () => {
 
     rows.push(`,Grand Total,${reportData.GrandTotal.toFixed(2)}`);
 
-    const blob = new Blob([rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -334,7 +335,7 @@ const SecurityDepositInterestPayments: React.FC = () => {
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 500);
   };

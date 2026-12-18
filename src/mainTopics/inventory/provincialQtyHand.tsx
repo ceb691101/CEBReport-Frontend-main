@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useEffect, useState } from "react";
 import { Search, RotateCcw, Eye, Download, Printer } from "lucide-react";
 import { useUser } from "../../contexts/UserContext";
@@ -255,7 +256,7 @@ const ProvincialQtyHand: React.FC = () => {
     ]);
     const totalRow = ["", "TOTAL", "", ...allDepts.map((d) => (colTotals[d.fullLabel] ?? 0).toFixed(2)), grandTotal.toFixed(2)];
     const csv = [headerRow1, headerRow2, ...dataRows, [], totalRow].map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -419,7 +420,7 @@ const ProvincialQtyHand: React.FC = () => {
     win.document.write(html);
     win.document.close();
     win.onload = () => {
-      win.print();
+      printReportWindow(win);
       win.close();
     };
   };

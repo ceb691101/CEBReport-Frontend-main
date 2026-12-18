@@ -8,6 +8,7 @@ import { FiBriefcase } from "react-icons/fi";
 import { FaArrowDownShortWide } from "react-icons/fa6";
 import { TbReportAnalytics } from "react-icons/tb";
 import { withTotalCustomerBase } from "../utils/generalSubtopics";
+import { capitalizeReportName } from "../utils/reportNameMatch";
 
 type ApiEnvelope<T> = {
   data: T;
@@ -335,7 +336,7 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return {
         id,
         repIdNo,
-        name: getReportName(report),
+        name: capitalizeReportName(getReportName(report)),
       };
     });
 

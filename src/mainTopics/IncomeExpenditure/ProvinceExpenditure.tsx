@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState} from "react";
 import {Search, RotateCcw, Eye, Download, Printer} from "lucide-react";
 import {FaChevronDown} from "react-icons/fa";
@@ -676,7 +677,7 @@ const ProvinceExpenditure: React.FC = () => {
 		csvRows.push([`${new Date().getFullYear()}`]);
 
 		const csvContent = csvRows.map((row) => row.join(",")).join("\n");
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -1010,7 +1011,7 @@ const ProvinceExpenditure: React.FC = () => {
 		printWindow.document.close();
 
 		printWindow.onload = () => {
-			printWindow.print();
+			printReportWindow(printWindow);
 			// Keep window open for review
 			printWindow.close();
 		};

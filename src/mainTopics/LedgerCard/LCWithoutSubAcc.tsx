@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef, useEffect, JSX} from "react";
 import {Eye, X, Download, Printer, RotateCcw, ChevronDown} from "lucide-react";
 import {toast} from "react-toastify";
@@ -556,7 +557,7 @@ const LCWithoutSubAcc: React.FC = () => {
 			iframeDoc.open();
 			iframeDoc.write(htmlContent);
 			iframeDoc.close();
-			setTimeout(() => iframeRef.current?.contentWindow?.print(), 500);
+			setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 500);
 		}
 	};
 
@@ -625,7 +626,7 @@ const LCWithoutSubAcc: React.FC = () => {
 			`"Closing Balance: ${formatNumber(data[0].GLClosingBalance)}"`,
 		].join("\n");
 
-		const blob = new Blob([csvContent], {type: "text/csv"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv"});
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;

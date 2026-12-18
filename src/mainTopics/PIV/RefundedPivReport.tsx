@@ -1,6 +1,7 @@
 //22. Refunded PIV Details (Refunded within selected period, specific cost center)
 // File: RefundedPivReport.tsx
 
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef, useCallback} from "react";
 import {useUser} from "../../contexts/UserContext";
 import {toast} from "react-toastify";
@@ -194,7 +195,7 @@ const RefundedPivReport: React.FC = () => {
 		});
 
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -313,7 +314,7 @@ const RefundedPivReport: React.FC = () => {
 		doc.close();
 
 		setTimeout(() => {
-			iframeRef.current?.contentWindow?.print();
+			printReportWindow(iframeRef.current?.contentWindow);
 		}, 800);
 	};
 

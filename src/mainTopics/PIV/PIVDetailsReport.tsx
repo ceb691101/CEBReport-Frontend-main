@@ -1,4 +1,5 @@
 // File: PIVDetailsReport.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef} from "react";
 import {Eye} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -153,7 +154,7 @@ const PIVDetailsReport: React.FC = () => {
 	
 
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -265,7 +266,7 @@ h3 { text-align: center; color: #7A0000; font-size: 14px; font-weight: bold; mar
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 1000);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 1000);
 	};
 
 	const escapeHtml = (text: string) => {

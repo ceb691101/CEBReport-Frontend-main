@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 
@@ -400,7 +401,7 @@ const SolarCustomersCard: React.FC<SolarCustomersCardProps> = ({ reportLabel, ap
             .map((row) => row.map((cell) => `"${cell}"`).join(","))
             .join("\n");
 
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
         const link = document.createElement("a");
         const url = URL.createObjectURL(blob);
         link.setAttribute("href", url);
@@ -519,7 +520,7 @@ const SolarCustomersCard: React.FC<SolarCustomersCardProps> = ({ reportLabel, ap
         printWindow.document.close();
         printWindow.focus();
         setTimeout(() => {
-            printWindow.print();
+            printReportWindow(printWindow);
             printWindow.close();
         }, 500);
     };

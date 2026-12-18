@@ -1,4 +1,8 @@
 // reportnamematch.ts
+export const capitalizeReportName = (value: string): string =>
+	value.replace(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}\p{N}]+)*/gu,
+		(word) => word.replace(/^\p{L}/u, (letter) => letter.toUpperCase()));
+
 export const normalizeReportName = (value: string) => {
 	return value
 		.toLowerCase()

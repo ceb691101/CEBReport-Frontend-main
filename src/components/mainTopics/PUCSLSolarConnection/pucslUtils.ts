@@ -1,6 +1,7 @@
 // ── pucslUtils.ts ─────────────────────────────────────────────────────────────
 // Pure utility functions for PUCSL Solar Connection reports.
 
+import { createReportCsvBlob, printReportWindow } from "../../../utils/reportExport";
 import { OrdinaryData, BulkData, TotalSolarCustomersResponse, RawSolarData, RawDataForSolarResponse, NetMeteringData, NetMeteringResponse } from "./pucslTypes.ts";
 
 // ── Report types that support Net Metering in Solar Type dropdown ─────────────
@@ -127,7 +128,7 @@ export const buildAndDownloadCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -202,7 +203,7 @@ export const buildTotalSolarCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -277,7 +278,7 @@ export const buildRawDataForSolarCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -321,7 +322,7 @@ export const buildNetMeteringCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -393,7 +394,7 @@ export const printReportPDF = (
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-        printWindow.print();
+        printReportWindow(printWindow);
         printWindow.close();
     }, 500);
 };

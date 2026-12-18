@@ -3,7 +3,9 @@ import { useRoleBasedSubtopics } from "../hooks/useRoleBasedSubtopics";
 import type { RoleSubtopic } from "../hooks/useRoleBasedSubtopics";
 import SubtopicCard from "../components/shared/SubtopicCard";
 import { useReportRenderer } from "../hooks/useReportRenderer";
-import { normalizeReportName } from "../utils/reportNameMatch";
+import { matchesReportName, normalizeReportName } from "../utils/reportNameMatch";
+
+const showRetailJournalsFormat2 = false;
 
 const PucslLiss = () => {
   const { subtopics, selectedSubtopicId } = useRoleBasedSubtopics(["PUCSL/LISS"]);
@@ -20,19 +22,21 @@ const PucslLiss = () => {
     ? [...subtopics, retailJournals]
     : subtopics;
 
-  const menuSubtopics = [...visibleSubtopics];
-
   const format2Name = "Solar Journals - Retail (Format 2)";
-  const format2Index = menuSubtopics.findIndex(
-    (subtopic) => normalizeReportName(subtopic.name) === normalizeReportName(format2Name)
+  const menuSubtopics = visibleSubtopics.filter(
+    (subtopic) => !matchesReportName(subtopic.name, format2Name)
   );
-  const format2Report: RoleSubtopic = format2Index !== -1
-    ? menuSubtopics.splice(format2Index, 1)[0]
-    : { id: Math.min(0, ...menuSubtopics.map((subtopic) => subtopic.id)) - 1, name: format2Name };
-  const retailIndex = menuSubtopics.findIndex(
-    (subtopic) => normalizeReportName(subtopic.name) === normalizeReportName(retailJournals.name)
-  );
-  menuSubtopics.splice(retailIndex === -1 ? menuSubtopics.length : retailIndex + 1, 0, format2Report);
+
+  if (showRetailJournalsFormat2) {
+    const format2Report = visibleSubtopics.find((subtopic) => matchesReportName(subtopic.name, format2Name)) ?? {
+      id: Math.min(0, ...menuSubtopics.map((subtopic) => subtopic.id)) - 1,
+      name: format2Name,
+    };
+    const retailIndex = menuSubtopics.findIndex(
+      (subtopic) => normalizeReportName(subtopic.name) === normalizeReportName(retailJournals.name)
+    );
+    menuSubtopics.splice(retailIndex === -1 ? menuSubtopics.length : retailIndex + 1, 0, format2Report);
+  }
 
   // Ensure "Solar Journals - Bulk" is always available in PUCSL/LISS list
   const journalsReportName = "Solar Journals - Bulk";

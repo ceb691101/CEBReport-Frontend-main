@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {
   useState,
   useEffect,
@@ -669,7 +670,7 @@ const AgeAnalysis: React.FC<{ governmentOnly?: boolean }> = ({ governmentOnly = 
     ].join("\n");
 
     // Create and trigger download
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -708,7 +709,7 @@ const AgeAnalysis: React.FC<{ governmentOnly?: boolean }> = ({ governmentOnly = 
       csvRow(["Age Period", "Amount"]),
       ...summaryBuckets.map(({ label, amount }) => csvRow([label, amount])),
     ].join("\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csvContent], { type: "text/csv;charset=utf-8;" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csvContent], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `GovernmentAgeAnalysis_Summary_Cycle${formData.billCycle}_${locationFilePart}.csv`;
@@ -739,7 +740,7 @@ const AgeAnalysis: React.FC<{ governmentOnly?: boolean }> = ({ governmentOnly = 
     printWindow.document.close();
     const openPrintDialog = () => {
       printWindow.focus();
-      printWindow.print();
+      printReportWindow(printWindow);
     };
     if (printWindow.document.readyState === "complete") {
       setTimeout(openPrintDialog, 250);
@@ -985,7 +986,7 @@ const AgeAnalysis: React.FC<{ governmentOnly?: boolean }> = ({ governmentOnly = 
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 500);
   };
