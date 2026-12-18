@@ -4,7 +4,8 @@ import Layout from "../Layout";
 import General from "../pages/General";
 import Analysis from "../pages/Analysis";
 import PucslLiss from "../pages/PucslLiss";
-import PUCSLTesting from "../mainTopics/PUCSL/PUCSLTesting";
+import PUCSLTestingCategory from "../mainTopics/PUCSL/PUCSLTestingCategory";
+import PUCSLSolarConnectionSummaryDifferent from "../mainTopics/PUCSL/PUCSLSolarConnectionSummaryDifferent";
 import Inventory from "../pages/Inventory";
 import Collections from "../pages/Collections";
 import TrialBalance from "../pages/TrialBalance";
@@ -78,7 +79,42 @@ const PucslTestingRoute = () => {
 
 	return (
 		<Layout>
-			<PUCSLTesting />
+			<PUCSLTestingCategory />
+		</Layout>
+	);
+};
+
+const PucslDifferentSolarSummaryRoute = () => {
+	const { user } = useUser();
+	const epfNo = user?.Userno?.trim() ?? "";
+	const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+
+	useEffect(() => {
+		let active = true;
+		setHasAccess(null);
+		if (!epfNo) {
+			setHasAccess(false);
+			return () => { active = false; };
+		}
+
+		void loadRoleBasedSidebarData(epfNo).then(({ data }) => {
+			if (active) setHasAccess(data.some((topic) => {
+				const path = topic.path.toLowerCase();
+				return path === "/report/pucsl-testing-different" || path === "/report/pucsl-testing";
+			}));
+		}).catch(() => {
+			if (active) setHasAccess(false);
+		});
+
+		return () => { active = false; };
+	}, [epfNo]);
+
+	if (hasAccess === null) return <div>Checking report access...</div>;
+	if (!hasAccess) return <Navigate to="/dashboard" replace />;
+
+	return (
+		<Layout>
+			<PUCSLSolarConnectionSummaryDifferent />
 		</Layout>
 	);
 };
@@ -160,6 +196,10 @@ const ReportRoutes = () => (
 		<Route
 			path="/report/pucsl-testing"
 			element={<PucslTestingRoute />}
+		/>
+		<Route
+			path="/report/pucsl-testing-different"
+			element={<PucslDifferentSolarSummaryRoute />}
 		/>
 		<Route
 			path="/report/inventory"

@@ -170,6 +170,8 @@ import PHVNonMovingBOSReport from "../mainTopics/PHVFIFO/PHVNonMovingBOSReport.t
 // PUCSL/LISS reports
 import PUCSLSolarConnection from "../mainTopics/PUCSL/PUCSLSolarConnection";
 import PUCSLSolarCustomers from "../mainTopics/PUCSL/PUCSLSolarCustomers";
+import PUCSLTesting from "../mainTopics/PUCSL/PUCSLTesting";
+import PUCSLSolarConnectionSummaryDifferent from "../mainTopics/PUCSL/PUCSLSolarConnectionSummaryDifferent";
 import SolarDataForUNT from "../mainTopics/PUCSL/SolarDataForUNT";
 import SolarJournalsRetail from "../mainTopics/PUCSL/SolarJournalsRetail";
 import SolarJournalsRetailFormat2 from "../mainTopics/PUCSL/SolarJournalsRetailFormat2";
@@ -600,8 +602,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"7 physical verification non-moving wh wise (fifo) - av/6/bos": PHVNonMovingBOSReport,
 
 	// PUCSL/LISS reports
+	"pucsl testing": PUCSLTesting,
+	"pucsltesting": PUCSLTesting,
+	"pucsl solar connection report test": PUCSLTesting,
 	"pucsl reports solar connections new": PUCSLSolarConnection,
 	"pucsl solar customers": PUCSLSolarCustomers,
+	"solar connection summary (different)": PUCSLSolarConnectionSummaryDifferent,
 	"solar data for unt calculation": SolarDataForUNT,
 	"solar journals - retail": SolarJournalsRetail,
 	"solar journals - retail (format 2)": SolarJournalsRetailFormat2,
@@ -808,6 +814,9 @@ const normalizeForLooseLookup = (value: string): string =>
 // Screens that change data must only open for their exact report name,
 // never through the partial matching below.
 const EXACT_MATCH_ONLY = new Set<string>([
+	"pucsl testing",
+	"pucsltesting",
+	"pucsl solar connection report test",
 	"status change",
 	"update inwrhmtm table status",
 	"change fifo warehouse code",
