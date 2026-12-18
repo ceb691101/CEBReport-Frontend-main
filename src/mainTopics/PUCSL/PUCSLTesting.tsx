@@ -41,24 +41,14 @@ const nextCycleDisplay = (code: string, display: string): string => {
     return `${code} - ${MONTHS[(monthIndex + 1) % 12]} ${String(year % 100).padStart(2, "0")}`;
 };
 
-// Display for the cycle before `display` ("457 - Sep 26" -> "456 - Aug 26"), used when that
-// cycle is not in the bill cycle list. Falls back to the cycle code alone.
-const previousCycleDisplay = (code: string, display: string): string => {
-    const match = /^\d+ - ([A-Za-z]{3}) (\d{2})$/.exec(display.trim());
-    const monthIndex = match ? MONTHS.indexOf(match[1]) : -1;
-    if (!match || monthIndex < 0) return code;
-    const year = (Number(match[2]) + (monthIndex === 0 ? 99 : 0)) % 100;
-    return `${code} - ${MONTHS[(monthIndex + 11) % 12]} ${String(year).padStart(2, "0")}`;
-};
-
 type SolarCycleRow = { Category: string; NetType?: string; BillCycle?: string; Year?: string; Month?: string };
 
 const INCOMPLETE_CYCLE_DATA_MESSAGE =
     "The report service is outdated or has returned incomplete cycle data. Please rebuild and restart the backend API, then try again.";
 
-// Report 244: true when the API rows hold every expected bill cycle for each net type returned.
-// Uses the BillCycle values sent by the backend, not the labels shown on the page.
-const hasBothReportCycles = (rows: unknown[], expectedCycles: string[]): boolean => {
+// Report 244: true when, for each net type returned, the API rows hold exactly the expected bill
+// cycles (no others). Uses the BillCycle values sent by the backend, not the labels on the page.
+const hasExpectedReportCycles = (rows: unknown[], expectedCycles: string[]): boolean => {
     if (rows.length === 0) return false;
     const cyclesByNetType = new Map<string, Set<string>>();
     rows.forEach((row) => {
@@ -67,7 +57,8 @@ const hasBothReportCycles = (rows: unknown[], expectedCycles: string[]): boolean
         if (!cyclesByNetType.has(netType)) cyclesByNetType.set(netType, new Set());
         cyclesByNetType.get(netType)!.add(String(BillCycle ?? "").trim());
     });
-    return Array.from(cyclesByNetType.values()).every((cycles) => expectedCycles.every((cycle) => cycles.has(cycle)));
+    return Array.from(cyclesByNetType.values()).every((cycles) =>
+        cycles.size === expectedCycles.length && expectedCycles.every((cycle) => cycles.has(cycle)));
 };
 
 // Labels for a row that combines several bill cycles, e.g. BillCycle "456 + 457",
@@ -85,7 +76,8 @@ const combinedPeriodLabels = (parts: SolarCycleRow[]): Partial<SolarCycleRow> =>
     };
 };
 
-// Adds rows of the same Net Type and Tariff Category together (Report 244: previous + selected cycle).
+// Adds rows of the same Net Type and Tariff Category together. Report 244 now returns only the
+// selected cycle, so each row is kept as it is.
 const aggregateSolarCycleRows = <T extends SolarCycleRow>(
     rows: T[],
     numericFields: string[],
@@ -151,16 +143,13 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
     const hideSolarType = NO_SOLAR_TYPE_REPORTS.includes(reportType);
     const reportTitle = differentReport ? DIFFERENT_SOLAR_SUMMARY_TITLE : getReportTitle(reportType);
     const reportBillCycleCode = differentReport ? String(Number(billCycle) + 1) : billCycle;
-    // Report 244 covers the previous cycle and the selected cycle, added together.
-    const previousBillCycleCode = String(Number(billCycle) - 1);
-    const previousBillCycleDisplay = billCycleOptions.find((option) => option.code === previousBillCycleCode)?.display
-        || previousCycleDisplay(previousBillCycleCode, selectedBillCycleDisplay);
+    // Report 244 covers only the selected bill cycle.
     const reportBillCycleDisplay = differentReport
         ? billCycleOptions.find((option) => option.code === reportBillCycleCode)?.display
             || nextCycleDisplay(reportBillCycleCode, selectedBillCycleDisplay)
-        : `${previousBillCycleDisplay} + ${selectedBillCycleDisplay}`;
+        : selectedBillCycleDisplay;
     // Bill cycle part of the CSV file name.
-    const fileBillCycleCode = differentReport ? reportBillCycleCode : `${previousBillCycleCode}-${billCycle}`;
+    const fileBillCycleCode = reportBillCycleCode;
     // RepIdNo 257: the selected cycle is the calculation cycle; journal columns are not shown.
     const showJournalColumns = !differentReport;
     const journalRows = reportType === "FixedSolarData" ? reportData
@@ -170,7 +159,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
         : "";
     const cycleInfo = differentReport
         ? `Calculation Cycle: ${selectedBillCycleDisplay} | Bill Cycle: ${reportBillCycleDisplay}`
-        : `Bill Cycles: ${reportBillCycleDisplay}`;
+        : `Bill Cycle: ${reportBillCycleDisplay}`;
 
     // ── Cascade disable logic ─────────────────────────────────────────────────
     const isLocationMissing = () =>
@@ -323,9 +312,9 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                 if (!differentReport && rows.some((row) => typeof row?.JournalAmount !== "number" || typeof row?.JournalUnits !== "number")) {
                     throw new Error("The report service did not return the solar journal totals.");
                 }
-                // Report 244: the rows must cover the previous and the selected bill cycle (by the
-                // BillCycle the backend returns), for every net type, before they are added together.
-                if (!differentReport && !hasBothReportCycles(rows, [previousBillCycleCode, billCycle])) {
+                // Report 244: the rows must be for the selected bill cycle (by the BillCycle the
+                // backend returns), for every net type.
+                if (!differentReport && !hasExpectedReportCycles(rows, [billCycle])) {
                     throw new Error(INCOMPLETE_CYCLE_DATA_MESSAGE);
                 }
                 // RepIdNo 257: make sure the rows match the selected report type before rendering,
