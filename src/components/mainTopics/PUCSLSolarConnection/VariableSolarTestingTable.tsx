@@ -2,20 +2,64 @@ import React from "react";
 import { VariableSolarTestingModel } from "./pucslTestingTypes.ts";
 import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
 
+export type VariableCapacityGroupKey = "0To20" | "20To100" | "100To500" | "Above500" | "Aggregator";
+
+interface CapacityGroup {
+    key: VariableCapacityGroupKey;
+    label: string;
+    customers: (item: VariableSolarTestingModel) => number;
+    kwh: (item: VariableSolarTestingModel) => number;
+    paid: (item: VariableSolarTestingModel) => number;
+}
+
+const VARIABLE_CAPACITY_GROUPS: CapacityGroup[] = [
+    {
+        key: "0To20",
+        label: "0 < x ≤ 20 (Capacity x in kW)",
+        customers: (item) => item.NoOfCustomers0To20,
+        kwh: (item) => item.KwhUnits0To20,
+        paid: (item) => item.PaidAmount0To20,
+    },
+    {
+        key: "20To100",
+        label: "20 < x ≤ 100 (Capacity x in kW)",
+        customers: (item) => item.NoOfCustomers20To100,
+        kwh: (item) => item.KwhUnits20To100,
+        paid: (item) => item.PaidAmount20To100,
+    },
+    {
+        key: "100To500",
+        label: "100 < x ≤ 500 (Capacity x in kW)",
+        customers: (item) => item.NoOfCustomers100To500,
+        kwh: (item) => item.KwhUnits100To500,
+        paid: (item) => item.PaidAmount100To500,
+    },
+    {
+        key: "Above500",
+        label: "x > 500 (Capacity x in kW)",
+        customers: (item) => item.NoOfCustomersAbove500,
+        kwh: (item) => item.KwhUnitsAbove500,
+        paid: (item) => item.PaidAmountAbove500,
+    },
+    {
+        key: "Aggregator",
+        label: "Aggregator Scheme",
+        customers: (item) => item.NoOfCustomersAggregator,
+        kwh: (item) => item.KwhUnitsAggregator,
+        paid: (item) => item.PaidAmountAggregator,
+    },
+];
+
 interface Props {
     data: VariableSolarTestingModel[];
     showNetType?: boolean;
+    /** Show the Journal Amount / Journal Units columns. Defaults to true (Report 244). */
+    showJournal?: boolean;
+    /** Capacity groups to display, in display order. Defaults to all groups (Report 244). */
+    visibleGroups?: VariableCapacityGroupKey[];
 }
 
-const CAPACITY_GROUPS = [
-    "0 < x \u2264 20 (Capacity x in kW)",
-    "20 < x \u2264 100 (Capacity x in kW)",
-    "100 < x \u2264 500 (Capacity x in kW)",
-    "x > 500 (Capacity x in kW)",
-    "Aggregator Scheme",
-];
-
-const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
+const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false, showJournal = true, visibleGroups }) => {
     if (!data.length) {
         return <div className="text-center py-8 text-gray-500">No data available</div>;
     }
@@ -23,26 +67,13 @@ const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
     const th = "border border-gray-300 px-2 py-1 text-center";
     const td = "border border-gray-300 px-2 py-1 text-right";
 
+    const groups = visibleGroups
+        ? VARIABLE_CAPACITY_GROUPS.filter((group) => visibleGroups.includes(group.key))
+        : VARIABLE_CAPACITY_GROUPS;
+
     // Column totals
-    const totalCust0To20 = data.reduce((sum, item) => sum + (item.NoOfCustomers0To20 || 0), 0);
-    const totalKwh0To20 = data.reduce((sum, item) => sum + (item.KwhUnits0To20 || 0), 0);
-    const totalPaid0To20 = data.reduce((sum, item) => sum + (item.PaidAmount0To20 || 0), 0);
-
-    const totalCust20To100 = data.reduce((sum, item) => sum + (item.NoOfCustomers20To100 || 0), 0);
-    const totalKwh20To100 = data.reduce((sum, item) => sum + (item.KwhUnits20To100 || 0), 0);
-    const totalPaid20To100 = data.reduce((sum, item) => sum + (item.PaidAmount20To100 || 0), 0);
-
-    const totalCust100To500 = data.reduce((sum, item) => sum + (item.NoOfCustomers100To500 || 0), 0);
-    const totalKwh100To500 = data.reduce((sum, item) => sum + (item.KwhUnits100To500 || 0), 0);
-    const totalPaid100To500 = data.reduce((sum, item) => sum + (item.PaidAmount100To500 || 0), 0);
-
-    const totalCustAbove500 = data.reduce((sum, item) => sum + (item.NoOfCustomersAbove500 || 0), 0);
-    const totalKwhAbove500 = data.reduce((sum, item) => sum + (item.KwhUnitsAbove500 || 0), 0);
-    const totalPaidAbove500 = data.reduce((sum, item) => sum + (item.PaidAmountAbove500 || 0), 0);
-
-    const totalCustAggregator = data.reduce((sum, item) => sum + (item.NoOfCustomersAggregator || 0), 0);
-    const totalKwhAggregator = data.reduce((sum, item) => sum + (item.KwhUnitsAggregator || 0), 0);
-    const totalPaidAggregator = data.reduce((sum, item) => sum + (item.PaidAmountAggregator || 0), 0);
+    const sum = (pick: (item: VariableSolarTestingModel) => number) =>
+        data.reduce((total, item) => total + (pick(item) || 0), 0);
     const journalTotals = sumJournalColumns(data);
 
     return (
@@ -54,17 +85,17 @@ const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
                     <th className={th} rowSpan={2}>Tariff Category</th>
                     <th className={th} rowSpan={2}>Year</th>
                     <th className={th} rowSpan={2}>Month</th>
-                    {CAPACITY_GROUPS.map((label) => (
-                        <th key={label} className={th} colSpan={3}>{label}</th>
+                    {groups.map((group) => (
+                        <th key={group.label} className={th} colSpan={3}>{group.label}</th>
                     ))}
-                    {journalTotalColumns.map((label) => (
+                    {showJournal && journalTotalColumns.map((label) => (
                         <th key={label} scope="col" className={th} rowSpan={2}>{label}</th>
                     ))}
                 </tr>
                 {/* Row 2 — sub-headers per group */}
                 <tr>
-                    {CAPACITY_GROUPS.map((label) => (
-                        <React.Fragment key={label}>
+                    {groups.map((group) => (
+                        <React.Fragment key={group.label}>
                             <th className={th}>No of Consumers</th>
                             <th className={th}>kWh Units Purchased</th>
                             <th className={th}>Paid Amount LKR</th>
@@ -83,56 +114,39 @@ const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false }) => {
                         <td className="border border-gray-300 px-2 py-1 font-medium">{item.Category}</td>
                         <td className={`${td} whitespace-nowrap`}>{item.Year}</td>
                         <td className={`${td} whitespace-nowrap`}>{item.Month}</td>
-                        {/* 0–20 kW */}
-                        <td className={td}>{item.NoOfCustomers0To20.toLocaleString("en-US")}</td>
-                        <td className={td}>{formatNumber(item.KwhUnits0To20)}</td>
-                        <td className={td}>{formatNumber(item.PaidAmount0To20)}</td>
-                        {/* 20–100 kW */}
-                        <td className={td}>{item.NoOfCustomers20To100.toLocaleString("en-US")}</td>
-                        <td className={td}>{formatNumber(item.KwhUnits20To100)}</td>
-                        <td className={td}>{formatNumber(item.PaidAmount20To100)}</td>
-                        {/* 100–500 kW */}
-                        <td className={td}>{item.NoOfCustomers100To500.toLocaleString("en-US")}</td>
-                        <td className={td}>{formatNumber(item.KwhUnits100To500)}</td>
-                        <td className={td}>{formatNumber(item.PaidAmount100To500)}</td>
-                        {/* >500 kW */}
-                        <td className={td}>{item.NoOfCustomersAbove500.toLocaleString("en-US")}</td>
-                        <td className={td}>{formatNumber(item.KwhUnitsAbove500)}</td>
-                        <td className={td}>{formatNumber(item.PaidAmountAbove500)}</td>
-                        {/* Aggregator */}
-                        <td className={td}>{item.NoOfCustomersAggregator.toLocaleString("en-US")}</td>
-                        <td className={td}>{formatNumber(item.KwhUnitsAggregator)}</td>
-                        <td className={td}>{formatNumber(item.PaidAmountAggregator)}</td>
-                        <td className={td}>{formatNumber(item.JournalAmount)}</td>
-                        <td className={td}>{formatJournalUnits(item.JournalUnits)}</td>
+                        {groups.map((group) => (
+                            <React.Fragment key={group.key}>
+                                <td className={td}>{group.customers(item).toLocaleString("en-US")}</td>
+                                <td className={td}>{formatNumber(group.kwh(item))}</td>
+                                <td className={td}>{formatNumber(group.paid(item))}</td>
+                            </React.Fragment>
+                        ))}
+                        {showJournal && (
+                            <>
+                                <td className={td}>{formatNumber(item.JournalAmount)}</td>
+                                <td className={td}>{formatJournalUnits(item.JournalUnits)}</td>
+                            </>
+                        )}
                     </tr>
                 ))}
             </tbody>
             <tfoot className="bg-gray-200 font-bold sticky bottom-0">
                 <tr>
                     <td className="border border-gray-300 px-2 py-1 text-center font-bold" colSpan={showNetType ? 4 : 3}>Total</td>
-                    {/* 0–20 kW */}
-                    <td className={td}>{totalCust0To20.toLocaleString("en-US")}</td>
-                    <td className={td}>{formatNumber(totalKwh0To20)}</td>
-                    <td className={td}>{formatNumber(totalPaid0To20)}</td>
-                    {/* 20–100 kW */}
-                    <td className={td}>{totalCust20To100.toLocaleString("en-US")}</td>
-                    <td className={td}>{formatNumber(totalKwh20To100)}</td>
-                    <td className={td}>{formatNumber(totalPaid20To100)}</td>
-                    {/* 100–500 kW */}
-                    <td className={td}>{totalCust100To500.toLocaleString("en-US")}</td>
-                    <td className={td}>{formatNumber(totalKwh100To500)}</td>
-                    <td className={td}>{formatNumber(totalPaid100To500)}</td>
-                    {/* >500 kW */}
-                    <td className={td}>{totalCustAbove500.toLocaleString("en-US")}</td>
-                    <td className={td}>{formatNumber(totalKwhAbove500)}</td>
-                    <td className={td}>{formatNumber(totalPaidAbove500)}</td>
-                    {/* Aggregator */}
-                    <td className={td}>{totalCustAggregator.toLocaleString("en-US")}</td>
-                    <td className={td}>{formatNumber(totalKwhAggregator)}</td>
-                    <td className={`${td} text-red-900`}>{formatNumber(totalPaidAggregator)}</td>
-                    <td className={td}>{formatNumber(journalTotals.amount)}</td>
-                    <td className={td}>{formatJournalUnits(journalTotals.units)}</td>
+                    {groups.map((group) => (
+                        <React.Fragment key={group.key}>
+                            <td className={td}>{sum(group.customers).toLocaleString("en-US")}</td>
+                            <td className={td}>{formatNumber(sum(group.kwh))}</td>
+                            {/* Only the Aggregator paid-amount total is highlighted, as in the original report. */}
+                            <td className={group.key === "Aggregator" ? `${td} text-red-900` : td}>{formatNumber(sum(group.paid))}</td>
+                        </React.Fragment>
+                    ))}
+                    {showJournal && (
+                        <>
+                            <td className={td}>{formatNumber(journalTotals.amount)}</td>
+                            <td className={td}>{formatJournalUnits(journalTotals.units)}</td>
+                        </>
+                    )}
                 </tr>
             </tfoot>
         </table>
