@@ -1,3 +1,4 @@
+import { printReportWindow, reportCsvDataUrl } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 
@@ -213,7 +214,7 @@ const SolarJournalsBulk: React.FC = () => {
     });
 
     const csvContent =
-      "data:text/csv;charset=utf-8," +
+      reportCsvDataUrl("data:text/csv;charset=utf-8,") +
       [`Solar Journals - Bulk Report`]
         .concat([`${reportCategory}: ${selectedCategoryName} | Bill Cycle: ${selectedBillCycleDisplay}`])
         .concat([""])
@@ -263,7 +264,7 @@ const SolarJournalsBulk: React.FC = () => {
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 300);
   };

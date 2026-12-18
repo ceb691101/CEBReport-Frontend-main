@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {
   useState,
   useEffect,
@@ -594,7 +595,7 @@ const SolarAgeAnalysis: React.FC = () => {
     const BOM = "\uFEFF";
     const csvContent = BOM + lines.join("\r\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -725,7 +726,7 @@ const SolarAgeAnalysis: React.FC = () => {
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 500);
   };

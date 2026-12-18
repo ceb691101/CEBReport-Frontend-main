@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import { useEffect, useState } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import type { BillCycleOption, Division, Province } from "../../components/mainTopics/PUCSLSolarConnection/pucslTypes";
@@ -171,7 +172,7 @@ const SolarJournalsRetailFormat2 = () => {
       ["Total", "", "", report.TotalTransactionAmount.toFixed(2), report.TotalUnits.toFixed(0)],
     ];
     const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `Solar_Journals_Retail_Format_2_${billCycle}.csv`;
@@ -188,7 +189,7 @@ const SolarJournalsRetailFormat2 = () => {
     printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Solar Journals - Retail (Format 2)</title><style>@page{size:A4 landscape;margin:12mm}body{font:12px Arial,sans-serif;color:#222}h1{color:#7a0000;font-size:18px}p{color:#555}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:right}th{background:#f1f5f9}th:first-child,td:first-child{text-align:left}tfoot{font-weight:bold}tr{break-inside:avoid}</style></head><body><h1>Solar Journals - Retail (Format 2)</h1><p>${escape(selectionLabel)}</p><table><thead><tr><th>Tariff Category</th><th>Year</th><th>Month</th><th>Transaction Amount (Rs.)</th><th>Units</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="3">Total</td><td>${report.TotalTransactionAmount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td>${report.TotalUnits.toLocaleString("en-US", { maximumFractionDigits: 0 })}</td></tr></tfoot></table>${unitsNote ? `<p>${escape(unitsNote)}</p>` : ""}</body></html>`);
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   return (

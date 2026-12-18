@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import { useUser } from "../../contexts/UserContext";
@@ -307,7 +308,7 @@ const RegisteredConsumersForSMSAlerts = () => {
       ...rows,
     ].join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `sms_alerts_${Date.now()}.csv`;
@@ -422,7 +423,7 @@ const RegisteredConsumersForSMSAlerts = () => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   return (

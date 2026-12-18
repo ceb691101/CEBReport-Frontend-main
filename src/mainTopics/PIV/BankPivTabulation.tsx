@@ -1,6 +1,7 @@
 //24. Bank Piv Tabulation
 // BankPivTabulation.tsx
 
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef, useMemo} from "react";
 import {Eye, X, Download, Printer} from "lucide-react";
 import {toast} from "react-toastify";
@@ -262,7 +263,7 @@ const BankPivTabulation: React.FC = () => {
 		csvRows.push(grandRow.map(csvEscape).join(","));
 
 		const csvContent = "\uFEFF" + csvRows.join("\n");
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -407,7 +408,7 @@ const BankPivTabulation: React.FC = () => {
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
 	};
 
 	const escapeHtml = (text: string) => {

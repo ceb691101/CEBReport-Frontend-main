@@ -1,6 +1,7 @@
 //18. Province wise System Set-Off PIV Details
 // File: ProvinceSetOffReport.tsx
 
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef, useCallback} from "react";
 import {useUser} from "../../contexts/UserContext";
 import {toast} from "react-toastify";
@@ -176,7 +177,7 @@ const ProvinceSetOffReport: React.FC = () => {
 		});
 
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -295,7 +296,7 @@ const ProvinceSetOffReport: React.FC = () => {
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
 	};
 
 	return (

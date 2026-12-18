@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useCallback } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { toast } from "react-toastify";
@@ -183,7 +184,7 @@ const AreaWiseSRPEstimationPIVPaidReport: React.FC = () => {
         .map(csvEscape).join(",")
     );
 
-    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href     = URL.createObjectURL(blob);
     link.download = `SRP_Estimation_PIV_Paid_${selectedCompany.compId}_${fromDate}_to_${toDate}.csv`;
@@ -320,7 +321,7 @@ h2 { text-align:center; color:#7A0000; font-size:13px; font-weight:bold; margin:
     doc.open();
     doc.write(fullHTML);
     doc.close();
-    setTimeout(() => iframeRef.current?.contentWindow?.print(), 1000);
+    setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 1000);
   };
 
   // ── Render ───────────────────────────────────────────────────────────────────

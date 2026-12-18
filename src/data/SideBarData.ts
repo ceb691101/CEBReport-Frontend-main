@@ -8,6 +8,7 @@ import { FiBriefcase } from "react-icons/fi";
 import { FaArrowDownShortWide } from "react-icons/fa6";
 import { TbReportAnalytics } from "react-icons/tb";
 import { withTotalCustomerBase } from "../utils/generalSubtopics";
+import { capitalizeReportName } from "../utils/reportNameMatch";
 
 type ApiEnvelope<T> = {
   data: T;
@@ -123,6 +124,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Income & Expenditure": { icon: FaArrowDownShortWide, path: "/report/IncomeExpenditure" },
   "Work In Progress": { icon: MdBuild, path: "/report/WorkInProgress" },
   Jobs: { icon: FiBriefcase, path: "/report/jobs" },
+  "Job Progress Reports": { icon: FiBriefcase, path: "/report/job-progress-reports" },
   "Ledger Cards": { icon: FaBookOpen, path: "/report/LedgerCards" },
   "Cash Book": { icon: FaMoneyCheckAlt, path: "/report/CashBook" },
   PIV: { icon: TbReportAnalytics, path: "/report/PIV" },
@@ -132,7 +134,10 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Transmission Billing": { icon: MdPower, path: "/report/transmission-billing" },
   "Solar Religious Purpose (SRP)": { icon: GiSolarPower, path: "/report/SRP" },
   "Physical Verification - FIFO": { icon: TbReportAnalytics, path: "/report/PhysicalVerification/FIFO" },
-  "ASD Error Fix": { icon: MdBuild, path: "/report/asd-error-fix" },
+  "Construction New": { icon: MdBuild, path: "/report/construction-new" },
+  "ASD Error Fix - MITFIN": { icon: MdBuild, path: "/report/asd-error-fix-mitfin" },
+  "ASD Error Fix - FIFO": { icon: MdBuild, path: "/report/asd-error-fix-fifo" },
+  "ASD Error Fix - SMC": { icon: MdBuild, path: "/report/asd-error-fix-smc" },
 };
 
 export const normalizeCategoryKey = (value: string): string =>
@@ -355,7 +360,7 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return {
         id,
         repIdNo,
-        name: isDifferentSolarSummary(report) ? PUCSL_DIFFERENT_REPORT_NAME : getReportName(report),
+        name: capitalizeReportName(getReportName(report)),
       };
     });
 
@@ -480,11 +485,26 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
       return -1;
     }
 
-    // Keep ASD Error Fix immediately before the PUCSL Testing entry.
+    // Keep ASD Error Fix immediately before PUCSL Testing.
     const aIsAsdErrorFix = a.path.toLowerCase() === "/report/asd-error-fix";
     const bIsAsdErrorFix = b.path.toLowerCase() === "/report/asd-error-fix";
     if (aIsAsdErrorFix !== bIsAsdErrorFix) {
       return aIsAsdErrorFix ? 1 : -1;
+    }
+
+    // The ASD Error Fix categories always come last: MITFIN, FIFO, then SMC.
+    const asdRank = (path: string): number => {
+      const p = path.toLowerCase();
+      if (p === "/report/asd-error-fix-mitfin") return 1;
+      if (p === "/report/asd-error-fix-fifo") return 2;
+      if (p === "/report/asd-error-fix-smc") return 3;
+      return 0;
+    };
+
+    const aAsdRank = asdRank(a.path);
+    const bAsdRank = asdRank(b.path);
+    if (aAsdRank !== bAsdRank) {
+      return aAsdRank - bAsdRank;
     }
 
     // If both are Dashboard or both are Report Catalog, maintain their relative order

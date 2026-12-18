@@ -2,6 +2,7 @@
 
 // File: PivChequeDepositReport.tsx
 
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef} from "react";
 import {useUser} from "../../contexts/UserContext";
 import {toast} from "react-toastify";
@@ -168,7 +169,7 @@ const PivChequeDepositReport: React.FC = () => {
 		csvRows.push(`"Total",,,,,,,,,,,,,,"${formatNumber(totalAmount)}"`);
 
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -300,7 +301,7 @@ h3 { text-align: center; color: #7A0000; font-size: 18px; font-weight: bold; mar
 		doc.open();
 		doc.write(fullHTML);
 		doc.close();
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 1000);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 1000);
 	};
 
 	return (

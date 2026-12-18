@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from 'react';
 import { MdPermIdentity, MdDateRange } from "react-icons/md";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
@@ -239,7 +240,7 @@ const TransactionHistoryOrdinary: React.FC = () => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   // If data exists, render the report
@@ -290,7 +291,7 @@ const TransactionHistoryOrdinary: React.FC = () => {
         rows.push(csvRow(["", "", "", "Total", totals.credit.toFixed(2), totals.debit.toFixed(2), ""]));
       }
 
-      const url = window.URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+      const url = window.URL.createObjectURL(createReportCsvBlob([rows.join("\n")], { type: "text/csv" }));
       const link = document.createElement("a");
       link.href = url;
       link.download = `TransactionHistory_${customer.acct_number || 'export'}.csv`;

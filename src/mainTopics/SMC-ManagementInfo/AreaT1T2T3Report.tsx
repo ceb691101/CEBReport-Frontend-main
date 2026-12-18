@@ -1,4 +1,5 @@
 // AreaT1T2T3Report.tsx
+import { printReportWindow } from "../../utils/reportExport";
 import React, { useState, useCallback } from "react";
 import { Printer, X } from "lucide-react";
 import { useUser } from "../../contexts/UserContext";
@@ -221,7 +222,7 @@ const AreaT1T2T3ReportTable: React.FC<{
         }
         win.document.write(html);
         win.document.close();
-        win.onload = () => win.print();
+        win.onload = () => printReportWindow(win);
         win.onafterprint = () => win.close();
     };
 

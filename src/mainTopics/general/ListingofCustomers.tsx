@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import { useUser } from "../../contexts/UserContext";
@@ -379,7 +380,7 @@ const ListingOfCustomers: React.FC = () => {
       [], headers, ...rows, totals,
     ].map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.href = URL.createObjectURL(createReportCsvBlob([csv], { type: "text/csv;charset=utf-8;" }));
     a.download = `ListingOfCustomers_${billCycle}_${areaCode}.csv`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
   };
@@ -405,7 +406,7 @@ const ListingOfCustomers: React.FC = () => {
       ${printRef.current.innerHTML}
     </body></html>`);
     w.document.close(); w.focus();
-    setTimeout(() => { w.print(); w.close(); }, 400);
+    setTimeout(() => { printReportWindow(w); w.close(); }, 400);
   };
 
   // ── Resolved option lists ──────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 // File: BankPaidPIVDetails.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef} from "react";
 import {Eye,} from "lucide-react";
 import {toast} from "react-toastify";
@@ -136,7 +137,7 @@ const BankPaidPIVDetails: React.FC = () => {
 		];
 
 		const csvContent = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + csvContent], {
+		const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -238,7 +239,7 @@ const BankPaidPIVDetails: React.FC = () => {
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
 	};
 
 	return (

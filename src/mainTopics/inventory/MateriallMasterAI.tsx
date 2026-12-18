@@ -1,3 +1,4 @@
+import { createReportCsvBlob } from "../../utils/reportExport";
 import React, { useState, useCallback } from "react";
 import { Eye } from "lucide-react";
 
@@ -176,7 +177,7 @@ const MaterialMasterAI: React.FC = () => {
       .join("\r\n");
 
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    link.href = URL.createObjectURL(createReportCsvBlob([csv], { type: "text/csv;charset=utf-8;" }));
     link.download = `MaterialMaster_${searchedMatCode || "all"}_${searchedStatus}.csv`;
     link.style.visibility = "hidden";
     document.body.appendChild(link);

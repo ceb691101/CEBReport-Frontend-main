@@ -1,5 +1,6 @@
 //19. POS Paid PIV Tabulation Summary Report (AFMHQ)
 // PosPaidPivTabulationSummaryAfmhq.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useState, useRef, useMemo} from "react";
 import {useUser} from "../../contexts/UserContext";
 import {toast} from "react-toastify";
@@ -249,7 +250,7 @@ const PosPaidPivTabulationSummaryAfmhq: React.FC = () => {
 		];
 
 		const content = csvRows.join("\n");
-		const blob = new Blob(["\uFEFF" + content], {
+		const blob = createReportCsvBlob(["\uFEFF" + content], {
 			type: "text/csv;charset=utf-8;",
 		});
 		const url = URL.createObjectURL(blob);
@@ -410,7 +411,7 @@ const PosPaidPivTabulationSummaryAfmhq: React.FC = () => {
 		doc.write(fullHTML);
 		doc.close();
 
-		setTimeout(() => iframeRef.current?.contentWindow?.print(), 700);
+		setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 700);
 	};
 
 	const escapeHtml = (text: string) => {

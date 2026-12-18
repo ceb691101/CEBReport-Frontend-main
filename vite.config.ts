@@ -5,9 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), "");
 	const untBillCyclesApi = env.UNT_BILL_CYCLES_API;
-	// Optional, local development only (set in .env.local): sends the PUCSL Testing API
-	// (Reports 244 / 257) to a local backend, e.g. http://localhost:44381.
-	const pucslTestingApi = env.PUCSL_TESTING_API;
+	const writeOffRecordsApi = env.WRITE_OFF_RECORDS_API;
 
 	return {
 		plugins: [react(), tailwindcss()],
@@ -20,12 +18,10 @@ export default defineConfig(({ mode }) => {
 						rewrite: (path: string) => path.replace(/^\/misapi/, ""),
 					},
 				} : {}),
-				// Must stay before "/misapi": the first matching proxy entry is used.
-				...(pucslTestingApi ? {
-					"/misapi/api/pucsl-testing": {
-						target: pucslTestingApi,
+				...(writeOffRecordsApi ? {
+					"/misapi/api/customerdetails/write-off-records": {
+						target: writeOffRecordsApi,
 						changeOrigin: true,
-						secure: false,
 						rewrite: (path: string) => path.replace(/^\/misapi/, ""),
 					},
 				} : {}),

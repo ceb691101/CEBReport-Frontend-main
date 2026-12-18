@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useEffect } from "react";
 import { toast } from "react-toastify";
 import { Eye, Search, RotateCcw } from "lucide-react";
@@ -248,7 +249,7 @@ const CcApplicationProgress: React.FC = () => {
     });
 
     const csvContent = csvRows.join("\n");
-    const blob = new Blob(["\uFEFF" + csvContent], {
+    const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
@@ -311,7 +312,7 @@ const CcApplicationProgress: React.FC = () => {
 
       setTimeout(() => {
         iframeRef.current?.contentWindow?.focus();
-        iframeRef.current?.contentWindow?.print();
+        printReportWindow(iframeRef.current?.contentWindow);
       }, 500);
     }
   };

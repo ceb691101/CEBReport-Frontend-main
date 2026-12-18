@@ -18,6 +18,7 @@ import BulkReporting from "../components/mainTopics/billing&payments/customerDet
 import OrdinaryReadingHistory from "../components/mainTopics/billing&payments/customerDetails/reports/OrdinaryReadingHistory";
 import TransactionHistoryReport from "../components/mainTopics/billing&payments/customerDetails/reports/TransactionHistoryReport";
 import JobCardDetails from "../pages/JobCardDetails";
+import JobProgressReports from "../pages/JobProgressReports";
 import LedgerCardDetails from "../pages/LedgerCardDetails";
 import CashBookDetails from "../pages/CashBookDetails";
 import PIVDetails from "../pages/PIVDetails";
@@ -34,11 +35,14 @@ import ReportCatalog from "../pages/ReportCatalog";
 import SMCManagementInfo from "../pages/SMCManagementInfo";
 import FIFO from "../pages/FIFO";
 import Construction from "../pages/Construction";
+import ConstructionNew from "../pages/ConstructionNew";
 import Common from "../pages/Common";
 import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
 import Commercial from "../pages/Commercial";
-import ASDErrorFix from "../pages/ASDErrorFix";
+import ASDErrorFixMITFIN from "../pages/ASDErrorFixMITFIN";
+import ASDErrorFixFIFO from "../pages/ASDErrorFixFIFO";
+import ASDErrorFixSMC from "../pages/ASDErrorFixSMC";
 import { useUser } from "../contexts/UserContext";
 import { loadRoleBasedSidebarData } from "../data/SideBarData";
 
@@ -265,6 +269,15 @@ const ReportRoutes = () => (
 		/>
 
 		<Route
+			path="/report/job-progress-reports"
+			element={
+				<Layout>
+					<JobProgressReports />
+				</Layout>
+			}
+		/>
+
+		<Route
 			path="/report/ledger-card"
 			element={
 				<Layout>
@@ -395,6 +408,15 @@ const ReportRoutes = () => (
 		/>
 
 		<Route
+			path="/report/construction-new"
+			element={
+				<Layout>
+					<ConstructionNew />
+				</Layout>
+			}
+		/>
+
+		<Route
 			path="/report/common"
 			element={
 				<Layout>
@@ -422,10 +444,28 @@ const ReportRoutes = () => (
 		/>
 
 		<Route
-			path="/report/asd-error-fix"
+			path="/report/asd-error-fix-mitfin"
 			element={
 				<Layout>
-					<ASDErrorFix />
+					<ASDErrorFixMITFIN />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/asd-error-fix-fifo"
+			element={
+				<Layout>
+					<ASDErrorFixFIFO />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/asd-error-fix-smc"
+			element={
+				<Layout>
+					<ASDErrorFixSMC />
 				</Layout>
 			}
 		/>
