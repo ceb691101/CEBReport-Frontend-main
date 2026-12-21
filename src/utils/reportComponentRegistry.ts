@@ -281,6 +281,7 @@ import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnecti
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
 import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
+import ConstructionCompletedPeriodicalReport from "../mainTopics/Construction/ConstructionCompletedPeriodicalReport";
 import InProgressJobsContractorsJobWiseReport from "../mainTopics/ConstructionNew/InProgressJobs(Contractors_CEB Sites)_JobWise";
 import ProgressJobsFundWiseReport from "../mainTopics/Construction/ProgressJobsFundWiseReport.tsx";
 
@@ -740,6 +741,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
 	"construction completed detail report": ConstructionCompletedDetailReport,
+	"construction completed (periodical)": ConstructionCompletedPeriodicalReport,
+	"construction completed periodical": ConstructionCompletedPeriodicalReport,
 	"inprogressjobs(contractor/ceb sites)-jobwise": InProgressJobsContractorsJobWiseReport,
 	"progress jobs fund wise": ProgressJobsFundWiseReport,
 
