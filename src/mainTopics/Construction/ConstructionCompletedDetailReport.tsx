@@ -155,7 +155,9 @@ const ConstructionCompletedDetailReport: React.FC = () => {
 	useEffect(() => {
 		fetch(`/misapi/api/constructioncompleted/lookups/fundids`, {credentials: "include"})
 			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-			.then((j) => setFundIds(parseList(j).map((f: any) => String(f).trim()).filter(Boolean)))
+			// The lookup can return the same fund twice with different padding (e.g. " VSL" and "VSL").
+			// The report query matches with TRIM(), so collapse them after trimming to keep keys unique.
+			.then((j) => setFundIds(Array.from(new Set<string>(parseList(j).map((f: any) => String(f).trim()).filter(Boolean)))))
 			.catch(() => toast.error("Failed to load fund IDs."));
 	}, []);
 
