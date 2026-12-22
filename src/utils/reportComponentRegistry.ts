@@ -281,7 +281,13 @@ import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnecti
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
 import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
+import ConstructionCompletedPeriodicalReport from "../mainTopics/Construction/ConstructionCompletedPeriodicalReport";
 import InProgressJobsContractorsJobWiseReport from "../mainTopics/ConstructionNew/InProgressJobs(Contractors_CEB Sites)_JobWise";
+import ProgressJobsFundWiseReport from "../mainTopics/Construction/ProgressJobsFundWiseReport.tsx";
+import ProgressJobsContractorWiseReport from "../mainTopics/Construction/ProgressJobsContractorWiseReport";
+import ProgressJobsFundWiseAllReport from "../mainTopics/Construction/ProgressJobsFundWiseAllReport";
+import ProgressJobsWithESReport from "../mainTopics/Construction/ProgressJobsWithESReport";
+import SummaryInProgressFundWiseReport from "../mainTopics/Construction/SummaryInProgressFundWiseReport";
 import ProgressJobsFundWiseReport from "../mainTopics/ConstructionNew/ProgressJobsFundWiseReport.tsx";
 import JobsPendingHandoverReport from "../mainTopics/ConstructionNew/JobsPendingHandoverReport.tsx";
 import JobProgressWithinPeriodReport from "../mainTopics/ConstructionNew/JobProgressWithinPeriodReport.tsx";
@@ -746,8 +752,13 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
 	"construction completed detail report": ConstructionCompletedDetailReport,
+	"construction completed periodical": ConstructionCompletedPeriodicalReport,
 	"inprogressjobs(contractor/ceb sites)-jobwise": InProgressJobsContractorsJobWiseReport,
 	"progress jobs fund wise": ProgressJobsFundWiseReport,
+	"progress jobs contractor wise": ProgressJobsContractorWiseReport,
+	"progress jobs fund wise(all)": ProgressJobsFundWiseAllReport,
+	"progress jobs with es(sup)": ProgressJobsWithESReport,
+	"summary of in progress construction jobs (fund wise)": SummaryInProgressFundWiseReport,
 	"jobs pending handover to area engineer": JobsPendingHandoverReport,
 	"job progress with in the period": JobProgressWithinPeriodReport,
 	"inprogressjobs(es)-jobwise": InProgressJobsEsReport,
