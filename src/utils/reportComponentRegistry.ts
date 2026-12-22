@@ -285,6 +285,8 @@ import ConstructionCompletedPeriodicalReport from "../mainTopics/Construction/Co
 import InProgressJobsContractorsJobWiseReport from "../mainTopics/ConstructionNew/InProgressJobs(Contractors_CEB Sites)_JobWise";
 import ProgressJobsFundWiseReport from "../mainTopics/Construction/ProgressJobsFundWiseReport.tsx";
 import ProgressJobsContractorWiseReport from "../mainTopics/Construction/ProgressJobsContractorWiseReport";
+import ProgressJobsFundWiseAllReport from "../mainTopics/Construction/ProgressJobsFundWiseAllReport";
+import ProgressJobsWithESReport from "../mainTopics/Construction/ProgressJobsWithESReport";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -742,11 +744,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
 	"construction completed detail report": ConstructionCompletedDetailReport,
-	"construction completed (periodical)": ConstructionCompletedPeriodicalReport,
 	"construction completed periodical": ConstructionCompletedPeriodicalReport,
 	"inprogressjobs(contractor/ceb sites)-jobwise": InProgressJobsContractorsJobWiseReport,
 	"progress jobs fund wise": ProgressJobsFundWiseReport,
 	"progress jobs contractor wise": ProgressJobsContractorWiseReport,
+	"progress jobs fund wise(all)": ProgressJobsFundWiseAllReport,
+	"progress jobs with es(sup)": ProgressJobsWithESReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
