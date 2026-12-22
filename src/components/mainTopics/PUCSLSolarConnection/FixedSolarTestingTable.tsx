@@ -1,11 +1,11 @@
 import React from "react";
 import { FixedSolarTestingModel } from "./pucslTestingTypes.ts";
-import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
+import { formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
 
 interface Props {
     data: FixedSolarTestingModel[];
     showNetType?: boolean;
-    /** Show the Journal Amount / Journal Units columns. Defaults to true (Report 244). */
+    /** Show the Credit Amount / Debit Amount journal columns. Defaults to true (Report 244). */
     showJournal?: boolean;
 }
 
@@ -66,8 +66,8 @@ const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false, showJourn
                         <td className={`${td} text-right font-medium`}>{formatNumber(item.PaidAmount)}</td>
                         {showJournal && (
                             <>
-                                <td className={`${td} text-right`}>{formatNumber(item.JournalAmount)}</td>
-                                <td className={`${td} text-right`}>{formatJournalUnits(item.JournalUnits)}</td>
+                                <td className={`${td} text-right`}>{formatNumber(item.CreditAmount ?? 0)}</td>
+                                <td className={`${td} text-right`}>{formatNumber(item.DebitAmount ?? 0)}</td>
                             </>
                         )}
                     </tr>
@@ -87,8 +87,8 @@ const FixedSolarTable: React.FC<Props> = ({ data, showNetType = false, showJourn
                     <td className={`${td} text-right text-red-900 font-bold`}>{formatNumber(totalPaidAmount)}</td>
                     {showJournal && (
                         <>
-                            <td className={`${td} text-right`}>{formatNumber(journalTotals.amount)}</td>
-                            <td className={`${td} text-right`}>{formatJournalUnits(journalTotals.units)}</td>
+                            <td className={`${td} text-right`}>{formatNumber(journalTotals.credit)}</td>
+                            <td className={`${td} text-right`}>{formatNumber(journalTotals.debit)}</td>
                         </>
                     )}
                 </tr>

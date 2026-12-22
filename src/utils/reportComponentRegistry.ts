@@ -288,6 +288,13 @@ import ProgressJobsContractorWiseReport from "../mainTopics/Construction/Progres
 import ProgressJobsFundWiseAllReport from "../mainTopics/Construction/ProgressJobsFundWiseAllReport";
 import ProgressJobsWithESReport from "../mainTopics/Construction/ProgressJobsWithESReport";
 import SummaryInProgressFundWiseReport from "../mainTopics/Construction/SummaryInProgressFundWiseReport";
+import ProgressJobsFundWiseReport from "../mainTopics/ConstructionNew/ProgressJobsFundWiseReport.tsx";
+import JobsPendingHandoverReport from "../mainTopics/ConstructionNew/JobsPendingHandoverReport.tsx";
+import JobProgressWithinPeriodReport from "../mainTopics/ConstructionNew/JobProgressWithinPeriodReport.tsx";
+import InProgressJobsEsReport from "../mainTopics/ConstructionNew/InProgressJobsEsReport.tsx";
+import InProgressJobsDetailReport from "../mainTopics/ConstructionNew/InProgressJobsDetailReport.tsx";
+import REJobDetailsReport from "../mainTopics/ConstructionNew/REJobDetailsReport.tsx";
+import ProgressJobsAllReport from "../mainTopics/ConstructionNew/ProgressJobsAllReport.tsx";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -752,6 +759,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"progress jobs fund wise(all)": ProgressJobsFundWiseAllReport,
 	"progress jobs with es(sup)": ProgressJobsWithESReport,
 	"summary of in progress construction jobs (fund wise)": SummaryInProgressFundWiseReport,
+	"jobs pending handover to area engineer": JobsPendingHandoverReport,
+	"job progress with in the period": JobProgressWithinPeriodReport,
+	"inprogressjobs(es)-jobwise": InProgressJobsEsReport,
+	"inprogressjobs(detail report)-jobwise": InProgressJobsDetailReport,
+	"re job details": REJobDetailsReport,
+	"progress jobs(all /excel sheet only)": ProgressJobsAllReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
