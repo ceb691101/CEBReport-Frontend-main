@@ -54,26 +54,49 @@ export type CustomerInformationReport = {
 
 export const isCustomerAccountNumber = (account: string) => /^[0-9]{10}$/.test(account);
 
+export class CustomerInformationRequestError extends Error {
+  constructor(message: string, readonly retryable: boolean) {
+    super(message);
+  }
+}
+
 async function requestCustomerInformation<T>(
   route: "months" | "report",
   request: { acctNo: string },
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(`/misapi/api/customerdetails/customer-information/${route}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(request),
-    signal,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`/misapi/api/customerdetails/customer-information/${route}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(request),
+      signal,
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new CustomerInformationRequestError("Could not connect to the billing service. Please try again.", true);
+  }
   const result = await response.json().catch(() => null);
   if (!response.ok || result?.errorMessage || !result?.data) {
-    throw new Error(result?.errorMessage || result?.Message || "The billing service is unavailable. Please try again.");
+    throw new CustomerInformationRequestError(
+      result?.errorMessage || result?.Message || "The billing service is unavailable. Please try again.",
+      response.status >= 500,
+    );
   }
   return result.data;
 }
 
-export const getCustomerBillingMonths = (acctNo: string, signal: AbortSignal) =>
-  requestCustomerInformation<{ customerType: CustomerType; months: CustomerBillingMonth[] }>("months", { acctNo }, signal);
+export const getCustomerBillingMonths = async (acctNo: string, signal: AbortSignal) => {
+  const loadMonths = () =>
+    requestCustomerInformation<{ customerType: CustomerType; months: CustomerBillingMonth[] }>("months", { acctNo }, signal);
+  try {
+    return await loadMonths();
+  } catch (error) {
+    if (signal.aborted || !(error instanceof CustomerInformationRequestError) || !error.retryable) throw error;
+    return loadMonths();
+  }
+};
 
 export const getCustomerInformationReport = (request: CustomerInformationRequest, signal?: AbortSignal) =>
   requestCustomerInformation<CustomerInformationReport>("report", request, signal);
