@@ -3,6 +3,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {Download, Printer, X, RotateCcw, Eye, Search} from "lucide-react";
 import {toast} from "react-toastify";
 import {useUser} from "../../contexts/UserContext";
+import {reportExportTimestamp} from "../../utils/reportExport";
 
 interface Department {
 	DeptId: string;
@@ -42,6 +43,7 @@ const MAX_RECORDS = 5000;
 const FETCH_TIMEOUT_MS = 120000;
 const PAGE_SIZE = 9;
 const ALL_OPTION = "ALL";
+const COMPANY_NAME = "Electricity Distribution Lanka Private Limited";
 const REPORT_TITLE = "InProgressJobs (Contractors_CEB Sites) - JobWise";
 
 /* ────── Formatting helpers ────── */
@@ -119,6 +121,24 @@ const COLUMNS: {
 	{label: "Remarks", align: "left", value: (it) => it.Remarks || ""},
 	{label: "Code Number", align: "left", mono: true, value: (it) => it.CodeNumber || ""},
 	{label: "Cost Centre Name", align: "left", value: (it) => it.CctName || ""},
+];
+
+/* The on-screen table and the PDF show this subset of COLUMNS (the CSV keeps all of them). "No" is the row number. */
+const column = (label: string) => COLUMNS.find((c) => c.label === label)!;
+
+const SCREEN_COLUMNS = [
+	{...column("File No"), width: "10%"},
+	{...column("Fund ID"), label: "Fund", width: "6%"},
+	{...column("Description"), label: "Scheme Name", width: "18%"},
+	{...column("HT"), width: "5%"},
+	{...column("LT"), width: "5%"},
+	{...column("SS"), label: "S/S", width: "4%"},
+	{...column("Supervisor"), label: "ES", width: "8%"},
+	{...column("Completion %"), label: "Progress", width: "7%"},
+	{...column("Job Assignment Date"), label: "Assigned Date", width: "8%"},
+	{...column("Target Date"), width: "8%"},
+	{...column("Remarks"), width: "12%"},
+	{...column("Code Number"), label: "Code No", width: "6%"},
 ];
 
 /* ────── MAIN COMPONENT ────── */
@@ -384,13 +404,12 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 	const printPDF = () => {
 		if (reportData.length === 0) return;
 
-		const head = ["Item", ...COLUMNS.map((c) => c.label)]
-			.map((h) => `<th style="padding:4px 5px;">${escapeHtml(h)}</th>`)
-			.join("");
+		const cols = [`<col style="width:3%">`, ...SCREEN_COLUMNS.map((c) => `<col style="width:${c.width}">`)].join("");
+		const head = ["No", ...SCREEN_COLUMNS.map((c) => c.label)].map((h) => `<th>${escapeHtml(h)}</th>`).join("");
 		const body = reportData
 			.map(
 				(it, i) =>
-					`<tr style="background:${i % 2 ? "#fff" : "#f9fafb"}"><td style="text-align:center;">${i + 1}</td>${COLUMNS.map(
+					`<tr style="background:${i % 2 ? "#fff" : "#f9fafb"}"><td style="text-align:center;">${i + 1}</td>${SCREEN_COLUMNS.map(
 						(c) =>
 							`<td style="text-align:${c.align};${c.mono ? "font-family:monospace;" : ""}">${escapeHtml(
 								c.value(it)
@@ -398,37 +417,43 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 					).join("")}</tr>`
 			)
 			.join("");
+		// Taken when the PDF is produced; same Asia/Colombo DD/MM/YYYY HH:mm:ss format as other exports.
+		const printedOn = reportExportTimestamp().replace("Generated on:", "Printed on:");
 
 		const html = `
 <!DOCTYPE html>
 <html>
 <head>
   <style>
-    @page { size: A3 landscape; margin: 8mm 5mm 10mm 5mm; }
-    body { margin:0; font-family:Arial,Helvetica,sans-serif; }
-    .title { margin: 10px 8px 6px; text-align:center; font-weight:bold; color:#7A0000; font-size:13px; }
-    .info { margin:4px 8px; font-size:9.5px; }
+    @page {
+      size: A4 landscape;
+      margin: 8mm 6mm 12mm 6mm;
+      @bottom-left { content:"${printedOn}"; font:8px Arial,Helvetica,sans-serif; color:#374151; }
+      @bottom-right { content:"Page " counter(page) " of " counter(pages); font:8px Arial,Helvetica,sans-serif; color:#374151; }
+    }
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .company { margin:0 0 4px; text-align:center; font-weight:bold; color:#374151; font-size:11px; letter-spacing:0.3px; }
+    .title { margin:0 0 10px; text-align:center; font-weight:bold; color:#7A0000; font-size:15px; }
+    .info { margin:0; font-size:9.5px; }
     .info div { margin-bottom:3px; }
-    table { border-collapse:collapse; width:100%; font-size:7px; margin-top:10px; }
-    th, td { border:1px solid #d1d5db; padding:4px 5px; word-wrap:break-word; }
+    table { border-collapse:collapse; table-layout:fixed; width:100%; font-size:8px; margin-top:8px; }
+    thead { display:table-header-group; }
+    tr { break-inside:avoid; }
+    th, td { border:1px solid #d1d5db; padding:3px; vertical-align:top; overflow-wrap:anywhere; }
     th { background:linear-gradient(to right,#7A0000,#A52A2A); color:white; text-align:center; }
-    .total { margin:10px 8px; font-size:9.5px; font-weight:bold; }
-    .sig-row { display:flex; justify-content:space-between; margin-top:30px; padding:0 15px; font-size:9px; }
+    .total { margin:8px 0 0; font-size:9.5px; font-weight:bold; }
   </style>
 </head>
 <body>
+  <div class="company">${COMPANY_NAME}</div>
   <div class="title">${REPORT_TITLE}</div>
   <div class="info">
     <div><strong>Cost Center:</strong> ${escapeHtml(costCtrDisplay)}/${escapeHtml(cctName)}</div>
     <div><strong>Contractor:</strong> ${escapeHtml(contractorLabel)}</div>
     <div><strong>District:</strong> ${escapeHtml(districtLabel)}</div>
   </div>
-  <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
+  <table><colgroup>${cols}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
   <div class="total">Total Standard Cost: ${formatNumber(totalStdCost)}</div>
-  <div class="sig-row">
-    <div>Prepared by: ____________________</div>
-    <div>Checked by: ____________________</div>
-  </div>
 </body>
 </html>`;
 
@@ -452,9 +477,87 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 				<h2 className={`text-xl font-bold ${maroon}`}>{REPORT_TITLE}</h2>
 			</div>
 
+			{/* ────── Filters (always visible, same panel) ────── */}
+			{(
+				<div className="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
+					<div className="text-sm mb-3">
+						<span className="font-bold">Cost center:</span>{" "}
+						{selectedDept
+							? `${selectedDept.DeptId} / ${selectedDept.DeptName}`
+							: "Select a cost center from the list below"}
+					</div>
+
+					<div className="flex flex-col md:flex-row flex-wrap gap-4 items-end">
+						<div className="flex flex-col">
+							<label className={`text-xs font-bold ${maroon} mb-1`}>Contractor</label>
+							<select
+								value={selectedContractor}
+								onChange={(e) => setSelectedContractor(e.target.value)}
+								disabled={filtersDisabled}
+								className="pl-3 pr-3 py-1.5 w-full md:w-64 rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A0000] transition text-sm disabled:bg-gray-100"
+							>
+								<option value={ALL_OPTION}>
+									{optionsLoading ? "Loading..." : selectedDept ? "All Contractors" : "Select cost center first"}
+								</option>
+								{contractors.map((c) => (
+									<option key={c} value={c}>
+										{c}
+									</option>
+								))}
+							</select>
+						</div>
+
+						<div className="flex flex-col">
+							<label className={`text-xs font-bold ${maroon} mb-1`}>District</label>
+							<select
+								value={selectedDistrict}
+								onChange={(e) => setSelectedDistrict(e.target.value)}
+								disabled={filtersDisabled}
+								className="pl-3 pr-3 py-1.5 w-full md:w-48 rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A0000] transition text-sm disabled:bg-gray-100"
+							>
+								<option value={ALL_OPTION}>{optionsLoading ? "Loading..." : selectedDept ? "All Districts" : "Select cost center first"}</option>
+								{districts.map((d) => (
+									<option key={d} value={d}>
+										{d}
+									</option>
+								))}
+							</select>
+						</div>
+
+						<button
+							onClick={fetchReport}
+							disabled={filtersDisabled || reportLoading}
+							className={`px-3 py-1.5 ${maroonGrad} text-white rounded-md text-sm font-medium hover:brightness-110 transition shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1`}
+						>
+							<Eye className="w-3 h-3" /> View
+						</button>
+
+						<button
+							onClick={clearAll}
+							className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm"
+						>
+							<RotateCcw className="w-3 h-3" /> Clear All
+						</button>
+					</div>
+
+					{optionsLoading && (
+						<p className="text-xs text-gray-600 mt-3">Loading contractors and districts...</p>
+					)}
+					{optionsError && (
+						<div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mt-3 text-sm">
+							{optionsError}
+						</div>
+					)}
+					{optionsReady && contractors.length === 0 && districts.length === 0 && (
+						<p className="text-xs text-gray-500 mt-3">
+							No in-progress jobs found for this cost center.
+						</p>
+					)}
+				</div>
+			)}
+
 			{/* ────── Cost Center List ────── */}
-			{!selectedDept && (
-				<>
+			<>
 					<div className="flex flex-wrap gap-2 mb-4">
 						<div className="relative">
 							<Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -506,7 +609,7 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 					{!deptLoading && !deptError && filtered.length > 0 && (
 						<>
 							<p className="text-xs text-gray-500 mb-2">
-								Select a cost center below to load the Contractor and District filters.
+								Click a cost center to select it (this loads the Contractor and District lists), then click View.
 							</p>
 							<div className="overflow-x-auto rounded-lg border border-gray-200">
 								<div className="max-h-[50vh] overflow-y-auto">
@@ -523,7 +626,11 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 													key={dept.DeptId}
 													onClick={() => setSelectedDept(dept)}
 													className={`cursor-pointer ${
-														i % 2 ? "bg-white hover:bg-gray-100" : "bg-gray-50 hover:bg-gray-100"
+														selectedDept?.DeptId === dept.DeptId
+															? "bg-[#7A0000] text-white"
+															: i % 2
+															? "bg-white hover:bg-gray-100"
+															: "bg-gray-50 hover:bg-gray-100"
 													}`}
 												>
 													<td className="px-4 py-2 truncate">{dept.DeptId}</td>
@@ -557,83 +664,6 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 						</>
 					)}
 				</>
-			)}
-
-			{/* ────── Filters (after a cost centre is selected) ────── */}
-			{selectedDept && (
-				<div className="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
-					<div className="text-sm mb-3">
-						<span className="font-bold">Cost center:</span> {selectedDept.DeptId}/{selectedDept.DeptName}
-					</div>
-
-					<div className="flex flex-col md:flex-row flex-wrap gap-4 items-end">
-						<div className="flex flex-col">
-							<label className={`text-xs font-bold ${maroon} mb-1`}>Contractor</label>
-							<select
-								value={selectedContractor}
-								onChange={(e) => setSelectedContractor(e.target.value)}
-								disabled={filtersDisabled}
-								className="pl-3 pr-3 py-1.5 w-full md:w-64 rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A0000] transition text-sm disabled:bg-gray-100"
-							>
-								<option value={ALL_OPTION}>
-									{optionsLoading ? "Loading..." : "All Contractors"}
-								</option>
-								{contractors.map((c) => (
-									<option key={c} value={c}>
-										{c}
-									</option>
-								))}
-							</select>
-						</div>
-
-						<div className="flex flex-col">
-							<label className={`text-xs font-bold ${maroon} mb-1`}>District</label>
-							<select
-								value={selectedDistrict}
-								onChange={(e) => setSelectedDistrict(e.target.value)}
-								disabled={filtersDisabled}
-								className="pl-3 pr-3 py-1.5 w-full md:w-48 rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A0000] transition text-sm disabled:bg-gray-100"
-							>
-								<option value={ALL_OPTION}>{optionsLoading ? "Loading..." : "All Districts"}</option>
-								{districts.map((d) => (
-									<option key={d} value={d}>
-										{d}
-									</option>
-								))}
-							</select>
-						</div>
-
-						<button
-							onClick={fetchReport}
-							disabled={filtersDisabled || reportLoading}
-							className={`px-3 py-1.5 ${maroonGrad} text-white rounded-md text-sm font-medium hover:brightness-110 transition shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1`}
-						>
-							<Eye className="w-3 h-3" /> View
-						</button>
-
-						<button
-							onClick={clearAll}
-							className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm"
-						>
-							<RotateCcw className="w-3 h-3" /> Clear All
-						</button>
-					</div>
-
-					{optionsLoading && (
-						<p className="text-xs text-gray-600 mt-3">Loading contractors and districts...</p>
-					)}
-					{optionsError && (
-						<div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mt-3 text-sm">
-							{optionsError}
-						</div>
-					)}
-					{optionsReady && contractors.length === 0 && districts.length === 0 && (
-						<p className="text-xs text-gray-500 mt-3">
-							No in-progress jobs found for this cost center.
-						</p>
-					)}
-				</div>
-			)}
 
 			{/* ────── REPORT MODAL ────── */}
 			{showReport && selectedDept && (
@@ -681,12 +711,18 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 								</div>
 
 								<div className="ml-5 mt-1 mb-3 border border-gray-200 rounded-lg overflow-x-auto print:ml-12 print:mt-12 print:overflow-visible">
-									<div className="min-w-[2200px]">
-										<table className="w-full text-xs border-collapse">
+									<div className="min-w-[1000px] print:min-w-0">
+										<table className="w-full table-fixed text-xs border-collapse break-words">
+											<colgroup>
+												<col style={{width: "3%"}} />
+												{SCREEN_COLUMNS.map((c) => (
+													<col key={c.label} style={{width: c.width}} />
+												))}
+											</colgroup>
 											<thead className={`${maroonGrad} text-white`}>
 												<tr>
-													<th className="px-2 py-2 border border-gray-300">Item</th>
-													{COLUMNS.map((c) => (
+													<th className="px-2 py-2 border border-gray-300">No</th>
+													{SCREEN_COLUMNS.map((c) => (
 														<th
 															key={c.label}
 															className={`px-2 py-2 border border-gray-300 ${ALIGN_CLASS[c.align]}`}
@@ -702,7 +738,7 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 														<td className="px-2 py-2 text-center border-l border-r border-gray-300">
 															{i + 1}
 														</td>
-														{COLUMNS.map((c) => (
+														{SCREEN_COLUMNS.map((c) => (
 															<td
 																key={c.label}
 																className={`px-2 py-2 border-r border-gray-300 ${ALIGN_CLASS[c.align]} ${
@@ -715,21 +751,15 @@ const InProgressJobsContractorsJobWiseReport: React.FC = () => {
 													</tr>
 												))}
 												<tr className={`${maroonGrad} text-white font-bold`}>
-													<td className="px-2 py-2" colSpan={14}>
-														Total Standard Cost
-													</td>
-													<td className="px-2 py-2 text-right font-mono">{formatNumber(totalStdCost)}</td>
-													<td className="px-2 py-2" colSpan={5}></td>
+													<td className="px-2 py-2 text-right" colSpan={SCREEN_COLUMNS.length + 1}>
+													Total Standard Cost: <span className="font-mono">{formatNumber(totalStdCost)}</span>
+												</td>
 												</tr>
 											</tbody>
 										</table>
 									</div>
 								</div>
 
-								<div className="flex justify-between mt-8 ml-5 mr-12 mb-4 text-sm">
-									<div>Prepared by: ____________________</div>
-									<div>Checked by: ____________________</div>
-								</div>
 							</div>
 						)}
 					</div>
