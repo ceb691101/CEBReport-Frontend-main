@@ -287,6 +287,7 @@ import ProgressJobsFundWiseReport from "../mainTopics/Construction/ProgressJobsF
 import ProgressJobsContractorWiseReport from "../mainTopics/Construction/ProgressJobsContractorWiseReport";
 import ProgressJobsFundWiseAllReport from "../mainTopics/Construction/ProgressJobsFundWiseAllReport";
 import ProgressJobsWithESReport from "../mainTopics/Construction/ProgressJobsWithESReport";
+import SummaryInProgressFundWiseReport from "../mainTopics/Construction/SummaryInProgressFundWiseReport";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -750,6 +751,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"progress jobs contractor wise": ProgressJobsContractorWiseReport,
 	"progress jobs fund wise(all)": ProgressJobsFundWiseAllReport,
 	"progress jobs with es(sup)": ProgressJobsWithESReport,
+	"summary of in progress construction jobs (fund wise)": SummaryInProgressFundWiseReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
