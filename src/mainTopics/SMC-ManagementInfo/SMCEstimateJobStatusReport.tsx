@@ -1,5 +1,6 @@
 // SMCEstimateJobStatusReport.tsx
 // Report: SMC estimate \ Job status inquiry
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useCallback, useMemo } from "react";
 import { Download, Printer, X } from "lucide-react";
 import { toast } from "react-toastify";
@@ -216,7 +217,7 @@ const SMCEstimateJobStatusReport: React.FC = () => {
     });
     lines.push(`Total No of Records,${reportData.length}`);
 
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -295,7 +296,7 @@ const SMCEstimateJobStatusReport: React.FC = () => {
     }
     win.document.write(html);
     win.document.close();
-    win.onload = () => win.print();
+    win.onload = () => printReportWindow(win);
     win.onafterprint = () => win.close();
   };
 

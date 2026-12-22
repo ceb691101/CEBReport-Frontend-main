@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useCallback } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { toast } from "react-toastify";
@@ -181,7 +182,7 @@ const DivisionWiseSRPApplicationPIVPendingReport: React.FC = () => {
 
     csvRows.push(`"","Total SRP Application PIV (PIV I) Pending Estimate","","${grandTotal}"`);
 
-    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href     = URL.createObjectURL(blob);
     link.download = `Division_SRP_PIV_Pending_${selectedCompany.compId}_${fromDate}_to_${toDate}.csv`;
@@ -357,7 +358,7 @@ const DivisionWiseSRPApplicationPIVPendingReport: React.FC = () => {
     doc.open();
     doc.write(fullHTML);
     doc.close();
-    setTimeout(() => iframeRef.current?.contentWindow?.print(), 800);
+    setTimeout(() => printReportWindow(iframeRef.current?.contentWindow), 800);
   };
 
   // ── Render ───────────────────────────────────────────────────────────────────

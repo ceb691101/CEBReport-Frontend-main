@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useRef } from "react";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import { useUser } from "../../contexts/UserContext";
@@ -709,7 +710,7 @@ const TariffBlockWiseConsumption: React.FC = () => {
     }
 
     try {
-      const blob = new Blob([csvContent.join("\n")], {
+      const blob = createReportCsvBlob([csvContent.join("\n")], {
         type: "text/csv;charset=utf-8;",
       });
       const url = URL.createObjectURL(blob);
@@ -819,7 +820,7 @@ const TariffBlockWiseConsumption: React.FC = () => {
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 500);
   };

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, Fragment, useMemo} from "react";
 import {Search, RotateCcw, Eye, Download, Printer} from "lucide-react";
 import {FaChevronDown} from "react-icons/fa";
@@ -601,7 +602,7 @@ const RegionExpenditure: React.FC = () => {
 
 		// Trigger download
 		const csvContent = rows.join("\n");
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -1017,7 +1018,7 @@ const RegionExpenditure: React.FC = () => {
 
 		// Wait for content to load then print
 		printWindow.onload = () => {
-			printWindow.print();
+			printReportWindow(printWindow);
 			printWindow.close();
 		};
 	};

@@ -1,4 +1,5 @@
 // PayslipInquiry.tsx - Pay Slips Inquiry Report
+import { reportPrintTimestampHtml } from "../../utils/reportExport";
 import React, {useState} from "react";
 import {Printer, X, RotateCcw, Eye, Search} from "lucide-react";
 import {toast} from "react-toastify";
@@ -196,7 +197,7 @@ const PayslipInquiry: React.FC = () => {
   @page { size: landscape; margin: 10mm; }
   body { font-family: Arial, sans-serif; margin: 0; padding: 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   h2 { text-align: center; color: #7A0000; font-size: 15px; margin: 0 0 18px 0; }
-</style></head><body>
+</style></head><body>${reportPrintTimestampHtml()}
 <h2>${esc(reportTitle)}</h2>
 ${blocks}
 <script>window.onload = function () { window.print(); };</script>

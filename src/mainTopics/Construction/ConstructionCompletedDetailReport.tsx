@@ -3,6 +3,7 @@ import React, {useEffect, useState} from "react";
 import {Download, Printer, X, RotateCcw, Eye, Search} from "lucide-react";
 import {toast} from "react-toastify";
 import {useUser} from "../../contexts/UserContext";
+import {useRoleDistricts} from "../../hooks/useRoleDistricts";
 
 interface Department {
 	DeptId: string;
@@ -88,7 +89,6 @@ const maxDate = isoDate(new Date());
 const ConstructionCompletedDetailReport: React.FC = () => {
 	const {user} = useUser();
 	const epfNo = user?.Userno || "";
-	const roleId = (user as any)?.RoleId || "";
 
 	const maroon = "text-[#7A0000]";
 	const maroonGrad = "bg-gradient-to-r from-[#7A0000] to-[#A52A2A]";
@@ -105,7 +105,7 @@ const ConstructionCompletedDetailReport: React.FC = () => {
 	const [selectedDept, setSelectedDept] = useState<Department | null>(null);
 
 	const [fundIds, setFundIds] = useState<string[]>([]);
-	const [districts, setDistricts] = useState<string[]>([]);
+	const {districts, loading: districtsLoading} = useRoleDistricts();
 	const [contractors, setContractors] = useState<string[]>([]);
 	const [esList, setEsList] = useState<string[]>([]);
 	const [lookupLoading, setLookupLoading] = useState(false);
@@ -160,15 +160,6 @@ const ConstructionCompletedDetailReport: React.FC = () => {
 			.then((j) => setFundIds(Array.from(new Set<string>(parseList(j).map((f: any) => String(f).trim()).filter(Boolean)))))
 			.catch(() => toast.error("Failed to load fund IDs."));
 	}, []);
-
-	// Districts (needs role)
-	useEffect(() => {
-		if (!roleId) return;
-		fetch(`/misapi/api/constructioncompleted/lookups/districts/${encodeURIComponent(roleId)}`, {credentials: "include"})
-			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-			.then((j) => setDistricts(parseList(j).map((d: any) => String(d).trim()).filter(Boolean)))
-			.catch(() => toast.error("Failed to load districts."));
-	}, [roleId]);
 
 	// Contractors + ES depend on the selected cost center
 	useEffect(() => {
@@ -445,7 +436,7 @@ td.r{text-align:right}td.c{text-align:center}
 
 				<div className="flex flex-col md:flex-row flex-wrap gap-4 items-end">
 					<Select label="Fund ID" value={fundId} onChange={setFundId} options={fundIds} allLabel="All Funds" width="md:w-36" />
-					<Select label="District" value={district} onChange={setDistrict} options={districts} allLabel="All District" />
+					<Select label="District" value={district} onChange={setDistrict} options={districts} allLabel={districtsLoading ? "Loading..." : "All District"} disabled={districtsLoading} />
 					<Select label="Contractor" value={contractor} onChange={setContractor} options={contractors} allLabel={selectedDept ? "All Contractors" : "Select cost center first"} disabled={!selectedDept || lookupLoading} width="md:w-64" />
 					<Select label="ES" value={es} onChange={setEs} options={esList} allLabel={selectedDept ? "All ES" : "Select cost center first"} disabled={!selectedDept || lookupLoading} width="md:w-56" />
 					<button

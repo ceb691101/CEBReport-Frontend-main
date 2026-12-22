@@ -3,13 +3,15 @@ import { useRoleBasedSubtopics } from "../hooks/useRoleBasedSubtopics";
 import { Outlet } from "react-router-dom";
 import SubtopicCard from "../components/shared/SubtopicCard";
 import { useReportRenderer } from "../hooks/useReportRenderer";
+import { matchesReportName } from "../utils/reportNameMatch";
+
+const writeOffRecordsCard = { id: -1, name: "Write Off Records" };
 
 const BillingPayment = () => {
   const { subtopics, selectedSubtopicId } = useRoleBasedSubtopics(["Customer Details"]);
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
   const renderReport = useReportRenderer();
 
-  // Ensure "Standing Order" and "Bill SMS Inquiry" are always present as fallback cards
   const displaySubtopics = [...subtopics];
   if (!displaySubtopics.some((s) => s.name.toLowerCase().includes("standing order"))) {
     displaySubtopics.push({
@@ -22,6 +24,9 @@ const BillingPayment = () => {
       id: 9998,
       name: "Bill SMS Inquiry – Messages & Notices",
     });
+  }
+  if (!displaySubtopics.some((s) => matchesReportName(s.name, writeOffRecordsCard.name))) {
+    displaySubtopics.push(writeOffRecordsCard);
   }
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 // File: src/mainTopics/SMC-ManagementInfo/ProvincewiseSMCJobMaterialDetails.tsx
 
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Search, RotateCcw, Eye, X, Download, Printer } from "lucide-react";
 import { toast } from "react-toastify";
@@ -559,7 +560,7 @@ const ProvincewiseSMCJobMaterialDetails: React.FC = () => {
 			rows.push(totalRowData.join(","));
 
 			const csvContent = rows.join("\n");
-			const blob = new Blob(["\uFEFF" + csvContent], {
+			const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
 				type: "text/csv;charset=utf-8;",
 			});
 			const url = URL.createObjectURL(blob);
@@ -817,7 +818,7 @@ const ProvincewiseSMCJobMaterialDetails: React.FC = () => {
 				doc.close();
 				setTimeout(() => {
 					iframeRef.current?.contentWindow?.focus();
-					iframeRef.current?.contentWindow?.print();
+					printReportWindow(iframeRef.current?.contentWindow);
 				}, 800);
 			}
 		} catch (err: any) {

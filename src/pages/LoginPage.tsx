@@ -19,7 +19,7 @@ const LoginPage = () => {
         >
           © 2026 Utility Solutions & Automation Branch, Electricity Distribution Lanka (Private) Limited.
           <br />
-          All Rights Reserved. Version 1.12
+          All Rights Reserved. Version 1.13
         </div>
       </section>
     </main>

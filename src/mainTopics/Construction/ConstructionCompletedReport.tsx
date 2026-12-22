@@ -1,8 +1,10 @@
 // ConstructionCompletedReport.tsx
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState} from "react";
 import {Download, Printer, X, RotateCcw, Eye, Search} from "lucide-react";
 import {toast} from "react-toastify";
 import {useUser} from "../../contexts/UserContext";
+import {useRoleDistricts} from "../../hooks/useRoleDistricts";
 
 interface Department {
 	DeptId: string;
@@ -87,10 +89,6 @@ const parseApiResponse = (response: any): any[] => {
 const ConstructionCompletedReport: React.FC = () => {
 	const {user} = useUser();
 	const epfNo = user?.Userno || "";
-	// NOTE: assumes a role id is exposed on the user context as `RoleId`.
-	// Confirm the real property name before relying on this in production —
-	// the district dropdown will just come back empty if this is wrong.
-	const roleId = (user as any)?.RoleId || "";
 
 	const maroon = "text-[#7A0000]";
 	const maroonGrad = "bg-gradient-to-r from-[#7A0000] to-[#A52A2A]";
@@ -111,8 +109,7 @@ const ConstructionCompletedReport: React.FC = () => {
 	const [fundIdLoading, setFundIdLoading] = useState(true);
 	const [selectedFundId, setSelectedFundId] = useState(ALL_OPTION);
 
-	const [districts, setDistricts] = useState<string[]>([]);
-	const [districtLoading, setDistrictLoading] = useState(true);
+	const {districts, loading: districtLoading} = useRoleDistricts();
 	const [selectedDistrict, setSelectedDistrict] = useState(ALL_OPTION);
 
 	/* ── Report state ── */
@@ -176,33 +173,6 @@ const ConstructionCompletedReport: React.FC = () => {
 		};
 		fetchFundIds();
 	}, []);
-
-	/* ────── Fetch Districts (needs roleId) ────── */
-	useEffect(() => {
-		const fetchDistricts = async () => {
-			if (!roleId) {
-				setDistrictLoading(false);
-				return;
-			}
-			setDistrictLoading(true);
-			try {
-				const res = await fetch(
-					`/misapi/api/constructioncompleted/lookups/districts/${encodeURIComponent(roleId)}`,
-					{credentials: "include"}
-				);
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				const json = await res.json();
-				const raw = parseApiResponse(json);
-				const list: string[] = raw.map((d: any) => String(d).trim()).filter(Boolean);
-				setDistricts(list);
-			} catch (e: any) {
-				toast.error("Failed to load districts.");
-			} finally {
-				setDistrictLoading(false);
-			}
-		};
-		fetchDistricts();
-	}, [roleId]);
 
 	/* ────── Filter Departments ────── */
 	useEffect(() => {
@@ -376,7 +346,7 @@ const ConstructionCompletedReport: React.FC = () => {
 		);
 
 		const csv = [...titleRows, ...rows].join("\n");
-		const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csv], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
@@ -495,7 +465,7 @@ const ConstructionCompletedReport: React.FC = () => {
 		}
 		win.document.write(html);
 		win.document.close();
-		win.onload = () => win.print();
+		win.onload = () => printReportWindow(win);
 		win.onafterprint = () => win.close();
 	};
 

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DebtorsModal from "../../components/mainTopics/AnalysisDebtors/DebtorsModal";
@@ -502,7 +503,7 @@ const DebtorsAnalysis: React.FC = () => {
 
     try {
       const csvString = csvContent.join("\n");
-      const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+      const blob = createReportCsvBlob([csvString], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
 
@@ -766,7 +767,7 @@ const DebtorsAnalysis: React.FC = () => {
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-      printWindow.print();
+      printReportWindow(printWindow);
       printWindow.close();
     }, 500);
   };

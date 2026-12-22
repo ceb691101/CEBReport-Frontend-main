@@ -1,4 +1,5 @@
 // CCSupplierMaster.tsx - Cost Center Wise Supplier Master Report
+import { createReportCsvBlob, reportPrintTimestampHtml } from "../../utils/reportExport";
 import React, {useEffect, useMemo, useState} from "react";
 import {Download, Printer, X, RotateCcw, Eye, Search} from "lucide-react";
 import {toast} from "react-toastify";
@@ -218,7 +219,7 @@ const CCSupplierMaster: React.FC = () => {
 			COLUMNS.map((c) => q(c.label)).join(","),
 			...rows.map((r) => COLUMNS.map((c) => q(c.get(r))).join(",")),
 		];
-		const blob = new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([lines.join("\r\n")], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
@@ -259,7 +260,7 @@ const CCSupplierMaster: React.FC = () => {
   tr { page-break-inside: avoid; }
   th { background: #7A0000; color: #fff; border: 1px solid #5a0000; padding: 3px 4px; text-align: left; }
   td { border: 1px solid #d1d5db; padding: 3px 4px; word-wrap: break-word; }
-</style></head><body>
+</style></head><body>${reportPrintTimestampHtml()}
 <h2>${REPORT_TITLE}</h2>
 <div class="info"><strong>Cost Center:</strong> ${esc(costCtrDisplay)} / ${esc(cctName)}</div>
 <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>

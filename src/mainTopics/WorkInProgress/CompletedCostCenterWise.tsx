@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import {useEffect, useState, useRef} from "react";
 import {
 	Search,
@@ -463,7 +464,7 @@ const CompletedCostCenterWise = () => {
 		];
 
 		const csvContent = csvRows.map((r) => r.join(",")).join("\n");
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -748,7 +749,7 @@ const CompletedCostCenterWise = () => {
 		w.document.close();
 		w.focus();
 		setTimeout(() => {
-			w.print();
+			printReportWindow(w);
 			w.close();
 		}, 300);
 	};

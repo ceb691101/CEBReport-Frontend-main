@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState, useRef} from "react";
 import {Search, RotateCcw, Eye, X, Download, Printer} from "lucide-react";
 import {useUser} from "../../contexts/UserContext";
@@ -313,7 +314,7 @@ const JobCardTable: React.FC<{
 				iframeDoc.open();
 				iframeDoc.write(htmlContent);
 				iframeDoc.close();
-				iframeRef.current.contentWindow?.print();
+				printReportWindow(iframeRef.current.contentWindow);
 			}
 		}
 	};
@@ -380,7 +381,7 @@ const JobCardTable: React.FC<{
 			].join(","),
 		].join("\n");
 
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;

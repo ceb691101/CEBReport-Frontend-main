@@ -13,10 +13,10 @@ import {
     getReportTitle, getSolarTypeValue, getReportCategoryValue,
     fetchWithErrorHandling, buildAndDownloadCSV, buildTotalSolarCSV,
     buildRawDataForSolarCSV, buildNetMeteringCSV, printReportPDF,
-    journalTotalColumns, journalUnitsNote, sumJournalColumns,
+    journalTotalColumns, sumJournalColumns,
 } from "../../components/mainTopics/PUCSLSolarConnection/pucslUtils.ts";
 import FixedSolarTable from "../../components/mainTopics/PUCSLSolarConnection/FixedSolarTestingTable.tsx";
-import VariableSolarTable from "../../components/mainTopics/PUCSLSolarConnection/VariableSolarTestingTable.tsx";
+import VariableSolarTable, { VariableCapacityGroupKey } from "../../components/mainTopics/PUCSLSolarConnection/VariableSolarTestingTable.tsx";
 import TotalSolarCustomersTable from "../../components/mainTopics/PUCSLSolarConnection/TotalSolarCustomersTable.tsx";
 import RawDataForSolarTable from "../../components/mainTopics/PUCSLSolarConnection/RawDataForSolarTable.tsx";
 import NetMeteringTable from "../../components/mainTopics/PUCSLSolarConnection/NetMeteringTable.tsx";
@@ -25,32 +25,83 @@ import NetMeteringTable from "../../components/mainTopics/PUCSLSolarConnection/N
 
 const MAROON = "text-[#7A0000]";
 const MAROON_GRAD = "bg-gradient-to-r from-[#7A0000] to-[#A52A2A]";
+export const DIFFERENT_SOLAR_SUMMARY_REPORT = "SolarConnectionSummaryDifferent";
+const DIFFERENT_SOLAR_SUMMARY_TITLE = "Solar Connection Summary (Different)";
+// RepIdNo 257 shows the four capacity bands of the original Variable report (no Aggregator).
+const DIFFERENT_VARIABLE_GROUPS: VariableCapacityGroupKey[] = ["0To20", "20To100", "100To500", "Above500"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const aggregateSolarCycleRows = <T extends { Category: string; NetType?: string }>(
+// Display for the cycle after `display` ("456 - Aug 26" -> "457 - Sep 26"), used when that
+// cycle is not yet in the bill cycle list. Falls back to the cycle code alone.
+const nextCycleDisplay = (code: string, display: string): string => {
+    const match = /^\d+ - ([A-Za-z]{3}) (\d{2})$/.exec(display.trim());
+    const monthIndex = match ? MONTHS.indexOf(match[1]) : -1;
+    if (!match || monthIndex < 0) return code;
+    const year = Number(match[2]) + (monthIndex === 11 ? 1 : 0);
+    return `${code} - ${MONTHS[(monthIndex + 1) % 12]} ${String(year % 100).padStart(2, "0")}`;
+};
+
+type SolarCycleRow = { Category: string; NetType?: string; BillCycle?: string; Year?: string; Month?: string };
+
+const INCOMPLETE_CYCLE_DATA_MESSAGE =
+    "The report service is outdated or has returned incomplete cycle data. Please rebuild and restart the backend API, then try again.";
+
+// Report 244: true when, for each net type returned, the API rows hold exactly the expected bill
+// cycles (no others). Uses the BillCycle values sent by the backend, not the labels on the page.
+const hasExpectedReportCycles = (rows: unknown[], expectedCycles: string[]): boolean => {
+    if (rows.length === 0) return false;
+    const cyclesByNetType = new Map<string, Set<string>>();
+    rows.forEach((row) => {
+        const { NetType, BillCycle } = (row ?? {}) as { NetType?: unknown; BillCycle?: unknown };
+        const netType = String(NetType ?? "");
+        if (!cyclesByNetType.has(netType)) cyclesByNetType.set(netType, new Set());
+        cyclesByNetType.get(netType)!.add(String(BillCycle ?? "").trim());
+    });
+    return Array.from(cyclesByNetType.values()).every((cycles) =>
+        cycles.size === expectedCycles.length && expectedCycles.every((cycle) => cycles.has(cycle)));
+};
+
+// Labels for a row that combines several bill cycles, e.g. BillCycle "456 + 457",
+// Month "8 + 9", Year "26" (or "25 + 26" across a year end). A single cycle keeps its own labels.
+const combinedPeriodLabels = (parts: SolarCycleRow[]): Partial<SolarCycleRow> => {
+    const byCycle = new Map<string, SolarCycleRow>();
+    parts.forEach((part) => { if (part.BillCycle && !byCycle.has(part.BillCycle)) byCycle.set(part.BillCycle, part); });
+    if (byCycle.size < 2) return {};
+    const ordered = Array.from(byCycle.values()).sort((a, b) => Number(a.BillCycle) - Number(b.BillCycle));
+    const years = ordered.map((part) => part.Year ?? "").filter((year, i, all) => year && all.indexOf(year) === i);
+    return {
+        BillCycle: ordered.map((part) => part.BillCycle).join(" + "),
+        Month: ordered.map((part) => part.Month ?? "").join(" + "),
+        Year: years.join(" + "),
+    };
+};
+
+// Adds rows of the same Net Type and Tariff Category together. Report 244 now returns only the
+// selected cycle, so each row is kept as it is.
+const aggregateSolarCycleRows = <T extends SolarCycleRow>(
     rows: T[],
     numericFields: string[],
 ): T[] => {
-    const grouped = new Map<string, T>();
+    const grouped = new Map<string, { combined: Record<string, unknown>; parts: T[] }>();
     rows.forEach((row) => {
         const key = `${row.NetType || ""}|${row.Category}`;
-        const current = grouped.get(key);
-        if (!current) {
-            grouped.set(key, { ...row });
+        const group = grouped.get(key);
+        if (!group) {
+            grouped.set(key, { combined: { ...row }, parts: [row] });
             return;
         }
-
-        const combined = { ...current } as Record<string, unknown>;
         numericFields.forEach((field) => {
-            combined[field] = Number(current[field as keyof T] ?? 0) + Number(row[field as keyof T] ?? 0);
+            group.combined[field] = Number(group.combined[field] ?? 0) + Number(row[field as keyof T] ?? 0);
         });
-        grouped.set(key, combined as unknown as T);
+        group.parts.push(row);
     });
-    return Array.from(grouped.values());
+    return Array.from(grouped.values()).map(({ combined, parts }) =>
+        ({ ...combined, ...combinedPeriodLabels(parts) }) as unknown as T);
 };
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-const PUCSLTesting: React.FC = () => {
+const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport = false }) => {
 
     // ── Form state ────────────────────────────────────────────────────────────
     const [reportCategory, setReportCategory] = useState<string>("Province");
@@ -90,9 +141,25 @@ const PUCSLTesting: React.FC = () => {
     const showAllSolarTypes = ALL_SOLAR_TYPES_SUPPORTED_REPORTS.includes(reportType);
     const showNetTypeColumn = showAllSolarTypes && solarType === "All";
     const hideSolarType = NO_SOLAR_TYPE_REPORTS.includes(reportType);
+    const reportTitle = differentReport ? DIFFERENT_SOLAR_SUMMARY_TITLE : getReportTitle(reportType);
+    const reportBillCycleCode = differentReport ? String(Number(billCycle) + 1) : billCycle;
+    // Report 244 covers only the selected bill cycle.
+    const reportBillCycleDisplay = differentReport
+        ? billCycleOptions.find((option) => option.code === reportBillCycleCode)?.display
+            || nextCycleDisplay(reportBillCycleCode, selectedBillCycleDisplay)
+        : selectedBillCycleDisplay;
+    // Bill cycle part of the CSV file name.
+    const fileBillCycleCode = reportBillCycleCode;
+    // RepIdNo 257 file name, with the bill cycle the user selected. Report 244 keeps the standard name.
+    const csvFileName = differentReport
+        ? `PUCSL_Solar_Connection_Summary_BillCycle_${billCycle}.csv`
+        : undefined;
     const journalRows = reportType === "FixedSolarData" ? reportData
         : reportType === "VariableSolarData" ? variableReportData : [];
-    const unitsNote = journalUnitsNote(journalRows.reduce((count, row) => count + (row.JournalEntriesWithoutRate ?? 0), 0));
+    // RepIdNo 257: the page shows only the bill cycle the user selected.
+    const cycleInfo = differentReport
+        ? `Bill Cycle: ${billCycle}`
+        : `Bill Cycle: ${reportBillCycleDisplay}`;
 
     // ── Cascade disable logic ─────────────────────────────────────────────────
     const isLocationMissing = () =>
@@ -210,9 +277,18 @@ const PUCSLTesting: React.FC = () => {
             const requestBody = {
                 reportCategory: getReportCategoryValue(reportCategory),
                 typeCode: reportCategory !== "Entire CEB" ? categoryValue : "",
-                billCycle,
-                reportType,
+                billCycle: differentReport ? reportBillCycleCode : billCycle,
+                calcCycle: differentReport ? billCycle : undefined,
+                reportType: differentReport ? DIFFERENT_SOLAR_SUMMARY_REPORT : reportType,
+                selectedReportType: differentReport ? reportType : undefined,
                 solarType: hideSolarType ? "" : getSolarTypeValue(solarType),
+                ...(differentReport ? {
+                    ordinaryOnly: true,
+                    netTypes: ["2", "3", "4"],
+                    scheme: "3",
+                    generationCapacityMinExclusive: 0,
+                    generationCapacityMaxInclusive: 20,
+                } : {}),
             };
 
             const response = await fetch("/misapi/api/pucsl-testing/solarConnections", {
@@ -233,8 +309,19 @@ const PUCSLTesting: React.FC = () => {
             if (reportType === "FixedSolarData" || reportType === "VariableSolarData") {
                 const rows: unknown = result.data;
                 if (!Array.isArray(rows)) throw new Error("No data found for the selected criteria.");
-                if (rows.some((row) => typeof row?.JournalAmount !== "number" || typeof row?.JournalUnits !== "number")) {
-                    throw new Error("The report service did not return the solar journal totals.");
+                if (!differentReport && rows.some((row) => typeof row?.CreditAmount !== "number" || typeof row?.DebitAmount !== "number")) {
+                    throw new Error("The report service did not return the journal Credit and Debit totals. Please check that the latest report service is deployed.");
+                }
+                // Report 244: the rows must be for the selected bill cycle (by the BillCycle the
+                // backend returns), for every net type.
+                if (!differentReport && !hasExpectedReportCycles(rows, [billCycle])) {
+                    throw new Error(INCOMPLETE_CYCLE_DATA_MESSAGE);
+                }
+                // RepIdNo 257: make sure the rows match the selected report type before rendering,
+                // so a mismatched response shows an error instead of crashing the table.
+                if (differentReport && reportType === "VariableSolarData"
+                    && rows.some((row) => typeof row?.NoOfCustomers0To20 !== "number")) {
+                    throw new Error("The report service did not return Variable Solar Data rows for Solar Connection Summary (Different). Please check that the latest report service is deployed.");
                 }
             }
 
@@ -262,15 +349,18 @@ const PUCSLTesting: React.FC = () => {
                     "NoOfCustomers100To500", "KwhUnits100To500", "PaidAmount100To500",
                     "NoOfCustomersAbove500", "KwhUnitsAbove500", "PaidAmountAbove500",
                     "NoOfCustomersAggregator", "KwhUnitsAggregator", "PaidAmountAggregator",
-                    "JournalAmount", "JournalUnits", "JournalEntriesWithoutRate",
+                    "CreditAmount", "DebitAmount",
                 ]));
             } else {
                 const rows = result.data as FixedSolarTestingModel[];
                 setReportData(aggregateSolarCycleRows(rows, [
                     "NoOfCustomers", "OrdinaryNoOfCustomers", "BulkNoOfCustomers",
-                    "KwhAt1550", "KwhAt22", "KwhAt3450", "KwhAt37", "KwhAt2318", "KwhAt2706",
-                    "BulkKwhOthers", "KwhOthers", "PaidAmount", "JournalAmount", "JournalUnits",
-                    "JournalEntriesWithoutRate",
+                    "KwhAt1550", "KwhAt22", "KwhAt3450", "KwhAt37", "KwhAt2318", "KwhAt2706", "KwhOthers",
+                    "OrdinaryKwhAt1550", "OrdinaryKwhAt22", "OrdinaryKwhAt3450", "OrdinaryKwhAt37",
+                    "OrdinaryKwhAt2318", "OrdinaryKwhAt2706", "OrdinaryKwhOthers",
+                    "BulkKwhAt1550", "BulkKwhAt22", "BulkKwhAt3450", "BulkKwhAt37",
+                    "BulkKwhAt2318", "BulkKwhAt2706", "BulkKwhOthers",
+                    "PaidAmount", "CreditAmount", "DebitAmount",
                 ]));
             }
 
@@ -297,10 +387,16 @@ const PUCSLTesting: React.FC = () => {
 
     // ── CSV export ────────────────────────────────────────────────────────────
     const handleDownloadCSV = () => {
-        const title = getReportTitle(reportType);
-        const selectionInfo = reportCategory === "Entire CEB"
+        const title = reportTitle;
+        const locationInfo = reportCategory === "Entire CEB"
             ? "Entire CEB"
             : `${reportCategory}: ${selectedCategoryName}`;
+        // RepIdNo 257 also shows its calculation cycle; the helper adds "Bill Cycle: ..." itself.
+        const selectionInfo = differentReport
+            ? `${locationInfo} | Calculation Cycle: ${selectedBillCycleDisplay}`
+            : locationInfo;
+        // Number of leading label columns (Net Type?, Tariff Category, Year, Month).
+        const labelColumnCount = (showNetTypeColumn ? 1 : 0) + 3;
         const journalTotals = sumJournalColumns(journalRows);
 
         if (reportType === "TotalSolarCustomers" && totalSolarData) {
@@ -349,7 +445,7 @@ const PUCSLTesting: React.FC = () => {
                 item.NoOfCustomers100To500, item.KwhUnits100To500, item.PaidAmount100To500,
                 item.NoOfCustomersAbove500, item.KwhUnitsAbove500, item.PaidAmountAbove500,
                 item.NoOfCustomersAggregator, item.KwhUnitsAggregator, item.PaidAmountAggregator,
-                item.JournalAmount.toFixed(2), item.JournalUnits,
+                (item.CreditAmount ?? 0).toFixed(2), (item.DebitAmount ?? 0).toFixed(2),
             ]);
 
             const totalRow = [
@@ -359,16 +455,23 @@ const PUCSLTesting: React.FC = () => {
                 totalCust100To500, totalKwh100To500, totalPaid100To500,
                 totalCustAbove500, totalKwhAbove500, totalPaidAbove500,
                 totalCustAggregator, totalKwhAggregator, totalPaidAggregator,
-                journalTotals.amount.toFixed(2), journalTotals.units,
+                journalTotals.credit.toFixed(2), journalTotals.debit.toFixed(2),
             ];
 
-            buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
-                [
-                    ["", ...(showNetTypeColumn ? [""] : []), "", "", ...groupLabels.flatMap((l) => [l, "", ""]), "", ""],
-                    [...(showNetTypeColumn ? ["Net Type"] : []), "Tariff Category", "Year", "Month", ...groupLabels.flatMap(() => ["No of Consumers", "kWh Units Purchased", "Paid Amount LKR"]), ...journalTotalColumns],
-                ],
-                [...dataRows, totalRow],
-                "VariableSolar", unitsNote
+            const headerRows = [
+                ["", ...(showNetTypeColumn ? [""] : []), "", "", ...groupLabels.flatMap((l) => [l, "", ""]), "", ""],
+                [...(showNetTypeColumn ? ["Net Type"] : []), "Tariff Category", "Year", "Month", ...groupLabels.flatMap(() => ["No of Consumers", "kWh Units Purchased", "Paid Amount LKR"]), ...journalTotalColumns],
+            ];
+            // RepIdNo 257: keep the label columns and the capacity groups it shows. They are the
+            // leading groups in groupLabels order, so Aggregator and the journal columns are dropped.
+            const keepColumns = <T,>(row: T[]) => differentReport
+                ? row.slice(0, labelColumnCount + DIFFERENT_VARIABLE_GROUPS.length * 3)
+                : row;
+
+            buildAndDownloadCSV(title, selectionInfo, reportBillCycleDisplay, solarType, fileBillCycleCode,
+                headerRows.map(keepColumns),
+                [...dataRows, totalRow].map(keepColumns),
+                "VariableSolar", undefined, csvFileName
             );
         } else {
             const totalNoOfCustomers = reportData.reduce((sum, item) => sum + (item.NoOfCustomers || 0), 0);
@@ -387,7 +490,7 @@ const PUCSLTesting: React.FC = () => {
                 item.KwhAt1550, item.KwhAt22, item.KwhAt3450, item.KwhAt37,
                 item.KwhAt2318, item.KwhAt2706,
                 item.KwhOthers, item.PaidAmount,
-                item.JournalAmount.toFixed(2), item.JournalUnits,
+                (item.CreditAmount ?? 0).toFixed(2), (item.DebitAmount ?? 0).toFixed(2),
             ]);
 
             const totalRow = [
@@ -395,16 +498,20 @@ const PUCSLTesting: React.FC = () => {
                 totalKwhAt1550, totalKwhAt22, totalKwhAt3450, totalKwhAt37,
                 totalKwhAt2318, totalKwhAt2706,
                 totalKwhOthers, totalPaidAmount,
-                journalTotals.amount.toFixed(2), journalTotals.units,
+                journalTotals.credit.toFixed(2), journalTotals.debit.toFixed(2),
             ];
 
-            buildAndDownloadCSV(title, selectionInfo, selectedBillCycleDisplay, solarType, billCycle,
-                [[...(showNetTypeColumn ? ["Net Type"] : []), "Tariff Category", "Year", "Month", "No of Customers",
-                    "kWh Purchased at 15.50", "kWh Purchased at 22.00", "kWh Purchased at 34.50",
-                    "kWh Purchased at 37.00", "kWh Purchased at 23.18", "kWh Purchased at 27.06",
-                    "kWh Others", "Paid Amount (Rs.)", ...journalTotalColumns]],
-                [...dataRows, totalRow],
-                "FixedSolar", unitsNote
+            const headerRows = [[...(showNetTypeColumn ? ["Net Type"] : []), "Tariff Category", "Year", "Month", "No of Customers",
+                "kWh Purchased at 15.50", "kWh Purchased at 22.00", "kWh Purchased at 34.50",
+                "kWh Purchased at 37.00", "kWh Purchased at 23.18", "kWh Purchased at 27.06",
+                "kWh Others", "Paid Amount (Rs.)", ...journalTotalColumns]];
+            // RepIdNo 257: drop the trailing journal columns.
+            const keepColumns = <T,>(row: T[]) => differentReport ? row.slice(0, row.length - journalTotalColumns.length) : row;
+
+            buildAndDownloadCSV(title, selectionInfo, reportBillCycleDisplay, solarType, fileBillCycleCode,
+                headerRows.map(keepColumns),
+                [...dataRows, totalRow].map(keepColumns),
+                "FixedSolar", undefined, csvFileName
             );
         }
     };
@@ -412,14 +519,18 @@ const PUCSLTesting: React.FC = () => {
     // ── PDF print ─────────────────────────────────────────────────────────────
     const handlePrint = () => {
         if (!printRef.current) return;
-        const selectionInfo = reportCategory === "Entire CEB"
+        const locationInfo = reportCategory === "Entire CEB"
             ? "Entire CEB"
             : `${reportCategory}: ${selectedCategoryName}`;
+        // RepIdNo 257 also shows its calculation cycle; the helper adds "Bill Cycle: ..." itself.
+        const selectionInfo = differentReport
+            ? `${locationInfo} | Calculation Cycle: ${selectedBillCycleDisplay}`
+            : locationInfo;
         printReportPDF(
             printRef.current.innerHTML,
-            getReportTitle(reportType),
+            reportTitle,
             selectionInfo,
-            selectedBillCycleDisplay,
+            reportBillCycleDisplay,
             hideSolarType ? "" : solarType
         );
     };
@@ -445,9 +556,14 @@ const PUCSLTesting: React.FC = () => {
             return <NetMeteringTable data={netMeteringData} />;
         }
         if (reportType === "VariableSolarData") {
-            return <VariableSolarTable data={variableReportData} showNetType={showNetTypeColumn} />;
+            return differentReport
+                ? <VariableSolarTable data={variableReportData} showNetType={showNetTypeColumn}
+                    showJournal={false} visibleGroups={DIFFERENT_VARIABLE_GROUPS} />
+                : <VariableSolarTable data={variableReportData} showNetType={showNetTypeColumn} />;
         }
-        return <FixedSolarTable data={reportData} showNetType={showNetTypeColumn} />;
+        return differentReport
+            ? <FixedSolarTable data={reportData} showNetType={showNetTypeColumn} showJournal={false} />
+            : <FixedSolarTable data={reportData} showNetType={showNetTypeColumn} />;
     };
 
     // ── Render ────────────────────────────────────────────────────────────────
@@ -458,7 +574,7 @@ const PUCSLTesting: React.FC = () => {
             {!reportVisible && (
                 <>
                     <h2 className={`text-xl font-bold mb-6 ${MAROON}`}>
-                        PUCSL Testing Report
+                        {differentReport ? DIFFERENT_SOLAR_SUMMARY_TITLE : "PUCSL Testing Report"}
                     </h2>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
@@ -653,10 +769,10 @@ const PUCSLTesting: React.FC = () => {
                 <div className="mt-6">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
                         <div>
-                            <h2 className={`text-xl font-bold ${MAROON}`}>{getReportTitle(reportType)}</h2>
+            <h2 className={`text-xl font-bold ${MAROON}`}>{reportTitle}</h2>
                             <p className="text-sm text-gray-600 mt-1">
                                 {reportCategory === "Entire CEB" ? "Entire CEB" : `${reportCategory}: ${selectedCategoryName}`}
-                                {" "}| Bill Cycle: {selectedBillCycleDisplay}
+                                {" "}| {cycleInfo}
                                 {!hideSolarType && ` | Solar Type: ${solarType}`}
                             </p>
                         </div>
@@ -676,7 +792,6 @@ const PUCSLTesting: React.FC = () => {
                     <div className="overflow-x-auto max-h-[calc(100vh-250px)] border border-gray-300 rounded-lg">
                         <div ref={printRef} className="min-w-full py-4 px-2">
                             {renderTable()}
-                            {unitsNote && <p className="mt-3 text-sm text-gray-700">{unitsNote}</p>}
                         </div>
                     </div>
 

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useEffect, useCallback } from 'react';
 import { FaFileDownload, FaPrint } from "react-icons/fa";
 import { useUser } from "../../contexts/UserContext";
@@ -317,7 +318,7 @@ const FinalizedAccounts: React.FC = () => {
 
     const csv  = [...metaRows, header, ...rows, totalRow].map(row => row.map(esc).join(',')).join('\r\n');
     const link = document.createElement('a');
-    link.href  = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    link.href  = URL.createObjectURL(createReportCsvBlob([csv], { type: 'text/csv;charset=utf-8;' }));
     link.download = `FinalizedAccounts_${province}_${area || 'All'}.csv`;
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
@@ -384,7 +385,7 @@ const FinalizedAccounts: React.FC = () => {
     const w = window.open('', '_blank');
     if (!w) { setReportError('Popup blocked. Please allow popups to export PDF.'); return; }
     w.document.open(); w.document.write(html); w.document.close(); w.focus();
-    setTimeout(() => { w.print(); setTimeout(() => w.close(), 500); }, 250);
+    setTimeout(() => { printReportWindow(w); setTimeout(() => w.close(), 500); }, 250);
   };
 
   const selectCls = 'w-full px-2 py-1.5 text-xs border border-gray-300 rounded-md focus:ring-2 focus:ring-[#7A0000] focus:border-transparent outline-none';

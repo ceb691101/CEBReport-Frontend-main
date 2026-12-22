@@ -1,3 +1,4 @@
+import { createReportCsvBlob } from "../../utils/reportExport";
 import React, { useState, useCallback } from "react";
 import { useUser } from "../../contexts/UserContext";
 import { toast } from "react-toastify";
@@ -156,7 +157,7 @@ const PHVValidation: React.FC = () => {
 
 
     const csvContent = csvRows.join("\n");
-    const blob = new Blob(["\uFEFF" + csvContent], {
+    const blob = createReportCsvBlob(["\uFEFF" + csvContent], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);

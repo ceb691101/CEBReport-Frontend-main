@@ -1,3 +1,4 @@
+import { createReportCsvBlob, drawReportPdfTimestamp } from "../../../../utils/reportExport";
 import { useState, type ComponentProps } from "react";
 import { FaFileCsv, FaFilePdf } from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -30,6 +31,13 @@ const balanceColumns: Columns = [
 const creditDebitColumns: Columns = [
   { label: "Credit (Rs.)", accessor: "credit", align: "right", className: "text-teal-800" },
   { label: "Debit (Rs.)", accessor: "debit", align: "right", className: "text-blue-800" },
+];
+
+const format2TransactionColumns: Columns = [
+  { label: "Meter 1 Reading", accessor: "meter1", align: "right" },
+  { label: "Meter 2 Reading", accessor: "meter2", align: "right" },
+  { label: "Meter 3 Reading", accessor: "meter3", align: "right" },
+  { label: "Transaction Amount (Rs.)", accessor: "transactionAmount", align: "right" },
 ];
 
 const readingColumns: Columns = [
@@ -103,7 +111,7 @@ function TableExportButtons({ title, columns, rows }: TableData) {
     const csv = [headers, ...exportRows()]
       .map((row) => row.map((value) => `"${value.replace(/"/g, '""')}"`).join(","))
       .join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(createReportCsvBlob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = `${fileName}.csv`;
@@ -121,6 +129,7 @@ function TableExportButtons({ title, columns, rows }: TableData) {
         import("jspdf"), import("jspdf-autotable"),
       ]);
       const pdf = new jsPDF({ orientation: "landscape" });
+      drawReportPdfTimestamp(pdf);
       pdf.setProperties({ title });
       pdf.setTextColor(122, 0, 0);
       pdf.text(title, 14, 14);
@@ -197,7 +206,10 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
   }));
   const balanceRows = report.ordinaryTransactions.map((row) => {
     const direction = row.transDrCr?.trim().toUpperCase();
+    const isCredit = direction === "C" || direction === "CR";
+    const isDebit = direction === "D" || direction === "DR";
     const amount = displayAmount(row.transAmt);
+    const amountDirection = isCredit ? "Cr" : isDebit ? "Dr" : "";
     return {
       billCycle: display(row.billCycle),
       billMonth: display(row.yrMnth),
@@ -205,8 +217,12 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
       description: display(row.transType),
       days: display(row.days),
       units: display(row.units),
-      credit: direction === "C" || direction === "CR" ? amount : "-",
-      debit: direction === "D" || direction === "DR" ? amount : "-",
+      meter1: display(row.metRead1),
+      meter2: display(row.metRead2),
+      meter3: display(row.metRead3),
+      credit: isCredit ? amount : "-",
+      debit: isDebit ? amount : "-",
+      transactionAmount: amount !== "-" && amountDirection ? `${amount} ${amountDirection}` : "-",
       balance: displayAmount(row.balance, row.balDrCr),
     };
   });
@@ -218,14 +234,45 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
 
   if (report.reportFormat === "reading-history") return readingTable;
   if (report.reportFormat) {
+    const customer = report.ordinaryCustomer;
+    const isFormat2 = report.reportFormat === "transaction-details-format-2";
     return (
-      <TableSection title={formatTitle(report) ?? "Transaction Details"} allowExport rows={balanceRows} columns={[
+      <>
+        {customer && (
+          <section aria-label="Customer Details" className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <h3 className="mb-3 text-sm font-semibold text-[#7A0000]">Customer Details</h3>
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                ["Account Number", customer.acctNumber],
+                ["Customer Name", customer.name],
+                ["Tariff", customer.tariff],
+                ["Address", customer.address],
+                ["Area", customer.areaName],
+                ["Province", customer.province],
+                ...(isFormat2 ? [
+                  ["Walk Order", customer.wlkOdr],
+                  ["Meter 1 Number", customer.met1],
+                  ["Meter 2 Number", customer.met2],
+                  ["Meter 3 Number", customer.met3],
+                  ["Net Type", customer.netType],
+                ] : []),
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-xs font-medium text-gray-600">{label}</dt>
+                  <dd className="mt-0.5 wrap-break-word text-sm text-gray-900">{display(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+        <TableSection title={formatTitle(report) ?? "Transaction Details"} allowExport rows={balanceRows} columns={[
           ...activityColumns,
           { label: "Days", accessor: "days", align: "right" },
           { label: "Units (kWh)", accessor: "units", align: "right" },
-          ...creditDebitColumns,
+          ...(isFormat2 ? format2TransactionColumns : creditDebitColumns),
           { label: "Balance (Rs.)", accessor: "balance", align: "right" },
         ]} />
+      </>
     );
   }
 

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef } from "react";
 import { MdPermIdentity } from "react-icons/md";
 import { FaFileDownload, FaPrint } from "react-icons/fa";
@@ -201,7 +202,7 @@ const StandingOrder: React.FC = () => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   const downloadAsCSV = () => {
@@ -231,7 +232,7 @@ const StandingOrder: React.FC = () => {
     });
 
     const csv = rows.join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csv], { type: "text/csv;charset=utf-8;" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useState, useRef, useEffect } from 'react';
 import { FaFileDownload, FaPrint } from 'react-icons/fa';
 import { useReportScope } from '../../hooks/useReportScope';
@@ -185,7 +186,7 @@ const HeadOfficePOSCollection: React.FC = () => {
 
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    printReportWindow(printWindow);
   };
 
   const downloadCSV = () => {
@@ -213,7 +214,7 @@ const HeadOfficePOSCollection: React.FC = () => {
     });
 
     const csv = rows.join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const blob = createReportCsvBlob([csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

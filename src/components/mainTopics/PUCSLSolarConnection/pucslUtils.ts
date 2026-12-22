@@ -1,6 +1,7 @@
 // ── pucslUtils.ts ─────────────────────────────────────────────────────────────
 // Pure utility functions for PUCSL Solar Connection reports.
 
+import { createReportCsvBlob, printReportWindow } from "../../../utils/reportExport";
 import { OrdinaryData, BulkData, TotalSolarCustomersResponse, RawSolarData, RawDataForSolarResponse, NetMeteringData, NetMeteringResponse } from "./pucslTypes.ts";
 
 // ── Report types that support Net Metering in Solar Type dropdown ─────────────
@@ -57,16 +58,14 @@ export const formatNumber = (num: number, decimals: number = 2): string => {
     });
 };
 
-export const journalTotalColumns = ["Journal Amount (Rs.)", "Journal Units (kWh)"];
+export const journalTotalColumns = ["Credit Amount (Rs.)", "Debit Amount (Rs.)"];
 
-export const sumJournalColumns = (rows: readonly { JournalAmount: number; JournalUnits: number }[]) =>
-    rows.reduce((totals, row) => ({
-        amount: totals.amount + row.JournalAmount,
-        units: totals.units + row.JournalUnits,
-    }), { amount: 0, units: 0 });
-
-export const formatJournalUnits = (units: number) =>
-    units.toLocaleString("en-US", { maximumFractionDigits: 6 });
+// Credit and Debit are totalled separately and never netted.
+export const sumJournalColumns = (rows: readonly { CreditAmount?: number; DebitAmount?: number }[]) =>
+    rows.reduce<{ credit: number; debit: number }>((totals, row) => ({
+        credit: totals.credit + (row.CreditAmount ?? 0),
+        debit: totals.debit + (row.DebitAmount ?? 0),
+    }), { credit: 0, debit: 0 });
 
 export const journalUnitsNote = (entriesWithoutRate: number) => entriesWithoutRate > 0
     ? `Journal amounts include ${entriesWithoutRate.toLocaleString("en-US")} ${entriesWithoutRate === 1 ? "entry" : "entries"} without a usable rate for this bill cycle. Units could not be calculated for those entries.`
@@ -102,6 +101,7 @@ export const fetchWithErrorHandling = async (url: string) => {
 // headerRows: pass [[singleRow]] for simple reports, or [[row1],[row2]] for
 //             two-row headers (Variable Solar).
 // solarType:  pass empty string "" for reports with no Solar Type.
+// fileName:   optional full file name; the standard name is used when omitted.
 
 export const buildAndDownloadCSV = (
     reportTitle: string,
@@ -113,6 +113,7 @@ export const buildAndDownloadCSV = (
     rows: any[][],
     filePrefix: string,
     note?: string,
+    fileName?: string,
 ) => {
     const metaRows: any[][] = [
         [reportTitle],
@@ -127,12 +128,12 @@ export const buildAndDownloadCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
     const suffix = solarType ? `_${solarType.replace(/ /g, "")}` : "";
-    link.setAttribute("download", `PUCSL_${filePrefix}_${billCycle}${suffix}.csv`);
+    link.setAttribute("download", fileName ?? `PUCSL_${filePrefix}_${billCycle}${suffix}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -202,7 +203,7 @@ export const buildTotalSolarCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -277,7 +278,7 @@ export const buildRawDataForSolarCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -321,7 +322,7 @@ export const buildNetMeteringCSV = (
         .map((row) => row.map((cell) => `"${String(cell)}"`).join(","))
         .join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -393,7 +394,7 @@ export const printReportPDF = (
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
-        printWindow.print();
+        printReportWindow(printWindow);
         printWindow.close();
     }, 500);
 };

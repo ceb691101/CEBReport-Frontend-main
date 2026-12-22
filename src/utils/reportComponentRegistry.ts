@@ -46,6 +46,7 @@ import PaymentInquiry from "../mainTopics/CustomerDetails/PaymentInquiry";
 import TransactionHistoryOrdinary from "../mainTopics/CustomerDetails/TransactionHistoryOrdinary";
 import StandingOrder from "../mainTopics/CustomerDetails/StandingOrder";
 import BillSmsInquiry from "../mainTopics/CustomerDetails/BillSmsInquiry";
+import WriteOffRecords from "../mainTopics/CustomerDetails/WriteOffRecords";
 
 // Collections reports
 import DishonouredCheques from "../mainTopics/Collections/DishonouredCheques";
@@ -169,6 +170,8 @@ import PHVNonMovingBOSReport from "../mainTopics/PHVFIFO/PHVNonMovingBOSReport.t
 // PUCSL/LISS reports
 import PUCSLSolarConnection from "../mainTopics/PUCSL/PUCSLSolarConnection";
 import PUCSLSolarCustomers from "../mainTopics/PUCSL/PUCSLSolarCustomers";
+import PUCSLTesting from "../mainTopics/PUCSL/PUCSLTesting";
+import PUCSLSolarConnectionSummaryDifferent from "../mainTopics/PUCSL/PUCSLSolarConnectionSummaryDifferent";
 import SolarDataForUNT from "../mainTopics/PUCSL/SolarDataForUNT";
 import SolarJournalsRetail from "../mainTopics/PUCSL/SolarJournalsRetail";
 import SolarJournalsRetailFormat2 from "../mainTopics/PUCSL/SolarJournalsRetailFormat2";
@@ -278,6 +281,20 @@ import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnecti
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
 import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
+import ConstructionCompletedPeriodicalReport from "../mainTopics/Construction/ConstructionCompletedPeriodicalReport";
+import InProgressJobsContractorsJobWiseReport from "../mainTopics/ConstructionNew/InProgressJobs(Contractors_CEB Sites)_JobWise";
+import ProgressJobsFundWiseReport from "../mainTopics/Construction/ProgressJobsFundWiseReport.tsx";
+import ProgressJobsContractorWiseReport from "../mainTopics/Construction/ProgressJobsContractorWiseReport";
+import ProgressJobsFundWiseAllReport from "../mainTopics/Construction/ProgressJobsFundWiseAllReport";
+import ProgressJobsWithESReport from "../mainTopics/Construction/ProgressJobsWithESReport";
+import SummaryInProgressFundWiseReport from "../mainTopics/Construction/SummaryInProgressFundWiseReport";
+import ProgressJobsFundWiseReport from "../mainTopics/ConstructionNew/ProgressJobsFundWiseReport.tsx";
+import JobsPendingHandoverReport from "../mainTopics/ConstructionNew/JobsPendingHandoverReport.tsx";
+import JobProgressWithinPeriodReport from "../mainTopics/ConstructionNew/JobProgressWithinPeriodReport.tsx";
+import InProgressJobsEsReport from "../mainTopics/ConstructionNew/InProgressJobsEsReport.tsx";
+import InProgressJobsDetailReport from "../mainTopics/ConstructionNew/InProgressJobsDetailReport.tsx";
+import REJobDetailsReport from "../mainTopics/ConstructionNew/REJobDetailsReport.tsx";
+import ProgressJobsAllReport from "../mainTopics/ConstructionNew/ProgressJobsAllReport.tsx";
 
 //Common Reports
 import InventoryDocInquiryReport from "../mainTopics/Common/InventoryDocInquiryReport.tsx";
@@ -310,15 +327,6 @@ import SPSStatusReport from "../mainTopics/Commercial/SPSStatusReport.tsx";
 //Job Progress Reports
 import CCDocumnetInquirySPSCon from "../mainTopics/JobReportProgress/CCDocumnetInquirySPSCon.tsx";
 
-//ASD Error Fix
-import StatusChange from "../mainTopics/ASDErrorFix/StatusChange.tsx";
-import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/UpdateInwrhmtmStatus.tsx";
-import UpdateQtyOnHandInwrhmtm from "../mainTopics/ASDErrorFix/UpdateQtyOnHandInwrhmtm.tsx";
-import ChangeFifoWarehouseCode from "../mainTopics/ASDErrorFix/ChangeFifoWarehouseCode.tsx";
-import UpdateIntrhmtRcFrom from "../mainTopics/ASDErrorFix/UpdateIntrhmtRcFrom.tsx";
-import UpdateGltrnsitGen from "../mainTopics/ASDErrorFix/UpdateGltrnsitGen.tsx";
-import UpdateIntrhmtExpSubAc from "../mainTopics/ASDErrorFix/UpdateIntrhmtExpSubAc.tsx";
-import UpdatePctrxRevisionNo from "../mainTopics/ASDErrorFix/UpdatePctrxRevisionNo.tsx";
 //ASD Error Fix - MITFIN
 import StatusChange from "../mainTopics/ASDErrorFix/MITFIN/StatusChange.tsx";
 import UpdateInwrhmtmStatus from "../mainTopics/ASDErrorFix/MITFIN/UpdateInwrhmtmStatus.tsx";
@@ -442,6 +450,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"bill sms inquiry – messages & notices": BillSmsInquiry,
 	"bill sms inquiry - messages & notices": BillSmsInquiry,
 	"messages & notices": BillSmsInquiry,
+	"write off records": WriteOffRecords,
 
 	// Collections reports
 	"sales and collection": SalesAndCollection,
@@ -606,8 +615,12 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"7 physical verification non-moving wh wise (fifo) - av/6/bos": PHVNonMovingBOSReport,
 
 	// PUCSL/LISS reports
+	"pucsl testing": PUCSLTesting,
+	"pucsltesting": PUCSLTesting,
+	"pucsl solar connection report test": PUCSLTesting,
 	"pucsl reports solar connections new": PUCSLSolarConnection,
 	"pucsl solar customers": PUCSLSolarCustomers,
+	"solar connection summary (different)": PUCSLSolarConnectionSummaryDifferent,
 	"solar data for unt calculation": SolarDataForUNT,
 	"solar journals - retail": SolarJournalsRetail,
 	"solar journals - retail (format 2)": SolarJournalsRetailFormat2,
@@ -739,6 +752,19 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
 	"construction completed detail report": ConstructionCompletedDetailReport,
+	"construction completed periodical": ConstructionCompletedPeriodicalReport,
+	"inprogressjobs(contractor/ceb sites)-jobwise": InProgressJobsContractorsJobWiseReport,
+	"progress jobs fund wise": ProgressJobsFundWiseReport,
+	"progress jobs contractor wise": ProgressJobsContractorWiseReport,
+	"progress jobs fund wise(all)": ProgressJobsFundWiseAllReport,
+	"progress jobs with es(sup)": ProgressJobsWithESReport,
+	"summary of in progress construction jobs (fund wise)": SummaryInProgressFundWiseReport,
+	"jobs pending handover to area engineer": JobsPendingHandoverReport,
+	"job progress with in the period": JobProgressWithinPeriodReport,
+	"inprogressjobs(es)-jobwise": InProgressJobsEsReport,
+	"inprogressjobs(detail report)-jobwise": InProgressJobsDetailReport,
+	"re job details": REJobDetailsReport,
+	"progress jobs(all /excel sheet only)": ProgressJobsAllReport,
 
 	//Common Reports
 	"inventory document inquiry": InventoryDocInquiryReport,
@@ -813,6 +839,9 @@ const normalizeForLooseLookup = (value: string): string =>
 // Screens that change data must only open for their exact report name,
 // never through the partial matching below.
 const EXACT_MATCH_ONLY = new Set<string>([
+	"pucsl testing",
+	"pucsltesting",
+	"pucsl solar connection report test",
 	"status change",
 	"update inwrhmtm table status",
 	"change fifo warehouse code",

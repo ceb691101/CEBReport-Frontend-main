@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import MaterialHeader from "../../components/mainTopics/Materials/MaterialHeader";
@@ -216,7 +217,7 @@ const MaterialDetails: React.FC = () => {
       `"For technical support, contact IT Department"`
     ].join("\n");
     
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = createReportCsvBlob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -231,7 +232,7 @@ const MaterialDetails: React.FC = () => {
     const printContents = printRef.current.innerHTML;
     const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
-    window.print();
+    printReportWindow(window);
     document.body.innerHTML = originalContents;
     window.location.reload();
   };

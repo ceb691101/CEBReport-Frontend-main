@@ -1,3 +1,4 @@
+import { createReportCsvBlob, printReportWindow } from "../../utils/reportExport";
 import React, {useEffect, useState} from "react";
 import {FaSearch, FaSyncAlt, FaEye, FaChevronDown} from "react-icons/fa";
 import TrialBalanceModal from "../../components/mainTopics/CostCenterTrial/TrialBalanceModal";
@@ -774,7 +775,7 @@ const CostCenterTrial: React.FC = () => {
 			.join("\n");
 
 		// Create and download the file
-		const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+		const blob = createReportCsvBlob([csvContent], {type: "text/csv;charset=utf-8;"});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -991,7 +992,7 @@ const CostCenterTrial: React.FC = () => {
 
 		// Wait for content to load then print
 		printWindow.onload = () => {
-			printWindow.print();
+			printReportWindow(printWindow);
 			printWindow.close();
 		};
 	};
