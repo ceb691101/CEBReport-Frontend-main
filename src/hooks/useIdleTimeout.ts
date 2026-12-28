@@ -7,6 +7,11 @@ interface UseIdleTimeoutOptions {
   onWarning?: () => void;
   /** Called when user resumes activity after warning is shown (optional) */
   onActive?: () => void;
+  /**
+   * Called on every user-activity event and when the countdown starts (optional).
+   * It fires very often, so keep it cheap or throttle it. Should be a stable function.
+   */
+  onActivity?: () => void;
   /** Total idle time in minutes before auto-logout. Default: 15 */
   idleTime?: number;
   /** How many minutes before logout the warning fires. Default: 1 */
@@ -27,6 +32,7 @@ const useIdleTimeout = ({
   onIdle,
   onWarning,
   onActive,
+  onActivity,
   idleTime = 15,
   warningTime = 1,
   enabled = true,
@@ -48,6 +54,7 @@ const useIdleTimeout = ({
 
   const resetTimers = useCallback(() => {
     clearTimers();
+    onActivity?.();
 
     // If the warning was shown and user is now active, call onActive
     if (isWarnedRef.current) {
@@ -70,7 +77,7 @@ const useIdleTimeout = ({
 
     // Fire the actual logout
     idleTimerRef.current = setTimeout(onIdle, idleMs);
-  }, [clearTimers, onIdle, onWarning, onActive, idleTime, warningTime]);
+  }, [clearTimers, onIdle, onWarning, onActive, onActivity, idleTime, warningTime]);
 
   useEffect(() => {
     if (!enabled) return;

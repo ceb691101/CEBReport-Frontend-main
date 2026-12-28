@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearActivity } from "./sessionActivity";
 
 // When the MIS API answers 401 (session missing or expired), clear the saved user and
 // return to the login page. Covers both fetch and axios, so no report screen needs changes.
@@ -9,6 +10,7 @@ const isMisApiCall = (url: string) =>
 const endSession = () => {
   localStorage.removeItem("userLogged");
   localStorage.removeItem("userData");
+  clearActivity();
   if (window.location.pathname !== "/") {
     window.location.assign("/");
   }

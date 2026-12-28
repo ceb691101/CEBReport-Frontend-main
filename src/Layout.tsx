@@ -4,27 +4,42 @@ import Sidebar from "./components/layout/Sidebar";
 import AdminSidebar from "./components/layout/AdminSidebar";
 import { useState } from "react";
 import { FaBars } from "react-icons/fa";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useLogged } from "./contexts/UserLoggedStateContext";
+import { useUser } from "./contexts/UserContext";
 import useIdleTimeout from "./hooks/useIdleTimeout";
+import useSessionHeartbeat from "./hooks/useSessionHeartbeat";
+import { IDLE_TIMEOUT_MINUTES, IDLE_WARNING_MINUTES } from "./config/session";
+import { touchActivity } from "./helpers/sessionActivity";
 
-// ─── Auto-logout configuration ───────────────────────────────────────────────
-const IDLE_MINUTES = 10;   // ← change this to set idle timeout (minutes)
-const WARN_MINUTES = 1;    // ← warning shown this many minutes before logout
-// ─────────────────────────────────────────────────────────────────────────────
+// Auto-logout timing lives in ./config/session.ts (shared with the start-up check
+// that ends a saved login after the tab was closed for longer than the idle limit).
+const IDLE_MINUTES = IDLE_TIMEOUT_MINUTES;
+const WARN_MINUTES = IDLE_WARNING_MINUTES;
 
 const UserLayout = ({ children }: { children: React.ReactNode }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useLogged();
+  const { logged, logout } = useLogged();
+  const { user } = useUser();
   const isAdminRoute = location.pathname.startsWith("/admin") || location.pathname === "/adminhome";
+
+  // Signed in = the login was not ended/expired and a user is actually loaded. Anyone else
+  // (e.g. reopening a bookmarked page after the saved login expired) goes to the login page.
+  const isSignedIn = logged.Logged && (user.Logged || Boolean(user.Userno?.trim()));
+
+  // Lets the start-up check tell how long the site stayed closed (see helpers/sessionActivity.ts).
+  useSessionHeartbeat(isSignedIn);
 
   // ── Idle-timeout: warn the user, then auto-logout ──────────────────────────
   useIdleTimeout({
+    enabled: isSignedIn,
     idleTime: IDLE_MINUTES,
     warningTime: WARN_MINUTES,
+    // Saves the last-activity time so a login left behind in a closed tab expires too.
+    onActivity: touchActivity,
     onWarning: () => {
       toast.warn(
         `⚠️ You will be logged out in ${WARN_MINUTES} minute${WARN_MINUTES > 1 ? 's' : ''} due to inactivity.`,
@@ -48,6 +63,10 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
+
+  if (!isSignedIn) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col">

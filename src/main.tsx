@@ -8,6 +8,11 @@ import { Provider } from "react-redux";
 import { store } from "./redux/Store.ts";
 import { API_AUTH_ENABLED } from "./config/auth.ts";
 import { installSessionExpiryHandler } from "./helpers/sessionExpiry.ts";
+import { expireStaleSession } from "./helpers/sessionActivity.ts";
+
+// Must run before the providers below read the saved login from localStorage:
+// a login left behind in a closed tab expires after the same idle limit as an open tab.
+expireStaleSession();
 
 if (API_AUTH_ENABLED) {
   installSessionExpiryHandler();

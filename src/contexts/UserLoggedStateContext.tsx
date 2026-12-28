@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { API_AUTH_ENABLED } from "../config/auth";
+import { clearActivity } from "../helpers/sessionActivity";
 
 type UserLogged = {
   Errormsg: string;
@@ -34,6 +35,7 @@ export const LoggedProvider = ({ children }: { children: React.ReactNode }) => {
     setLogged({ Errormsg: "", Logged: false });
     localStorage.removeItem("userLogged");
     localStorage.removeItem("userData"); // Add this line
+    clearActivity();
   };
 
   return (
