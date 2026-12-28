@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { API_AUTH_ENABLED } from "../config/auth";
 import { clearActivity } from "../helpers/sessionActivity";
+import { EMPTY_USER, useUser } from "./UserContext";
+import { store } from "../redux/Store";
+import { clearBillingData } from "../redux/slices/BillingSlice";
+import { clearSalesData } from "../redux/slices/SalesSlice";
 
 type UserLogged = {
   Errormsg: string;
@@ -18,6 +22,7 @@ const loginContext = createContext<UserLoggedContextType | undefined>(
 );
 
 export const LoggedProvider = ({ children }: { children: React.ReactNode }) => {
+  const { setUser } = useUser();
   const [logged, setLogged] = useState<UserLogged>(() => {
     const stored = localStorage.getItem("userLogged");
     return stored ? JSON.parse(stored) : { Errormsg: "", Logged: true };
@@ -36,6 +41,14 @@ export const LoggedProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem("userLogged");
     localStorage.removeItem("userData"); // Add this line
     clearActivity();
+
+    // Forget everything held in memory for the user who just left. Otherwise the next person
+    // to log in on this browser briefly sees the previous user's dashboard (the login screen
+    // marks the session "logged in" before the new user's details have loaded), and the
+    // previous user's customer account / report data would still be in the Redux store.
+    setUser({ ...EMPTY_USER });
+    store.dispatch(clearBillingData());
+    store.dispatch(clearSalesData());
   };
 
   return (

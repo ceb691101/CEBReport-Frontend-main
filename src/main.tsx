@@ -20,12 +20,13 @@ if (API_AUTH_ENABLED) {
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <LoggedProvider>
-      <UserProvider>
+    {/* UserProvider must wrap LoggedProvider: logout() resets the user held in memory. */}
+    <UserProvider>
+      <LoggedProvider>
         <Provider store={store}>
           <App />
         </Provider>
-      </UserProvider>
-    </LoggedProvider>
+      </LoggedProvider>
+    </UserProvider>
   </BrowserRouter>
 );

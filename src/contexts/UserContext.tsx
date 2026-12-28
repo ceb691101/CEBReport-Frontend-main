@@ -39,33 +39,34 @@ type UserContextType = {
 
 const userContext = createContext<UserContextType | undefined>(undefined);
 
+/** The "nobody is logged in" user. Logging out puts this back so nothing of the previous user lingers. */
+export const EMPTY_USER: User = {
+  Userno: "",
+  Name: "",
+  Designation: "",
+  TelephoneNo: "",
+  NIC_no: "",
+  salary_scale: "",
+  Private_Addr: "",
+  Email: "",
+  Vip: "",
+  Status: "",
+  Common_exception: "",
+  Errormsg: "",
+  Logged: false,
+  Level: 0,
+  AreaCode: "",
+  AreaName: "",
+  ProvinceCode: "",
+  ProvinceName: "",
+  RegionCode: "",
+  RegionName: "",
+};
+
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User>(() => {
     const stored = localStorage.getItem("userData");
-    return stored
-      ? JSON.parse(stored)
-      : {
-          Userno: "",
-          Name: "",
-          Designation: "",
-          TelephoneNo: "",
-          NIC_no: "",
-          salary_scale: "",
-          Private_Addr: "",
-          Email: "",
-          Vip: "",
-          Status: "",
-          Common_exception: "",
-          Errormsg: "",
-          Logged: false,
-          Level: 0,
-          AreaCode: "",
-          AreaName: "",
-          ProvinceCode: "",
-          ProvinceName: "",
-          RegionCode: "",
-          RegionName: "",
-        };
+    return stored ? JSON.parse(stored) : { ...EMPTY_USER };
   });
 
   useEffect(() => {
