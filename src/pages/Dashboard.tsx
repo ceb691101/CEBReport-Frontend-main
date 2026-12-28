@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useRoleBasedSubtopics } from "../hooks/useRoleBasedSubtopics";
-import { ShieldAlert, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useUser } from "../contexts/UserContext";
 
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -48,7 +48,6 @@ const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const { dashboardId } = useParams<{ dashboardId?: string }>();
   const { user } = useUser();
-  const isAreaEngineerLanding = !dashboardId || dashboardId.toLowerCase() === "areaengineer";
 
   const { subtopics, loading } = useRoleBasedSubtopics([
     "Dashboard",
@@ -70,51 +69,33 @@ const Dashboard: React.FC = () => {
   }, [subtopics, user?.Level]);
 
   useEffect(() => {
-    if (isAreaEngineerLanding) return;
-    if (loading || filteredSubtopics.length === 0) return;
+    if (loading) return;
+
+    // No dashboard assigned to this user: send them to the Report Catalog,
+    // which every user can access.
+    if (filteredSubtopics.length === 0) {
+      navigate("/report/report-catalog", { replace: true });
+      return;
+    }
 
     const allowedKeys = filteredSubtopics.map((s) => getDashboardKey(s.name));
     const firstAllowedKey = allowedKeys[0];
 
-    // If no dashboardId in URL, OR if the URL dashboardId is no longer allowed for this role:
+    // If no dashboardId in URL, OR if the URL dashboardId is not allowed for this role
+    // (this includes /dashboard/areaEngineer for roles without the Area Engineer dashboard):
     if (!dashboardId || !allowedKeys.includes(dashboardId.toLowerCase())) {
       navigate(`/dashboard/${firstAllowedKey}`, { replace: true });
     }
-  }, [dashboardId, filteredSubtopics, loading, navigate, isAreaEngineerLanding]);
+  }, [dashboardId, filteredSubtopics, loading, navigate]);
 
-  if (isAreaEngineerLanding) {
-    return <AreaEngineerDashboardPage />;
-  }
-
-  // Render smooth spinner while checking permissions
-  if (loading) {
+  // Render smooth spinner while checking permissions (and for the instant
+  // before a user with no dashboards is redirected to the Report Catalog)
+  if (loading || filteredSubtopics.length === 0) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-8">
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-stone-200/80 bg-white/80 px-8 py-6 shadow-sm backdrop-blur">
           <RefreshCw className="h-8 w-8 animate-spin text-[#7A0000]" />
           <p className="text-sm font-medium text-stone-600">Loading authorized dashboards...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Render modern empty state if no dashboards assigned
-  if (filteredSubtopics.length === 0) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center p-8">
-        <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-lg shadow-stone-200/50">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-100">
-            <ShieldAlert className="h-8 w-8" />
-          </div>
-          <h2 className="text-xl font-bold text-stone-900">No Dashboard Assigned</h2>
-          <p className="mt-2 text-sm text-stone-600">
-            Your role currently does not have permission to view any dashboard.
-          </p>
-          <div className="mt-6 rounded-xl border border-stone-100 bg-stone-50 p-4 text-left text-xs text-stone-500 space-y-1">
-            <p className="font-semibold text-stone-700">How to enable access:</p>
-            <p>1. Open <span className="font-medium text-stone-800">Admin Panel → Role Report Form</span></p>
-            <p>2. Select your role and assign dashboard items under <span className="font-medium text-stone-800">DB-Dashboard</span></p>
-          </div>
         </div>
       </div>
     );

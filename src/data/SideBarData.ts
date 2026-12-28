@@ -307,6 +307,24 @@ const getCategoryConfig = (categoryName: string): CategoryConfig => {
   };
 };
 
+/** True for the "Solar Connection Summary (Different)" report (RepIdNo 257). */
+export const isPucslDifferentSubtopic = (subtopic: Subtopic): boolean =>
+  subtopic.repIdNo === "257" ||
+  subtopic.name.trim().toLowerCase() === PUCSL_DIFFERENT_REPORT_NAME.toLowerCase();
+
+export const isDashboardTopic = (topic: Topic): boolean =>
+  topic.name.trim().toLowerCase() === "dashboard" ||
+  topic.path.toLowerCase() === "/dashboard";
+
+export const isReportCatalogTopic = (topic: Topic): boolean => {
+  const name = topic.name.trim().toLowerCase();
+  return (
+    name === "report catalog" ||
+    name === "all reports" ||
+    topic.path.toLowerCase() === "/report/report-catalog"
+  );
+};
+
 export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
   const grouped = new Map<string, RoleReportApiItem[]>();
 
@@ -335,15 +353,10 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     const orderedReports = [...reports];
     const differentReportIndex = orderedReports.findIndex(isDifferentSolarSummary);
 
+    // Only reorder the "Different" report when the role actually has it assigned.
     if (differentReportIndex >= 0) {
       const [differentReport] = orderedReports.splice(differentReportIndex, 1);
       orderedReports.splice(Math.min(2, orderedReports.length), 0, differentReport);
-    } else if (path.toLowerCase() === "/report/pucsl-testing") {
-      orderedReports.splice(Math.min(2, orderedReports.length), 0, {
-        RepIdNo: "257",
-        CategoryName: categoryName,
-        ReportName: PUCSL_DIFFERENT_REPORT_NAME,
-      });
     }
 
     const subtopics: Subtopic[] = orderedReports.map((report, index) => {
@@ -395,33 +408,12 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     analysisTopic.subtopics.splice(3, 0, { id, repIdNo: "", name: governmentAgeAnalysisName });
   }
 
-  // The Area Engineer screen is the application landing dashboard.
-  const dashboardTopic = topics.find((topic) => topic.path === "/dashboard");
-  if (dashboardTopic) {
-    if (!dashboardTopic.subtopics.some((subtopic) =>
-      /area\s*engineer/i.test(subtopic.name)
-    )) {
-      dashboardTopic.subtopics.unshift({ id: -50, repIdNo: "", name: "Area Engineer Dashboard" });
-    }
-  } else {
-    topics.unshift({
-      id: -50,
-      name: "Dashboard",
-      icon: MdDashboard,
-      path: "/dashboard",
-      subtopics: [{ id: -50, repIdNo: "", name: "Area Engineer Dashboard" }],
-    });
-  }
+  // NOTE: the Dashboard topic (and the dashboards inside it, e.g. "Area Engineer
+  // Dashboard") is intentionally NOT injected here. It appears only when the
+  // user's role has it assigned in the Role Report form, like every other category.
 
-  // Always ensure Report Catalog is present in topics for all authenticated users
-  const hasReportCatalog = topics.some(
-    (t) =>
-      t.name.toLowerCase() === "report catalog" ||
-      t.name.toLowerCase() === "all reports" ||
-      t.path.toLowerCase() === "/report/report-catalog"
-  );
-
-  if (!hasReportCatalog) {
+  // The Report Catalog is available to every user, so always ensure it is present.
+  if (!topics.some(isReportCatalogTopic)) {
     topics.push({
       id: 9999,
       name: "Report Catalog",
@@ -431,35 +423,18 @@ export const buildTopics = (roleReports: RoleReportApiItem[]): Topic[] => {
     });
   }
 
-  // Keep the PUCSL Testing category available even when the role-report API
-  // does not return any reports for it. Its position is set by the sidebar sort below.
-  const hasPucslTesting = topics.some(
-    (topic) =>
-      topic.path.toLowerCase() === "/report/pucsl-testing" ||
-      topic.name.trim().toLowerCase() === "pucsl testing"
-  );
-  if (!hasPucslTesting) {
-    const usedIds = new Set(topics.map((topic) => topic.id));
-    let id = -52;
-    while (usedIds.has(id)) id -= 1;
-    topics.push({
-      id,
-      name: "PUCSL Testing",
-      icon: CATEGORY_CONFIG["pucsl testing"].icon,
-      path: CATEGORY_CONFIG["pucsl testing"].path,
-      subtopics: [],
-    });
-  }
+  // NOTE: PUCSL Testing is intentionally NOT injected here. It appears only when
+  // the user's role has PUCSL Testing reports assigned in the database.
 
   // Sort topics with specific order: Dashboard first, then Report Catalog, then alphabetical
   topics.sort((a, b) => {
-    const aIsDashboard = a.name.toLowerCase() === "dashboard" || a.path.toLowerCase() === "/dashboard";
-    const bIsDashboard = b.name.toLowerCase() === "dashboard" || b.path.toLowerCase() === "/dashboard";
+    const aIsDashboard = isDashboardTopic(a);
+    const bIsDashboard = isDashboardTopic(b);
     const aIsPucslTesting = a.name.trim().toLowerCase() === "pucsl testing";
     const bIsPucslTesting = b.name.trim().toLowerCase() === "pucsl testing";
 
-    const aIsReportCatalog = a.name.toLowerCase() === "report catalog" || a.name.toLowerCase() === "all reports" || a.path.toLowerCase() === "/report/report-catalog";
-    const bIsReportCatalog = b.name.toLowerCase() === "report catalog" || b.name.toLowerCase() === "all reports" || b.path.toLowerCase() === "/report/report-catalog";
+    const aIsReportCatalog = isReportCatalogTopic(a);
+    const bIsReportCatalog = isReportCatalogTopic(b);
 
     // Dashboard always comes first
     if (aIsDashboard && !bIsDashboard) {

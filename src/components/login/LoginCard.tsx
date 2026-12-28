@@ -81,7 +81,7 @@ const LoginCard = () => {
     setLogged({ Logged: true, Errormsg: "" });
     setUser(userData as Parameters<typeof setUser>[0]);
     toast.success("Login successful!", { autoClose: 2000 });
-    navigate(isAdmin ? "/adminhome" : "/dashboard/areaEngineer");
+    navigate(isAdmin ? "/adminhome" : "/dashboard");
   };
 
   const handleSubmit = async (e: any, selectedLoginType?: "HR" | "AD") => {
@@ -268,7 +268,7 @@ const LoginCard = () => {
         if (isAdmin) {
           navigate("/adminhome");
         } else {
-          navigate("/dashboard/areaEngineer");
+          navigate("/dashboard");
         }
       } else {
         toast.error("Invalid username or password");

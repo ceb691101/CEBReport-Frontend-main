@@ -23,7 +23,7 @@ const { logged } = useLogged();
 		<>
 			<Routes>
 				<Route path="/" element={user.Logged && logged.Logged
-          ? <Navigate to="/dashboard/areaEngineer" replace />
+          ? <Navigate to="/dashboard" replace />
           : <LoginPage />} />
 
         <Route
@@ -46,7 +46,7 @@ const { logged } = useLogged();
 
 				<Route
 					path="/home"
-					element={<Navigate to="/dashboard/areaEngineer" replace />}
+					element={<Navigate to="/dashboard" replace />}
 				/>
 
 				<Route

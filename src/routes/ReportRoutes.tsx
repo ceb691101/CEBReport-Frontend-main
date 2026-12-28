@@ -44,7 +44,7 @@ import ASDErrorFixMITFIN from "../pages/ASDErrorFixMITFIN";
 import ASDErrorFixFIFO from "../pages/ASDErrorFixFIFO";
 import ASDErrorFixSMC from "../pages/ASDErrorFixSMC";
 import { useUser } from "../contexts/UserContext";
-import { loadRoleBasedSidebarData } from "../data/SideBarData";
+import { loadRoleBasedSidebarData, isPucslDifferentSubtopic } from "../data/SideBarData";
 
 const PucslTestingRoute = () => {
 	const { user } = useUser();
@@ -98,10 +98,11 @@ const PucslDifferentSolarSummaryRoute = () => {
 		}
 
 		void loadRoleBasedSidebarData(epfNo).then(({ data }) => {
-			if (active) setHasAccess(data.some((topic) => {
-				const path = topic.path.toLowerCase();
-				return path === "/report/pucsl-testing-different" || path === "/report/pucsl-testing";
-			}));
+			// Needs the PUCSL Testing topic AND the "Different" report assigned to the role.
+			if (active) setHasAccess(data.some((topic) =>
+				topic.path.toLowerCase() === "/report/pucsl-testing" &&
+				topic.subtopics.some(isPucslDifferentSubtopic)
+			));
 		}).catch(() => {
 			if (active) setHasAccess(false);
 		});
