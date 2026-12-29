@@ -353,6 +353,7 @@ import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/Curre
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
 import CurrAcctReconOwnOther from "../mainTopics/LedgerCard/CurrAcctReconOwnOther.tsx";
+import DivisionInterDeptLedgerCodeReport from "../mainTopics/LedgerCard/DivisionInterDeptLedgerCodeReport.tsx";
 
 export type ReportComponentRegistry = Record<string, ComponentType>;
 
@@ -575,6 +576,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"current account reconsiliation(own /other)": CurrAcctReconOwnOther,
 	"current account reconciliation(own /other)": CurrAcctReconOwnOther,
 	"current account reconciliation (own / other)": CurrAcctReconOwnOther,
+	"division wise inter department ledger codes": DivisionInterDeptLedgerCodeReport,
 	"current account reconsiliation (own / other)": CurrAcctReconOwnOther,
 	"current account balances both internal external": CurrAcctReconOwnOther,
 	"current account balances both internal & external": CurrAcctReconOwnOther,
