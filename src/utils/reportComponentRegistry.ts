@@ -223,6 +223,7 @@ import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress"
 import ProjectPaySlipDetails from "../mainTopics/WorkInProgress/ProjectPaySlipDetails";
 import WorkInProgressMonthlyDetail from "../mainTopics/WorkInProgress/WorkInProgressMonthlyDetail";
 import WipBothCloseOngoingReport from "../mainTopics/WorkInProgress/WipBothCloseOngoingReport";
+import SoftCloseProvinceReport from "../mainTopics/WorkInProgress/SoftCloseProvinceReport";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -682,6 +683,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"project pay slip details": ProjectPaySlipDetails,
 	"work in progress monthly detail": WorkInProgressMonthlyDetail,
 	"wip-both close & ongoing": WipBothCloseOngoingReport,
+	"soft close as at now (province wise)": SoftCloseProvinceReport,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
