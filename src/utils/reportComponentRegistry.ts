@@ -259,6 +259,7 @@ import SawMillsMetalCrushersWeldingPlantsDetails from "../mainTopics/SMC/SawMill
 import SmcJobProgressReport from "../mainTopics/SMC-ManagementInfo/SMCJobProgressReport.tsx";
 import CCT1T2T3Report from "../mainTopics/SMC-ManagementInfo/CCT1T2T3Report.tsx";
 import PivIIPaidNotEnergizedReport from "../mainTopics/SMC-ManagementInfo/PIVIIPaidNotEnergizedReport.tsx";
+import AreaSMCProgressReport from "../mainTopics/SMC-ManagementInfo/AreaSMCProgressReport.tsx";
 import JobFinBillNotGeneratedReport from "../mainTopics/SMC-ManagementInfo/JobFinBillNotGeneratedReport.tsx";
 import AreaT1T2T3Report from "../mainTopics/SMC-ManagementInfo/AreaT1T2T3Report.tsx";
 import ProvinceT1T2T3Report from "../mainTopics/SMC-ManagementInfo/ProvinceT1T2T3Report.tsx";
@@ -723,6 +724,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"smc job progress": SmcJobProgressReport,
 	"cost center wise t1 t2 t3 report": CCT1T2T3Report,
 	"piv ii paid not energized": PivIIPaidNotEnergizedReport,
+	"area wise smc progress report": AreaSMCProgressReport,
 	"cost center wise job finished not paid contractor payment": JobFinBillNotGeneratedReport,
 	"area wise t1 t2 t3 report": AreaT1T2T3Report,
 	"province wise t1 t2 t3 report": ProvinceT1T2T3Report,
@@ -804,7 +806,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"update gltrnsit table gen": UpdateGltrnsitGen,
 	"update intrhmt table sub account and exp code": UpdateIntrhmtExpSubAc,
 	"update table pctrxdtt / pctrxdmt revision no": UpdatePctrxRevisionNo,
-	"update pcestdmt table (set requested qty  0  requested cost  0)": UpdatePcestdmtReturnedZero,
+	"update pcestdmt table (set requested qty 0  requested cost 0)": UpdatePcestdmtReturnedZero,
 	"update intrhmt/inpodmt status": UpdateIntrhmtInpodmtStatus,
 
 	//ASD Error Fix - FIFO
