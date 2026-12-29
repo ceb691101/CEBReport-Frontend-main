@@ -222,6 +222,9 @@ import WorkInProgressMaintenance from "../mainTopics/WorkInProgress/WorkInProgre
 import AreaWorkInProgress from "../mainTopics/WorkInProgress/AreaWorkInProgress";
 import ProjectPaySlipDetails from "../mainTopics/WorkInProgress/ProjectPaySlipDetails";
 import WorkInProgressMonthlyDetail from "../mainTopics/WorkInProgress/WorkInProgressMonthlyDetail";
+import WipBothCloseOngoingReport from "../mainTopics/WorkInProgress/WipBothCloseOngoingReport";
+import SoftCloseProvinceReport from "../mainTopics/WorkInProgress/SoftCloseProvinceReport";
+import SoftCloseJobsProvinceWiseReport from "../mainTopics/WorkInProgress/SoftCloseJobsProvinceWiseReport";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -357,6 +360,7 @@ import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/Curre
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
 import CurrAcctReconExtPeriod from "../mainTopics/LedgerCard/CurrAcctReconExtPeriod.tsx";
 import CurrAcctReconOwnOther from "../mainTopics/LedgerCard/CurrAcctReconOwnOther.tsx";
+import DivisionInterDeptLedgerCodeReport from "../mainTopics/LedgerCard/DivisionInterDeptLedgerCodeReport.tsx";
 
 export type ReportComponentRegistry = Record<string, ComponentType>;
 
@@ -579,6 +583,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"current account reconsiliation(own /other)": CurrAcctReconOwnOther,
 	"current account reconciliation(own /other)": CurrAcctReconOwnOther,
 	"current account reconciliation (own / other)": CurrAcctReconOwnOther,
+	"division wise inter department ledger codes": DivisionInterDeptLedgerCodeReport,
 	"current account reconsiliation (own / other)": CurrAcctReconOwnOther,
 	"current account balances both internal external": CurrAcctReconOwnOther,
 	"current account balances both internal & external": CurrAcctReconOwnOther,
@@ -683,6 +688,9 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"work in progress as at now area": AreaWorkInProgress,
 	"project pay slip details": ProjectPaySlipDetails,
 	"work in progress monthly detail": WorkInProgressMonthlyDetail,
+	"wip-both close & ongoing": WipBothCloseOngoingReport,
+	"soft close as at now (province wise)": SoftCloseProvinceReport,
+	"soft close jobs province wise": SoftCloseJobsProvinceWiseReport,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
