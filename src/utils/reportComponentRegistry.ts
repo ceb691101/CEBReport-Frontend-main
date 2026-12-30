@@ -225,6 +225,7 @@ import WorkInProgressMonthlyDetail from "../mainTopics/WorkInProgress/WorkInProg
 import WipBothCloseOngoingReport from "../mainTopics/WorkInProgress/WipBothCloseOngoingReport";
 import SoftCloseProvinceReport from "../mainTopics/WorkInProgress/SoftCloseProvinceReport";
 import SoftCloseJobsProvinceWiseReport from "../mainTopics/WorkInProgress/SoftCloseJobsProvinceWiseReport";
+import WipSoftHardCloseCatCodeReport from "../mainTopics/WorkInProgress/WipSoftHardCloseCatCodeReport";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -686,6 +687,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"wip-both close & ongoing": WipBothCloseOngoingReport,
 	"soft close as at now (province wise)": SoftCloseProvinceReport,
 	"soft close jobs province wise": SoftCloseJobsProvinceWiseReport,
+	"c/c soft close hard close summary (cat code)": WipSoftHardCloseCatCodeReport,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
