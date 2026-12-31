@@ -114,6 +114,7 @@ import ProvincialQtyHand from "../mainTopics/inventory/provincialQtyHand";
 import ProvinceWiseQuantityOnHand from "../mainTopics/inventory/ProvinceWiseQuantityOnHand";
 import MaterialMasterAI from "../mainTopics/inventory/MateriallMasterAI";
 import CCWiseIssue from "../mainTopics/inventory/Ccwiseissue";
+import CCIssue from "../mainTopics/inventory/CCIssue";
 import IssueReceiptWPReport from "../mainTopics/inventory/IssueReceiptWPreport";
 import IssuesRaisedForJobsReport from "../mainTopics/inventory/Issuesraisedforjobsreport";
 import GrnRaisedForPurchasingReport from "../mainTopics/inventory/Grnraisedforpurchasingreport";
@@ -273,6 +274,7 @@ import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobPro
 import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
 import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
 import ProvinceWisePendingEstimationReport from "../mainTopics/SMC-ManagementInfo/ProvinceWisePendingEstimationReport.tsx";
+import DivisionWisePendingEstimation from "../mainTopics/SMC-ManagementInfo/DivisionWisePendingEstimation.tsx";
 
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
@@ -316,6 +318,7 @@ import TransactionsPerCostCenterReport from "../mainTopics/Common/TransactionsPe
 import ProvinceMaterialReqSummaryReport from "../mainTopics/Common/ProvinceMaterialReqSummaryReport.tsx";
 import ProvinceMaterialReqDetailReport from "../mainTopics/Common/ProvinceMaterialReqDetailReport.tsx";
 import TenderDocInquiryReport from "../mainTopics/Common/TenderDocInquiryReport.tsx";
+import SystemAdminInquiryReport from "../mainTopics/Common/SystemAdminInquiryReport.tsx";
 
 //General Ledger Reports
 import CostCenterWiseGLDocumentReport from "../mainTopics/GeneralLedger/CostcenterwiseGlDocumentReport.tsx";
@@ -530,6 +533,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"average consumptions selected maerial codes": AverageConsumptionSelected,
 	"material master(both active and inactive)": MaterialMasterAI,
 	"c/c wise issue": CCWiseIssue,
+	"cc issue": CCIssue,
 	"issue receipt within period": IssueReceiptWPReport,
 	"issues raised by edl for jobs": IssuesRaisedForJobsReport,
 	"grn raised by edl for purchasing": GrnRaisedForPurchasingReport,
@@ -748,6 +752,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"smc connection summary": SMCConnectionSummaryReport,
 	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
 	"province wise pending estimation": ProvinceWisePendingEstimationReport,
+	"division wise pending estimation": DivisionWisePendingEstimation,
+	"divisionwisependingestimation": DivisionWisePendingEstimation,
 
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
@@ -792,6 +798,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"province material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
 	"province wise material requisition details inquiry": ProvinceMaterialReqDetailReport,
 	"tender document inquiry": TenderDocInquiryReport,
+	"system admin inquiry": SystemAdminInquiryReport,
+	"systemadmininquiry": SystemAdminInquiryReport,
 
 	//General Ledger Reports
 	"cost center wise gl document inquiry": CostCenterWiseGLDocumentReport,
