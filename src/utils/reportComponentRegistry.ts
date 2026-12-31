@@ -80,6 +80,7 @@ import InquiryCashBookUnpostedCancelReport from "../mainTopics/CashBook/InquiryC
 import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCashBookInquiryReport.tsx";
 import CashBookCCReport from "../mainTopics/CashBook/CashBookCCReport.tsx";
 import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
+import UpcomingPaymentsReport from "../mainTopics/CashBook/UpcomingPaymentsReport.tsx";
 
 // General reports
 import ActiveCustomersSalesByTariff from "../mainTopics/general/ActiveCustomersSalesByTariff";
@@ -491,6 +492,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise selected payee within date range": CashBookCCReport,
 	"cost center wise bank slip": CostCenterBankSlip,
 	"cost center wise supplier master": CCSupplierMaster,
+	"upcoming payments": UpcomingPaymentsReport,
 
 	// General reports
 	"metering reading completion status report": MeteringReadingCompletionStatusReport,
