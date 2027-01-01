@@ -1,5 +1,5 @@
 // CancelPiv.tsx
-// ASD Error Fix SMC: cancel zero-amount PIVs in status 'P' by reference number
+// ASD Error Fix SMC: cancel a zero-amount PIV in status 'P' by PIV number
 // (PIV_DETAIL.STATUS set to 'D'), and log the change in ASD_FIX.
 import React, { useState } from "react";
 import { RefreshCw, X } from "lucide-react";
@@ -11,8 +11,7 @@ import AsdFixSuccess from "../AsdFixSuccess";
 type CancelPivResult = {
   AsdFixId: number;
   AsdNo: number;
-  PivNos: string;
-  ReferenceNo: string;
+  PivNo: string;
   RowsUpdated: number;
   PfNo: string;
   UserId: string;
@@ -23,13 +22,13 @@ const CancelPiv: React.FC = () => {
   const epfNo = (user?.Userno || "").trim();
 
   const [asdNo, setAsdNo] = useState("");
-  const [referenceNo, setReferenceNo] = useState("");
+  const [pivNo, setPivNo] = useState("");
   const [saving, setSaving] = useState(false);
   const [lastResult, setLastResult] = useState<CancelPivResult | null>(null);
 
   const validate = (): string | null => {
     if (!isValidAsdNo(asdNo)) return "Enter an ASD No. (a whole number up to 6 digits).";
-    if (!referenceNo.trim()) return "Enter the reference number.";
+    if (!pivNo.trim()) return "Enter the PIV number.";
     if (!epfNo) return "Your EPF number is missing. Sign in again and retry.";
     return null;
   };
@@ -45,12 +44,12 @@ const CancelPiv: React.FC = () => {
     try {
       const result = await postAsdFix<CancelPivResult>("cancelpiv", {
         asdNo: asdNo.trim(),
-        referenceNo: referenceNo.trim(),
+        pivNo: pivNo.trim(),
         epfNo,
       });
       setLastResult(result);
       toast.success(SUCCESS_TOAST);
-      setReferenceNo("");
+      setPivNo("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "The PIV could not be cancelled.");
     } finally {
@@ -60,7 +59,7 @@ const CancelPiv: React.FC = () => {
 
   const handleClear = () => {
     setAsdNo("");
-    setReferenceNo("");
+    setPivNo("");
     setLastResult(null);
   };
 
@@ -87,19 +86,20 @@ const CancelPiv: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="cancel-piv-ref-no" className={labelClass}>Reference No</label>
+            <label htmlFor="cancel-piv-piv-no" className={labelClass}>PIV No</label>
             <input
-              id="cancel-piv-ref-no"
+              id="cancel-piv-piv-no"
               type="text"
               maxLength={30}
-              value={referenceNo}
-              onChange={(e) => setReferenceNo(e.target.value)}
+              placeholder="e.g. 943.20/P59/26/0236"
+              value={pivNo}
+              onChange={(e) => setPivNo(e.target.value)}
               className={inputClass}
             />
           </div>
         </div>
         <p className="mt-3 text-xs text-gray-600">
-          Only PIVs with this reference number that are in status P and have an amount of 0 are cancelled.
+          The PIV is cancelled only if it is in status P and has an amount of 0.
         </p>
 
         <div className="flex justify-end gap-2 mt-4">
@@ -125,7 +125,7 @@ const CancelPiv: React.FC = () => {
 
       {lastResult && (
         <AsdFixSuccess
-          message={`The PIV with reference no. ${lastResult.ReferenceNo} has been cancelled (PIV ${lastResult.PivNos}).`}
+          message={`PIV ${lastResult.PivNo} has been cancelled.`}
           changes={[{ label: "PIV Status", previous: "P", value: "D" }]}
           summary={[`${countOf(lastResult.RowsUpdated, "PIV record")} updated successfully.`]}
         />

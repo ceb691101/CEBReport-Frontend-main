@@ -116,6 +116,7 @@ import ProvincialQtyHand from "../mainTopics/inventory/provincialQtyHand";
 import ProvinceWiseQuantityOnHand from "../mainTopics/inventory/ProvinceWiseQuantityOnHand";
 import MaterialMasterAI from "../mainTopics/inventory/MateriallMasterAI";
 import CCWiseIssue from "../mainTopics/inventory/Ccwiseissue";
+import CCIssue from "../mainTopics/inventory/CCIssue";
 import IssueReceiptWPReport from "../mainTopics/inventory/IssueReceiptWPreport";
 import IssuesRaisedForJobsReport from "../mainTopics/inventory/Issuesraisedforjobsreport";
 import GrnRaisedForPurchasingReport from "../mainTopics/inventory/Grnraisedforpurchasingreport";
@@ -278,6 +279,7 @@ import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConn
 import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
 import ProvinceWisePendingEstimationReport from "../mainTopics/SMC-ManagementInfo/ProvinceWisePendingEstimationReport.tsx";
 import AreaWiseSmcProgressReport from "../mainTopics/SMC-ManagementInfo/AreaWiseSmcProgressReport.tsx";
+import DivisionWisePendingEstimation from "../mainTopics/SMC-ManagementInfo/DivisionWisePendingEstimation.tsx";
 
 //FIFO reports
 import IssueReceiptSummaryReport from "../mainTopics/fifo/IssueReceiptSummaryReport";
@@ -289,7 +291,12 @@ import BulkConnectionDetailsReport from "../mainTopics/Construction/BulkConnecti
 import ConstructionAllReport from "../mainTopics/Construction/ConstructionAllReport";
 import ConstructionCompletedReport from "../mainTopics/Construction/ConstructionCompletedReport";
 import ConstructionCompletedDetailReport from "../mainTopics/Construction/ConstructionCompletedDetailReport";
+import ConstructionCompletedPeriodicalReport from "../mainTopics/Construction/ConstructionCompletedPeriodicalReport";
 import InProgressJobsContractorsJobWiseReport from "../mainTopics/ConstructionNew/InProgressJobs(Contractors_CEB Sites)_JobWise";
+import ProgressJobsContractorWiseReport from "../mainTopics/Construction/ProgressJobsContractorWiseReport";
+import ProgressJobsFundWiseAllReport from "../mainTopics/Construction/ProgressJobsFundWiseAllReport";
+import ProgressJobsWithESReport from "../mainTopics/Construction/ProgressJobsWithESReport";
+import SummaryInProgressFundWiseReport from "../mainTopics/Construction/SummaryInProgressFundWiseReport";
 import ProgressJobsFundWiseReport from "../mainTopics/ConstructionNew/ProgressJobsFundWiseReport.tsx";
 import JobsPendingHandoverReport from "../mainTopics/ConstructionNew/JobsPendingHandoverReport.tsx";
 import JobProgressWithinPeriodReport from "../mainTopics/ConstructionNew/JobProgressWithinPeriodReport.tsx";
@@ -316,6 +323,7 @@ import TransactionsPerCostCenterReport from "../mainTopics/Common/TransactionsPe
 import ProvinceMaterialReqSummaryReport from "../mainTopics/Common/ProvinceMaterialReqSummaryReport.tsx";
 import ProvinceMaterialReqDetailReport from "../mainTopics/Common/ProvinceMaterialReqDetailReport.tsx";
 import TenderDocInquiryReport from "../mainTopics/Common/TenderDocInquiryReport.tsx";
+import SystemAdminInquiryReport from "../mainTopics/Common/SystemAdminInquiryReport.tsx";
 
 //General Ledger Reports
 import CostCenterWiseGLDocumentReport from "../mainTopics/GeneralLedger/CostcenterwiseGlDocumentReport.tsx";
@@ -354,6 +362,9 @@ import JobStatusChange from "../mainTopics/ASDErrorFix/SMC/JobStatusChange.tsx";
 import UpdateUserLevel from "../mainTopics/ASDErrorFix/SMC/UpdateUserLevel.tsx";
 import DeleteJobNo from "../mainTopics/ASDErrorFix/SMC/DeleteJobNo.tsx";
 import UpdateCategoryCode from "../mainTopics/ASDErrorFix/SMC/UpdateCategoryCode.tsx";
+
+//Check List (Error) reports
+import ErrorIncbpmtettSubAcc from "../mainTopics/CheckList/ErrorIncbpmtett_sub_acc.tsx";
 
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
@@ -532,6 +543,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"average consumptions selected maerial codes": AverageConsumptionSelected,
 	"material master(both active and inactive)": MaterialMasterAI,
 	"c/c wise issue": CCWiseIssue,
+	"cc issue": CCIssue,
 	"issue receipt within period": IssueReceiptWPReport,
 	"issues raised by edl for jobs": IssuesRaisedForJobsReport,
 	"grn raised by edl for purchasing": GrnRaisedForPurchasingReport,
@@ -753,6 +765,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
 	"province wise pending estimation": ProvinceWisePendingEstimationReport,
 	"area wise smc progress report": AreaWiseSmcProgressReport,
+	"division wise pending estimation": DivisionWisePendingEstimation,
+	"divisionwisependingestimation": DivisionWisePendingEstimation,
 
 	//FIFO reports
 	"issue and receipt summary": IssueReceiptSummaryReport,
@@ -764,8 +778,13 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"construction all data": ConstructionAllReport,
 	"construction completed": ConstructionCompletedReport,
 	"construction completed detail report": ConstructionCompletedDetailReport,
+	"construction completed periodical": ConstructionCompletedPeriodicalReport,
 	"inprogressjobs(contractor/ceb sites)-jobwise": InProgressJobsContractorsJobWiseReport,
 	"progress jobs fund wise": ProgressJobsFundWiseReport,
+	"progress jobs contractor wise": ProgressJobsContractorWiseReport,
+	"progress jobs fund wise(all)": ProgressJobsFundWiseAllReport,
+	"progress jobs with es(sup)": ProgressJobsWithESReport,
+	"summary of in progress construction jobs (fund wise)": SummaryInProgressFundWiseReport,
 	"jobs pending handover to area engineer": JobsPendingHandoverReport,
 	"job progress with in the period": JobProgressWithinPeriodReport,
 	"inprogressjobs(es)-jobwise": InProgressJobsEsReport,
@@ -792,6 +811,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"province material requisition summary inquiry": ProvinceMaterialReqSummaryReport,
 	"province wise material requisition details inquiry": ProvinceMaterialReqDetailReport,
 	"tender document inquiry": TenderDocInquiryReport,
+	"system admin inquiry": SystemAdminInquiryReport,
+	"systemadmininquiry": SystemAdminInquiryReport,
 
 	//General Ledger Reports
 	"cost center wise gl document inquiry": CostCenterWiseGLDocumentReport,
@@ -804,6 +825,9 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	//Job Progress Reports
 	"cc documnetinquirysps con": CCDocumnetInquirySPSCon,
+
+	//Check List (Error)
+	"error in cbpmtettsubacc": ErrorIncbpmtettSubAcc,
 
 	//ASD Error Fix - MITFIN
 	"status change": StatusChange,

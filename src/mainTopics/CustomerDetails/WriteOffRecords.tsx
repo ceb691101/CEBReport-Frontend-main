@@ -10,33 +10,39 @@ type Area = { AreaCode: string; AreaName: string; ProvCode: string; Region: stri
 
 type WriteOffRecord = {
   AccountNumber: string;
-  BillCycle: string;
+  BillCycle: string | number | null;
   Tariff: string;
   CustomerName: string;
   Address: string;
   CurrentBalance: number | null;
   MeterNumbers: string;
-  LastReadingDate: string;
-  LastReadings: string;
-  WriteOffDate: string;
 };
+
+type WriteOffReportRow = Omit<WriteOffRecord, "BillCycle"> & { BillMonth: string };
 
 const columns = [
   { label: "Account Number", accessor: "AccountNumber" },
-  { label: "Bill Cycle", accessor: "BillCycle" },
+  { label: "Bill Month", accessor: "BillMonth" },
   { label: "Tariff", accessor: "Tariff" },
   { label: "Customer Name", accessor: "CustomerName" },
   { label: "Address", accessor: "Address" },
   { label: "Current Balance (Rs.)", accessor: "CurrentBalance", align: "right" as const },
   { label: "Meter Numbers", accessor: "MeterNumbers" },
-  { label: "Last Reading Date", accessor: "LastReadingDate" },
-  { label: "Last Readings", accessor: "LastReadings" },
-  { label: "Write Off Date", accessor: "WriteOffDate" },
-] satisfies { label: string; accessor: keyof WriteOffRecord; align?: "right" }[];
+] satisfies { label: string; accessor: keyof WriteOffReportRow; align?: "right" }[];
 
 const rowsPerPage = 100;
+const billMonthFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 const balanceFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const selectClass = "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs focus:ring-2 focus:ring-[#7A0000] disabled:bg-gray-100";
+
+function formatBillMonth(value: WriteOffRecord["BillCycle"]): string {
+  const cycle = Number(value);
+  if (!Number.isSafeInteger(cycle) || cycle < 1) return "";
+
+  // Cycle 1 is September 1988 in the CEB billing calendar.
+  const month = new Date(Date.UTC(1988, 8 + cycle - 1, 1));
+  return Number.isNaN(month.getTime()) ? "" : billMonthFormat.format(month);
+}
 
 async function getRows<T>(url: string, signal: AbortSignal, errorMessage: string): Promise<T[]> {
   const response = await fetch(url, { headers: { Accept: "application/json" }, signal });
@@ -58,7 +64,7 @@ export default function WriteOffRecords() {
   const [loadingReport, setLoadingReport] = useState(false);
   const [locationsError, setLocationsError] = useState("");
   const [reportError, setReportError] = useState("");
-  const [records, setRecords] = useState<WriteOffRecord[] | null>(null);
+  const [records, setRecords] = useState<WriteOffReportRow[] | null>(null);
   const [page, setPage] = useState(0);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportError, setExportError] = useState("");
@@ -117,7 +123,12 @@ export default function WriteOffRecords() {
         request.signal,
         "Unable to load write-off records."
       );
-      if (!request.signal.aborted) setRecords(rows);
+      if (!request.signal.aborted) {
+        setRecords(rows.map(({ BillCycle, ...record }) => ({
+          ...record,
+          BillMonth: formatBillMonth(BillCycle),
+        })));
+      }
     } catch (error) {
       if (!request.signal.aborted) setReportError(error instanceof Error ? error.message : "Unable to load write-off records.");
     } finally {
@@ -125,7 +136,7 @@ export default function WriteOffRecords() {
     }
   };
 
-  const exportRows = (rows: WriteOffRecord[]) => rows.map((row) => columns.map(({ accessor }) => {
+  const exportRows = (rows: WriteOffReportRow[]) => rows.map((row) => columns.map(({ accessor }) => {
     const value = row[accessor];
     return typeof value === "number" ? value.toFixed(2) : value ?? "";
   }));

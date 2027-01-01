@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { MdDateRange, MdPermIdentity } from "react-icons/md";
 import {
+  CustomerInformationRequestError,
   getCustomerBillingMonths,
   isCustomerAccountNumber,
   customerReportFormats,
@@ -24,7 +25,8 @@ const BillingForm = ({ onSubmit, generating = false, onAccountChange }: Props) =
   const [toMonth, setToMonth] = useState("");
   const [months, setMonths] = useState<CustomerBillingMonth[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ message: string; retryMonths?: boolean } | null>(null);
+  const [monthsAttempt, setMonthsAttempt] = useState(0);
 
   useEffect(() => {
     const account = acctNo.trim();
@@ -38,10 +40,13 @@ const BillingForm = ({ onSubmit, generating = false, onAccountChange }: Props) =
         if (request.signal.aborted) return;
         setCustomerType(result.customerType);
         setMonths(result.months);
-        if (!result.months.length) setError("No billing months found for this account.");
+        if (!result.months.length) setError({ message: "No billing months found for this account." });
       } catch (err) {
         if (!request.signal.aborted) {
-          setError(err instanceof Error ? err.message : "Could not load billing months.");
+          setError({
+            message: err instanceof Error ? err.message : "Could not load billing months.",
+            retryMonths: err instanceof CustomerInformationRequestError && err.retryable,
+          });
         }
       } finally {
         if (!request.signal.aborted) setLoading(false);
@@ -51,7 +56,7 @@ const BillingForm = ({ onSubmit, generating = false, onAccountChange }: Props) =
       window.clearTimeout(timer);
       request.abort();
     };
-  }, [acctNo]);
+  }, [acctNo, monthsAttempt]);
 
   const changeAccount = (value: string) => {
     setAcctNo(value);
@@ -61,7 +66,7 @@ const BillingForm = ({ onSubmit, generating = false, onAccountChange }: Props) =
     setFromMonth("");
     setToMonth("");
     setLoading(false);
-    setError("");
+    setError(null);
     onAccountChange?.();
   };
 
@@ -69,10 +74,10 @@ const BillingForm = ({ onSubmit, generating = false, onAccountChange }: Props) =
     e.preventDefault();
     if (generating || loading || !customerType || !reportFormat || !fromMonth || !toMonth) return;
     if (Number(fromMonth) > Number(toMonth)) {
-      setError("From month must be on or before To month.");
+      setError({ message: "From month must be on or before To month." });
       return;
     }
-    setError("");
+    setError(null);
     onSubmit({ acctNo: acctNo.trim(), FbillCycle: Number(fromMonth), TbillCycle: Number(toMonth), reportFormat });
   };
 
@@ -133,7 +138,7 @@ const BillingForm = ({ onSubmit, generating = false, onAccountChange }: Props) =
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
-                setError("");
+                setError(null);
               }}
               className="rounded-md bg-gray-50 h-8 px-3 text-xs border border-gray-200 focus:border-[#800000] focus:ring-1 focus:ring-[#800000]/20 outline-none transition-colors text-gray-700"
               required
@@ -155,7 +160,20 @@ const BillingForm = ({ onSubmit, generating = false, onAccountChange }: Props) =
           {generating ? "Generating…" : "Generate Report"}
         </button>
       </form>
-      {error && <p role="alert" className="text-red-700 mt-2 text-xs">{error}</p>}
+      {error && (
+        <div role="alert" className="mt-2 text-xs text-red-700">
+          <p>{error.message}</p>
+          {error.retryMonths && (
+            <button type="button" className="mt-1 font-medium underline" onClick={() => {
+              setError(null);
+              setLoading(true);
+              setMonthsAttempt((attempt) => attempt + 1);
+            }}>
+              Retry loading billing months
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 };

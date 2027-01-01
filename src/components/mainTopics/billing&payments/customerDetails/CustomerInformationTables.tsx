@@ -33,6 +33,13 @@ const creditDebitColumns: Columns = [
   { label: "Debit (Rs.)", accessor: "debit", align: "right", className: "text-blue-800" },
 ];
 
+const format2TransactionColumns: Columns = [
+  { label: "Meter 1 Reading", accessor: "meter1", align: "right" },
+  { label: "Meter 2 Reading", accessor: "meter2", align: "right" },
+  { label: "Meter 3 Reading", accessor: "meter3", align: "right" },
+  { label: "Transaction Amount (Rs.)", accessor: "transactionAmount", align: "right" },
+];
+
 const readingColumns: Columns = [
   ...periodColumns,
   { label: "Reading Date", accessor: "date" },
@@ -199,7 +206,10 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
   }));
   const balanceRows = report.ordinaryTransactions.map((row) => {
     const direction = row.transDrCr?.trim().toUpperCase();
+    const isCredit = direction === "C" || direction === "CR";
+    const isDebit = direction === "D" || direction === "DR";
     const amount = displayAmount(row.transAmt);
+    const amountDirection = isCredit ? "Cr" : isDebit ? "Dr" : "";
     return {
       billCycle: display(row.billCycle),
       billMonth: display(row.yrMnth),
@@ -207,8 +217,12 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
       description: display(row.transType),
       days: display(row.days),
       units: display(row.units),
-      credit: direction === "C" || direction === "CR" ? amount : "-",
-      debit: direction === "D" || direction === "DR" ? amount : "-",
+      meter1: display(row.metRead1),
+      meter2: display(row.metRead2),
+      meter3: display(row.metRead3),
+      credit: isCredit ? amount : "-",
+      debit: isDebit ? amount : "-",
+      transactionAmount: amount !== "-" && amountDirection ? `${amount} ${amountDirection}` : "-",
       balance: displayAmount(row.balance, row.balDrCr),
     };
   });
@@ -221,6 +235,7 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
   if (report.reportFormat === "reading-history") return readingTable;
   if (report.reportFormat) {
     const customer = report.ordinaryCustomer;
+    const isFormat2 = report.reportFormat === "transaction-details-format-2";
     return (
       <>
         {customer && (
@@ -234,6 +249,13 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
                 ["Address", customer.address],
                 ["Area", customer.areaName],
                 ["Province", customer.province],
+                ...(isFormat2 ? [
+                  ["Walk Order", customer.wlkOdr],
+                  ["Meter 1 Number", customer.met1],
+                  ["Meter 2 Number", customer.met2],
+                  ["Meter 3 Number", customer.met3],
+                  ["Net Type", customer.netType],
+                ] : []),
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-xs font-medium text-gray-600">{label}</dt>
@@ -247,7 +269,7 @@ function OrdinaryTables({ report }: { report: CustomerInformationReport }) {
           ...activityColumns,
           { label: "Days", accessor: "days", align: "right" },
           { label: "Units (kWh)", accessor: "units", align: "right" },
-          ...creditDebitColumns,
+          ...(isFormat2 ? format2TransactionColumns : creditDebitColumns),
           { label: "Balance (Rs.)", accessor: "balance", align: "right" },
         ]} />
       </>

@@ -13,7 +13,7 @@ import {
     getReportTitle, getSolarTypeValue, getReportCategoryValue,
     fetchWithErrorHandling, buildAndDownloadCSV, buildTotalSolarCSV,
     buildRawDataForSolarCSV, buildNetMeteringCSV, printReportPDF,
-    journalTotalColumns, journalUnitsNote, sumJournalColumns,
+    journalTotalColumns, sumJournalColumns,
 } from "../../components/mainTopics/PUCSLSolarConnection/pucslUtils.ts";
 import FixedSolarTable from "../../components/mainTopics/PUCSLSolarConnection/FixedSolarTestingTable.tsx";
 import VariableSolarTable, { VariableCapacityGroupKey } from "../../components/mainTopics/PUCSLSolarConnection/VariableSolarTestingTable.tsx";
@@ -150,15 +150,15 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
         : selectedBillCycleDisplay;
     // Bill cycle part of the CSV file name.
     const fileBillCycleCode = reportBillCycleCode;
-    // RepIdNo 257: the selected cycle is the calculation cycle; journal columns are not shown.
-    const showJournalColumns = !differentReport;
+    // RepIdNo 257 file name, with the bill cycle the user selected. Report 244 keeps the standard name.
+    const csvFileName = differentReport
+        ? `PUCSL_Solar_Connection_Summary_BillCycle_${billCycle}.csv`
+        : undefined;
     const journalRows = reportType === "FixedSolarData" ? reportData
         : reportType === "VariableSolarData" ? variableReportData : [];
-    const unitsNote = showJournalColumns
-        ? journalUnitsNote(journalRows.reduce((count, row) => count + (row.JournalEntriesWithoutRate ?? 0), 0))
-        : "";
+    // RepIdNo 257: the page shows only the bill cycle the user selected.
     const cycleInfo = differentReport
-        ? `Calculation Cycle: ${selectedBillCycleDisplay} | Bill Cycle: ${reportBillCycleDisplay}`
+        ? `Bill Cycle: ${billCycle}`
         : `Bill Cycle: ${reportBillCycleDisplay}`;
 
     // ── Cascade disable logic ─────────────────────────────────────────────────
@@ -309,8 +309,8 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
             if (reportType === "FixedSolarData" || reportType === "VariableSolarData") {
                 const rows: unknown = result.data;
                 if (!Array.isArray(rows)) throw new Error("No data found for the selected criteria.");
-                if (!differentReport && rows.some((row) => typeof row?.JournalAmount !== "number" || typeof row?.JournalUnits !== "number")) {
-                    throw new Error("The report service did not return the solar journal totals.");
+                if (!differentReport && rows.some((row) => typeof row?.CreditAmount !== "number" || typeof row?.DebitAmount !== "number")) {
+                    throw new Error("The report service did not return the journal Credit and Debit totals. Please check that the latest report service is deployed.");
                 }
                 // Report 244: the rows must be for the selected bill cycle (by the BillCycle the
                 // backend returns), for every net type.
@@ -349,7 +349,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                     "NoOfCustomers100To500", "KwhUnits100To500", "PaidAmount100To500",
                     "NoOfCustomersAbove500", "KwhUnitsAbove500", "PaidAmountAbove500",
                     "NoOfCustomersAggregator", "KwhUnitsAggregator", "PaidAmountAggregator",
-                    "JournalAmount", "JournalUnits", "JournalEntriesWithoutRate",
+                    "CreditAmount", "DebitAmount",
                 ]));
             } else {
                 const rows = result.data as FixedSolarTestingModel[];
@@ -360,7 +360,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                     "OrdinaryKwhAt2318", "OrdinaryKwhAt2706", "OrdinaryKwhOthers",
                     "BulkKwhAt1550", "BulkKwhAt22", "BulkKwhAt3450", "BulkKwhAt37",
                     "BulkKwhAt2318", "BulkKwhAt2706", "BulkKwhOthers",
-                    "PaidAmount", "JournalAmount", "JournalUnits", "JournalEntriesWithoutRate",
+                    "PaidAmount", "CreditAmount", "DebitAmount",
                 ]));
             }
 
@@ -445,7 +445,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                 item.NoOfCustomers100To500, item.KwhUnits100To500, item.PaidAmount100To500,
                 item.NoOfCustomersAbove500, item.KwhUnitsAbove500, item.PaidAmountAbove500,
                 item.NoOfCustomersAggregator, item.KwhUnitsAggregator, item.PaidAmountAggregator,
-                item.JournalAmount.toFixed(2), item.JournalUnits,
+                (item.CreditAmount ?? 0).toFixed(2), (item.DebitAmount ?? 0).toFixed(2),
             ]);
 
             const totalRow = [
@@ -455,7 +455,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                 totalCust100To500, totalKwh100To500, totalPaid100To500,
                 totalCustAbove500, totalKwhAbove500, totalPaidAbove500,
                 totalCustAggregator, totalKwhAggregator, totalPaidAggregator,
-                journalTotals.amount.toFixed(2), journalTotals.units,
+                journalTotals.credit.toFixed(2), journalTotals.debit.toFixed(2),
             ];
 
             const headerRows = [
@@ -471,7 +471,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
             buildAndDownloadCSV(title, selectionInfo, reportBillCycleDisplay, solarType, fileBillCycleCode,
                 headerRows.map(keepColumns),
                 [...dataRows, totalRow].map(keepColumns),
-                "VariableSolar", unitsNote
+                "VariableSolar", undefined, csvFileName
             );
         } else {
             const totalNoOfCustomers = reportData.reduce((sum, item) => sum + (item.NoOfCustomers || 0), 0);
@@ -490,7 +490,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                 item.KwhAt1550, item.KwhAt22, item.KwhAt3450, item.KwhAt37,
                 item.KwhAt2318, item.KwhAt2706,
                 item.KwhOthers, item.PaidAmount,
-                item.JournalAmount.toFixed(2), item.JournalUnits,
+                (item.CreditAmount ?? 0).toFixed(2), (item.DebitAmount ?? 0).toFixed(2),
             ]);
 
             const totalRow = [
@@ -498,7 +498,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                 totalKwhAt1550, totalKwhAt22, totalKwhAt3450, totalKwhAt37,
                 totalKwhAt2318, totalKwhAt2706,
                 totalKwhOthers, totalPaidAmount,
-                journalTotals.amount.toFixed(2), journalTotals.units,
+                journalTotals.credit.toFixed(2), journalTotals.debit.toFixed(2),
             ];
 
             const headerRows = [[...(showNetTypeColumn ? ["Net Type"] : []), "Tariff Category", "Year", "Month", "No of Customers",
@@ -511,7 +511,7 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
             buildAndDownloadCSV(title, selectionInfo, reportBillCycleDisplay, solarType, fileBillCycleCode,
                 headerRows.map(keepColumns),
                 [...dataRows, totalRow].map(keepColumns),
-                "FixedSolar", unitsNote
+                "FixedSolar", undefined, csvFileName
             );
         }
     };
@@ -792,7 +792,6 @@ const PUCSLTesting: React.FC<{ differentReport?: boolean }> = ({ differentReport
                     <div className="overflow-x-auto max-h-[calc(100vh-250px)] border border-gray-300 rounded-lg">
                         <div ref={printRef} className="min-w-full py-4 px-2">
                             {renderTable()}
-                            {unitsNote && <p className="mt-3 text-sm text-gray-700">{unitsNote}</p>}
                         </div>
                     </div>
 

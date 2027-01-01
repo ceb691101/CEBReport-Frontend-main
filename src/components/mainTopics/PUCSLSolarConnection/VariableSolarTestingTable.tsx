@@ -1,6 +1,6 @@
 import React from "react";
 import { VariableSolarTestingModel } from "./pucslTestingTypes.ts";
-import { formatJournalUnits, formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
+import { formatNumber, journalTotalColumns, sumJournalColumns } from "./pucslUtils.ts";
 
 export type VariableCapacityGroupKey = "0To20" | "20To100" | "100To500" | "Above500" | "Aggregator";
 
@@ -53,7 +53,7 @@ const VARIABLE_CAPACITY_GROUPS: CapacityGroup[] = [
 interface Props {
     data: VariableSolarTestingModel[];
     showNetType?: boolean;
-    /** Show the Journal Amount / Journal Units columns. Defaults to true (Report 244). */
+    /** Show the Credit Amount / Debit Amount journal columns. Defaults to true (Report 244). */
     showJournal?: boolean;
     /** Capacity groups to display, in display order. Defaults to all groups (Report 244). */
     visibleGroups?: VariableCapacityGroupKey[];
@@ -123,8 +123,8 @@ const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false, showJo
                         ))}
                         {showJournal && (
                             <>
-                                <td className={td}>{formatNumber(item.JournalAmount)}</td>
-                                <td className={td}>{formatJournalUnits(item.JournalUnits)}</td>
+                                <td className={td}>{formatNumber(item.CreditAmount ?? 0)}</td>
+                                <td className={td}>{formatNumber(item.DebitAmount ?? 0)}</td>
                             </>
                         )}
                     </tr>
@@ -143,8 +143,8 @@ const VariableSolarTable: React.FC<Props> = ({ data, showNetType = false, showJo
                     ))}
                     {showJournal && (
                         <>
-                            <td className={td}>{formatNumber(journalTotals.amount)}</td>
-                            <td className={td}>{formatJournalUnits(journalTotals.units)}</td>
+                            <td className={td}>{formatNumber(journalTotals.credit)}</td>
+                            <td className={td}>{formatNumber(journalTotals.debit)}</td>
                         </>
                     )}
                 </tr>

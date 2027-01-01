@@ -40,6 +40,7 @@ import Common from "../pages/Common";
 import SMC from "../pages/SMC";
 import GeneralLedger from "../pages/GeneralLedger";
 import Commercial from "../pages/Commercial";
+import CheckListError from "../pages/CheckListError";
 import ASDErrorFixMITFIN from "../pages/ASDErrorFixMITFIN";
 import ASDErrorFixFIFO from "../pages/ASDErrorFixFIFO";
 import ASDErrorFixSMC from "../pages/ASDErrorFixSMC";
@@ -466,6 +467,15 @@ const ReportRoutes = () => (
 			element={
 				<Layout>
 					<ASDErrorFixSMC />
+				</Layout>
+			}
+		/>
+
+		<Route
+			path="/report/check-list-error"
+			element={
+				<Layout>
+					<CheckListError />
 				</Layout>
 			}
 		/>

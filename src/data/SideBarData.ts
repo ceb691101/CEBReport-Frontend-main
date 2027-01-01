@@ -135,6 +135,7 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   "Solar Religious Purpose (SRP)": { icon: GiSolarPower, path: "/report/SRP" },
   "Physical Verification - FIFO": { icon: TbReportAnalytics, path: "/report/PhysicalVerification/FIFO" },
   "Construction New": { icon: MdBuild, path: "/report/construction-new" },
+  "Check List (Error)": { icon: MdAssignmentTurnedIn, path: "/report/check-list-error" },
   "ASD Error Fix - MITFIN": { icon: MdBuild, path: "/report/asd-error-fix-mitfin" },
   "ASD Error Fix - FIFO": { icon: MdBuild, path: "/report/asd-error-fix-fifo" },
   "ASD Error Fix - SMC": { icon: MdBuild, path: "/report/asd-error-fix-smc" },
