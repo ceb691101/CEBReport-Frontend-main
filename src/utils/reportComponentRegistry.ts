@@ -358,6 +358,9 @@ import UpdateUserLevel from "../mainTopics/ASDErrorFix/SMC/UpdateUserLevel.tsx";
 import DeleteJobNo from "../mainTopics/ASDErrorFix/SMC/DeleteJobNo.tsx";
 import UpdateCategoryCode from "../mainTopics/ASDErrorFix/SMC/UpdateCategoryCode.tsx";
 
+//Check List (Error) reports
+import ErrorIncbpmtettSubAcc from "../mainTopics/CheckList/ErrorIncbpmtett_sub_acc.tsx";
+
 //Ledger Card reports
 import CurrentAccountReconciliationExternal from "../mainTopics/LedgerCard/CurrentAccountReconciliationExternal.tsx";
 import CurrAcctReconInt from "../mainTopics/LedgerCard/CurrAcctReconInt.tsx";
@@ -812,6 +815,9 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	//Job Progress Reports
 	"cc documnetinquirysps con": CCDocumnetInquirySPSCon,
+
+	//Check List (Error)
+	"error in cbpmtettsubacc": ErrorIncbpmtettSubAcc,
 
 	//ASD Error Fix - MITFIN
 	"status change": StatusChange,
