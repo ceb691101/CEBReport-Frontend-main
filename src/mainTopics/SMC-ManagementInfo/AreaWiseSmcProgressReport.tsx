@@ -278,7 +278,7 @@ const AreaWiseSmcProgressTable: React.FC<{
     };
 
     return (
-        <div className="flex flex-col h-full max-h-[calc(100vh-7rem)] overflow-hidden">
+        <div className="p-2 md:p-4 max-h-[80vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-200 bg-gray-50 shrink-0">
                 <div>
@@ -318,7 +318,7 @@ const AreaWiseSmcProgressTable: React.FC<{
             </div>
 
             {/* Table Body */}
-            <div className="overflow-auto flex-1 p-4 min-h-0">
+            <div className="overflow-x-auto border border-gray-200 rounded-lg mt-3">
                 <table className="w-full min-w-max border-collapse text-xs">
                     <thead className="sticky top-0 z-10">
                         <tr className="bg-[#7A0000] text-white">
@@ -509,16 +509,18 @@ const AreaWiseSmcProgressReport: React.FC = () => {
                 />
             </div>
 
-            {/* Report Modal */}
+            {/* ────── REPORT MODAL ────── */}
             {showReport && selectedCompany && (
-                <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center pt-20 pb-6 px-4 lg:pl-72 lg:pr-6">
-                    <div className="relative bg-white w-full max-w-full max-h-[calc(100vh-7rem)] rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-[300px]">
-                        {reportLoading ? (
-                            <div className="flex flex-col items-center justify-center py-20 gap-3">
-                                <div className="w-8 h-8 border-4 border-[#7A0000] border-t-transparent rounded-full animate-spin" />
-                                <p className="text-sm font-medium text-gray-600">Loading Area wise SMC Progress Report...</p>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/90 print:static print:inset-auto print:p-0 print:bg-white">
+                    <div className="relative bg-white w-[95vw] sm:w-[90vw] md:w-[85vw] lg:w-[80vw] xl:w-[75vw] max-w-7xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden mt-20 md:mt-32 lg:mt-40 lg:ml-64 mx-auto print:relative print:w-full print:max-w-none print:rounded-none print:shadow-none print:border-none print:overflow-visible">
+                        {reportLoading && (
+                            <div className="bg-white/95 z-50 flex flex-col items-center justify-center gap-4 min-h-[300px]">
+                                <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-[#7A0000]"></div>
+                                <p className="text-xl font-bold text-[#7A0000]">Loading Report...</p>
+                                <p className="text-sm text-gray-600">Fetching area wise SMC progress from server</p>
                             </div>
-                        ) : (
+                        )}
+                        {!reportLoading && reportData.length > 0 && (
                             <AreaWiseSmcProgressTable
                                 data={reportData}
                                 fromDate={fromDate}

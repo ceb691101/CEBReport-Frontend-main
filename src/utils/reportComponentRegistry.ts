@@ -81,6 +81,7 @@ import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCa
 import CashBookCCReport from "../mainTopics/CashBook/CashBookCCReport.tsx";
 import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
 import UpcomingPaymentsReport from "../mainTopics/CashBook/UpcomingPaymentsReport.tsx";
+import UpcomingPayments20MReport from "../mainTopics/CashBook/UpcomingPayments20MReport.tsx";
 
 // General reports
 import ActiveCustomersSalesByTariff from "../mainTopics/general/ActiveCustomersSalesByTariff";
@@ -493,6 +494,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise bank slip": CostCenterBankSlip,
 	"cost center wise supplier master": CCSupplierMaster,
 	"upcoming payments": UpcomingPaymentsReport,
+	"up coming payments grater than 20 millions (charts)": UpcomingPayments20MReport,
 
 	// General reports
 	"metering reading completion status report": MeteringReadingCompletionStatusReport,
