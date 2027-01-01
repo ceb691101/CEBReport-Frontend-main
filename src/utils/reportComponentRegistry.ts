@@ -80,6 +80,8 @@ import InquiryCashBookUnpostedCancelReport from "../mainTopics/CashBook/InquiryC
 import ProvinceWiseCashBookInquiryReport from "../mainTopics/CashBook/ProvinceCashBookInquiryReport.tsx";
 import CashBookCCReport from "../mainTopics/CashBook/CashBookCCReport.tsx";
 import CostCenterBankSlip from "../mainTopics/CashBook/CostCenterBankSlip.tsx";
+import UpcomingPaymentsReport from "../mainTopics/CashBook/UpcomingPaymentsReport.tsx";
+import UpcomingPayments20MReport from "../mainTopics/CashBook/UpcomingPayments20MReport.tsx";
 
 // General reports
 import ActiveCustomersSalesByTariff from "../mainTopics/general/ActiveCustomersSalesByTariff";
@@ -226,6 +228,8 @@ import WorkInProgressMonthlyDetail from "../mainTopics/WorkInProgress/WorkInProg
 import WipBothCloseOngoingReport from "../mainTopics/WorkInProgress/WipBothCloseOngoingReport";
 import SoftCloseProvinceReport from "../mainTopics/WorkInProgress/SoftCloseProvinceReport";
 import SoftCloseJobsProvinceWiseReport from "../mainTopics/WorkInProgress/SoftCloseJobsProvinceWiseReport";
+import WipSoftHardCloseCatCodeReport from "../mainTopics/WorkInProgress/WipSoftHardCloseCatCodeReport";
+import CCTobeSoftClosedReport from "../mainTopics/WorkInProgress/CCTobeSoftClosedReport";
 
 // Dashboard pages
 import DefaultDashboardPage from "../mainTopics/Dashboard/DefaultDashboardPage";
@@ -274,6 +278,7 @@ import CostPaidJobProgress from "../mainTopics/SMC-ManagementInfo/CostPaidJobPro
 import SMCConnectionSummaryReport from "../mainTopics/SMC-ManagementInfo/SMCConnectionSummaryReport.tsx";
 import SMCEstimateJobStatusReport from "../mainTopics/SMC-ManagementInfo/SMCEstimateJobStatusReport.tsx";
 import ProvinceWisePendingEstimationReport from "../mainTopics/SMC-ManagementInfo/ProvinceWisePendingEstimationReport.tsx";
+import AreaWiseSmcProgressReport from "../mainTopics/SMC-ManagementInfo/AreaWiseSmcProgressReport.tsx";
 import DivisionWisePendingEstimation from "../mainTopics/SMC-ManagementInfo/DivisionWisePendingEstimation.tsx";
 
 //FIFO reports
@@ -499,6 +504,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise selected payee within date range": CashBookCCReport,
 	"cost center wise bank slip": CostCenterBankSlip,
 	"cost center wise supplier master": CCSupplierMaster,
+	"upcoming payments": UpcomingPaymentsReport,
+	"up coming payments grater than 20 millions (charts)": UpcomingPayments20MReport,
 
 	// General reports
 	"metering reading completion status report": MeteringReadingCompletionStatusReport,
@@ -698,6 +705,8 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"wip-both close & ongoing": WipBothCloseOngoingReport,
 	"soft close as at now (province wise)": SoftCloseProvinceReport,
 	"soft close jobs province wise": SoftCloseJobsProvinceWiseReport,
+	"c/c soft close hard close summary (cat code)": WipSoftHardCloseCatCodeReport,
+	"c/c wise to be soft closed": CCTobeSoftClosedReport,
 
 	// Dashboard pages
 	"main dashboard": DefaultDashboardPage,
@@ -755,6 +764,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"smc connection summary": SMCConnectionSummaryReport,
 	"smc estimate job status inquiry": SMCEstimateJobStatusReport,
 	"province wise pending estimation": ProvinceWisePendingEstimationReport,
+	"area wise smc progress report": AreaWiseSmcProgressReport,
 	"division wise pending estimation": DivisionWisePendingEstimation,
 	"divisionwisependingestimation": DivisionWisePendingEstimation,
 
