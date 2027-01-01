@@ -103,6 +103,7 @@ import CostCenterIncomeExpenditure from "../mainTopics/IncomeExpenditure/CostCen
 import ProvinceExpenditure from "../mainTopics/IncomeExpenditure/ProvinceExpenditure";
 import RegionExpenditure from "../mainTopics/IncomeExpenditure/RegionExpenditure";
 import IncomeExpenditureRegionDetailed from "../mainTopics/IncomeExpenditure/IncomeExpenditureRegionDetailed";
+import AnnualBudgetOpex from "../mainTopics/IncomeExpenditure/AnnualBudgetOpex";
 
 // Inventory reports
 import MaterialMaster from "../mainTopics/inventory/MaterialMaster";
@@ -261,7 +262,6 @@ import SmcJobProgressReport from "../mainTopics/SMC-ManagementInfo/SMCJobProgres
 import CCT1T2T3Report from "../mainTopics/SMC-ManagementInfo/CCT1T2T3Report.tsx";
 import PivIIPaidNotEnergizedReport from "../mainTopics/SMC-ManagementInfo/PIVIIPaidNotEnergizedReport.tsx";
 import DivisionEnergizedNotAccountOpenedReport from "../mainTopics/SMC-ManagementInfo/DivisionEnergizedNotAccountOpenedReport.tsx";
-import AreaSMCProgressReport from "../mainTopics/SMC-ManagementInfo/AreaSMCProgressReport.tsx";
 import JobFinBillNotGeneratedReport from "../mainTopics/SMC-ManagementInfo/JobFinBillNotGeneratedReport.tsx";
 import AreaT1T2T3Report from "../mainTopics/SMC-ManagementInfo/AreaT1T2T3Report.tsx";
 import ProvinceT1T2T3Report from "../mainTopics/SMC-ManagementInfo/ProvinceT1T2T3Report.tsx";
@@ -518,6 +518,7 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 
 	// Income & Expenditure reports
 	"cost center wise income expenditure": CostCenterIncomeExpenditure,
+	"annual budget opex": AnnualBudgetOpex,
 	"province wise income expenditure": ProvinceExpenditure,
 	"region wise income expenditure": RegionExpenditure,
 	"region wise income expenditure detailed": IncomeExpenditureRegionDetailed,
@@ -728,7 +729,6 @@ export const reportComponentRegistry: ReportComponentRegistry = {
 	"cost center wise t1 t2 t3 report": CCT1T2T3Report,
 	"piv ii paid not energized": PivIIPaidNotEnergizedReport,
 	"division wise energized account not opened": DivisionEnergizedNotAccountOpenedReport,
-	"area wise smc progress report": AreaSMCProgressReport,
 	"cost center wise job finished not paid contractor payment": JobFinBillNotGeneratedReport,
 	"area wise t1 t2 t3 report": AreaT1T2T3Report,
 	"province wise t1 t2 t3 report": ProvinceT1T2T3Report,
